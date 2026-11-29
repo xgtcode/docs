@@ -100,6 +100,7 @@ VeADK 1.1.32 发布于 2026 年 11 月 27 日。下表列出该版本的公开�
 | 依赖 | `jsonschema` 版本约束从 `>=4.23,<5` 收窄为 `>=4.23,<4.24`：litellm 固定 jsonschema 4.23.0。 | [安装](/productions/veadk/preview/zh/get-started/installation) |
 | 依赖 | `fastmcp` 版本约束新增 `<4` 上限：fastmcp 4.x 要求 mcp>=2，与当前 mcp 版本不兼容。 | [安装](/productions/veadk/preview/zh/get-started/installation) |
 | 依赖 | `harness-sidecar` 可选依赖组中 `agentkit-sdk-python` 约束从 `>=0.8.1,<0.9.0` 调整为 `>=0.8.5`，移除版本上限。 | [安装](/productions/veadk/preview/zh/get-started/installation) |
+| Harness | 修复受管 Sidecar 模式下 SSE 流式输出延迟到达客户端的问题：此前通过 `/run_sse` 接口或 MCP 网关的流式响应需等待上游响应完成后才转发至客户端，现改为实时转发，客户端可即时接收流式事件。 | [Harness 服务部署](/productions/veadk/preview/zh/deploy/harness) · [Harness](/productions/veadk/preview/zh/components/extensions/harness) |
 
 
 ## 1.1.31

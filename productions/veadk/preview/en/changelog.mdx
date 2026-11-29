@@ -100,6 +100,7 @@ VeADK 1.1.32 was released on November 27, 2026. The following table lists its pu
 | Dependencies | `jsonschema` version constraint narrowed from `>=4.23,<5` to `>=4.23,<4.24`: litellm pins jsonschema 4.23.0. | [Installation](/productions/veadk/preview/en/get-started/installation) |
 | Dependencies | `fastmcp` adds `<4` upper bound: fastmcp 4.x requires mcp>=2, incompatible with the current mcp version. | [Installation](/productions/veadk/preview/en/get-started/installation) |
 | Dependencies | `agentkit-sdk-python` in the `harness-sidecar` extra changed from `>=0.8.1,<0.9.0` to `>=0.8.5`, removing the upper bound. | [Installation](/productions/veadk/preview/en/get-started/installation) |
+| Harness | Fixed an issue where SSE streaming output was delayed from reaching clients in managed Sidecar mode: previously, streaming responses from the `/run_sse` endpoint or through the MCP gateway were not forwarded to the client until the upstream response completed; responses are now forwarded in real time, allowing clients to receive streaming events immediately. | [Harness deployment](/productions/veadk/preview/en/deploy/harness) · [Harness](/productions/veadk/preview/en/components/extensions/harness) |
 
 
 ## 1.1.31
