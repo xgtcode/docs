@@ -1,0 +1,42 @@
+---
+title: "Evaluation connections and workspaces"
+zh_link: "/productions/agentkit-cli/archives/0.57.4/zh/commands/eval/workspace"
+---
+
+In 0.57.4, `agentkit eval` uses the Eval API for workspaces, datasets, evaluators, targets and experiments. To keep existing TEA/Coze scripts working, change their `agentkit eval` prefix to `agentkit eval-legacy`. The top-level `agentkit dataset` still calls `agentkit eval-legacy dataset`.
+
+For a complete example, follow [Run an evaluation and export its report](/productions/agentkit-cli/archives/0.57.4/en/workflows/evaluation).
+
+## Connection, input and output
+
+Signed requests use an HTTPS root URL and the current CLI credentials. The gateway, signing service and signing region each resolve from the command option, its evaluation environment variable, then the shared AgentKit setting. The API version is configured separately.
+
+| Option | Environment variable or purpose | Default |
+| --- | --- | --- |
+| `--endpoint <url>` | AGENTKIT_EVAL_API_ENDPOINT | AgentKit gateway |
+| `--service <name>` | AGENTKIT_EVAL_API_SERVICE | AgentKit signing service |
+| `--region <region>` | AGENTKIT_EVAL_API_REGION | AgentKit signing region |
+| `--api-version <version>` | AGENTKIT_EVAL_API_VERSION | 2026-10-30 |
+| `--timeout-ms <milliseconds>` | Request timeout, 1–2147483647 ms | 3630000 for target lookup and validation, otherwise 30000 |
+| `--local` | Use an explicit HTTP loopback endpoint for unsigned local development | false |
+| `--local-account-id <id>` | Account identifier required in local mode | — |
+| `--json` | Return the full response, including Result and ResponseMetadata.RequestId | false |
+| `--request <path\|->` | Request JSON file or stdin using protocol field names | — |
+
+By default the CLI prints `Result`. Structured fields accept inline JSON, `@file` or `-`. Each command can read stdin once. Individual options override full-object options and request-file fields. Separate list values with spaces. Each list request returns one page.
+
+Operations with `--dry-run` contact the service. A successful preflight returns HTTP 412 with `DryRunOperation` and a CLI exit code of 0. Use `--json` to inspect `ResponseMetadata.Error.Code`. Other request errors go to stderr with a nonzero exit code.
+
+## eval workspace list
+
+List evaluation workspaces for the signing account. Use an ID from `Result.EvalWorkspaces[].Id` as `--workspace-id` for subsequent commands.
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--account-id <value>` | Main account ID for the signing credentials | — |
+| `--page-number <number>` | One-based page number | 1 |
+| `--page-size <number>` | Results per page from 1 to 200 | 20 |
+
+```bash
+agentkit eval workspace list --json --account-id "$ACCOUNT_ID"
+```

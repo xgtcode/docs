@@ -5,7 +5,7 @@ zh_link: "/productions/agentkit-cli/preview/zh/quickstart"
 
 Install AgentKit CLI, configure cloud credentials, create a project, and deploy an agent that you can call from the terminal. A runtime is the cloud service that hosts your agent application
 
-This tutorial follows the public commands in AgentKit CLI 0.54.0. Terminal examples use Bash or zsh
+This tutorial follows the public commands in AgentKit CLI 0.57.4. Terminal examples use Bash or zsh
 
 ## Prerequisites
 
@@ -185,4 +185,4 @@ agentkit invoke run "hello"
   The install script writes managed `agentkit` and `ak` dispatch entries into the zsh, bash, or fish startup configuration so the standalone CLI takes priority over Python commands with the same name from pip, pipx, venv, or Conda after the shell reloads. If the current environment already has a Python `agentkit` command, the installer preserves it and writes a restorable shim; the uninstall script restores that entry when it is still managed by the installer. Set `AGENTKIT_NO_MODIFY_PATH=1` to skip automatic shell configuration changes and print the block to add manually.
 </Note>
 
-The installer retrieves the latest standalone release. Use `agentkit upgrade` to update an existing installation. This documentation covers the 0.54.0 release
+The installer retrieves the latest standalone release. Use `agentkit upgrade` to update an existing installation. This documentation covers the 0.57.4 release

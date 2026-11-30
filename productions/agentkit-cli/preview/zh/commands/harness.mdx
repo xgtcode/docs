@@ -274,6 +274,34 @@ short_term_memory:
 
 | 标志/参数 | 说明 | 默认值 |
 | --- | --- | --- |
+| `--model-provider <provider>` | 模型提供方 | — |
+| `--model-api-base <url>` | 模型服务根地址 | — |
+| `--model-api-key <key>` | 模型密钥或环境变量引用 | — |
+| `--gateway-instance-id <id>` | 使用现有专属运行时网关实例，传空值清除 | — |
+| `--artifacts-adk` | 启用 ADK 生成文件采集 | 未启用 |
+| `--no-artifacts-adk` | 关闭 ADK 生成文件采集 | — |
+| `--artifacts-publish` | 启用 publish_artifact 工具 | 未启用 |
+| `--no-artifacts-publish` | 关闭 publish_artifact 工具 | — |
+| `--artifacts-tos-bucket <bucket>` | 保存生成文件的已有 TOS 桶 | — |
+| `--artifacts-tos-region <region>` | 桶所在的地域 | — |
+| `--artifacts-tos-prefix <prefix>` | 保存生成文件的对象前缀 | — |
+| `--artifacts-link-ttl <seconds>` | 签名下载链接的有效秒数，60–604800 | — |
+| `--knowledgebase-url <value>` | OpenViking 服务地址 | — |
+| `--knowledgebase-api-key <value>` | 知识库服务的 API Key | — |
+| `--knowledgebase-user-id <value>` | 知识库用户 ID | — |
+| `--knowledgebase-account <value>` | OpenViking 账号 | — |
+| `--knowledgebase-user <value>` | OpenViking 用户 | — |
+| `--knowledgebase-actor-peer-id <value>` | 调用方标识 | — |
+| `--knowledgebase-target-uri <value>` | 目标资源 URI | — |
+| `--knowledgebase-wait` | 等待导入完成 | 未启用 |
+| `--knowledgebase-import-timeout <value>` | 导入超时 | — |
+| `--knowledgebase-hydrate-results` | 读取命中结果的内容 | 未启用 |
+| `--knowledgebase-read-limit <value>` | 读取数量上限 | — |
+| `--knowledgebase-score-threshold <value>` | 检索分数阈值 | — |
+| `--knowledgebase-use-context-search` | 使用上下文检索 | 未启用 |
+| `--long-term-memory-url <value>` | 长期记忆服务地址 | — |
+| `--long-term-memory-user-id <value>` | 长期记忆用户 ID | — |
+| `--long-term-memory-memory-policy <value>` | 长期记忆策略 | — |
 | `--name <name>` | harness/运行时名称 | 无 |
 | `--model-name <name>` | 推理模型名称 | 无 |
 | `--tools <list>` | 逗号分隔的内置工具 | 无 |
@@ -365,6 +393,14 @@ agentkit harness dev --reload --port 8000
 
 | 标志/参数 | 说明 | 默认值 |
 | --- | --- | --- |
+| `--artifacts-adk` | 启用 ADK 生成文件采集 | 未启用 |
+| `--no-artifacts-adk` | 关闭 ADK 生成文件采集 | — |
+| `--artifacts-publish` | 启用 publish_artifact 工具 | 未启用 |
+| `--no-artifacts-publish` | 关闭 publish_artifact 工具 | — |
+| `--artifacts-tos-bucket <bucket>` | 保存生成文件的已有 TOS 桶 | — |
+| `--artifacts-tos-region <region>` | 桶所在的地域 | — |
+| `--artifacts-tos-prefix <prefix>` | 保存生成文件的对象前缀 | — |
+| `--artifacts-link-ttl <seconds>` | 签名下载链接的有效秒数，60–604800 | — |
 | `-r, --region <region>` | 运行时部署区域 | 无 |
 | `-p, --project <name>` | AgentKit 项目 | `default` |
 | `--discovery-url <url>` | OIDC discovery URL（启用 OAuth2/JWT，覆盖 `harness.yaml`） | 无 |
@@ -400,6 +436,9 @@ agentkit harness deploy --project default --region cn-beijing
 
 | 标志/参数 | 说明 | 默认值 |
 | --- | --- | --- |
+| `--model-provider <provider>` | 模型提供方 | — |
+| `--model-api-base <url>` | 模型服务根地址 | — |
+| `--model-api-key <key>` | 模型密钥或环境变量引用 | — |
 | `<name>` | Harness 或 Runtime 名称（必填）。 | — |
 | `[message]` | 用户消息；省略时读取调用配置的 `message` 或 `prompt` | — |
 | `-r, --region <region>` | 云区域。 | 自动感知 |
@@ -552,3 +591,27 @@ agentkit harness invoke my-harness "Focus on unresolved issues" --config invoke.
 部署后运行 `agentkit runtime show my-harness` 确认当前版本，再用 `agentkit harness invoke my-harness "你好"` 验证模型响应。Runtime 就绪不能保证模型凭据、MCP 或数据库均可用；调用失败时查看 `agentkit runtime logs my-harness --limit 200`
 
 本地内存会话随进程结束而丢失，SQLite 会话依赖单个实例的文件。共享 OAuth Harness 扩容到多个实例前，应配置 MySQL 或 PostgreSQL 短期记忆和可达的私有网络。托管 Sidecar 的地区、容量和鉴权限制见 [Harness Sidecar](/productions/agentkit-cli/preview/zh/agentkit-yaml#harness-sidecar)
+
+## 模型、知识库和生成文件
+
+使用 harness set 保存模型提供方和模型地址，harness invoke 可覆盖单次请求的模型。模型密钥支持运行时环境变量引用。init 创建的项目可直接编辑后部署，可用 gateway-instance-id 指定已有专属网关。OpenViking 可作为知识库和长期记忆后端。BytePlus 的 APMPlus 追踪使用所选区域的端点。
+
+```bash
+agentkit harness set --knowledgebase-type openviking --knowledgebase-url "$OPENVIKING_URL"
+```
+
+在已有 TOS 桶上启用 ADK 文件采集或 publish_artifact 后，调用结果可包含带有效期的下载地址。单次调用和定时任务的 YAML 可覆盖知识库 type、index，以及沙箱 tool_id、ttl，TTL 范围为 60–86400 秒。
+
+```bash
+agentkit harness set --artifacts-adk --artifacts-tos-bucket "$ARTIFACT_BUCKET"
+```
+
+```yaml
+harness:
+  knowledgebase:
+    type: viking
+    index: support_cases
+  sandbox:
+    tool_id: your-sandbox-tool-id
+    ttl: 600
+```

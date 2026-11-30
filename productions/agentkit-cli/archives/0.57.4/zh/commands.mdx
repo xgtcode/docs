@@ -1,0 +1,73 @@
+---
+title: "概述"
+en_link: "/productions/agentkit-cli/archives/0.57.4/en/commands"
+---
+
+AgentKit CLI 的命令按组组织，下方每一组单独成篇，逐个命令列出选项与示例。随时运行 `agentkit tree` 可打印完整命令树（`--all` 展开参数与选项，`--json` 输出机器可读格式）。
+
+## 全局选项
+
+全局选项写在子命令之前，对当前命令生效。
+
+| 选项 | 默认值 | 说明 |
+| --- | --- | --- |
+| `-v, --version` | - | 输出当前 CLI 版本并退出。 |
+| `-h, --help` | `false` | 显示当前命令帮助并退出；`invoke run` 使用 `--help`，其 `-h` 为请求头选项 |
+| `--provider <provider>` | 未设置 | 覆盖当前命令使用的云厂商，可选值为 `volcengine` 或 `byteplus`。 |
+| `-d, --debug` | `false` | 在标准错误中输出 HTTP 响应正文，分享前需检查其中的数据。 |
+| `--no-auto-login` | `false` | 缺少云凭据时直接失败，不启动浏览器登录 |
+
+云厂商按以下顺序确定：`--provider`、`AGENTKIT_CLOUD_PROVIDER`、`CLOUD_PROVIDER`、项目配置、用户级默认配置，最后回退到 `volcengine`。
+
+```bash lines
+agentkit --version
+agentkit --provider byteplus runtime list
+```
+
+## 命令入口
+
+| 命令 | 用途 |
+| --- | --- |
+| [init](/productions/agentkit-cli/archives/0.57.4/zh/commands/init) | 从模板脚手架新项目 |
+| [config](/productions/agentkit-cli/archives/0.57.4/zh/commands/config) | 管理生命周期配置 |
+| [build](/productions/agentkit-cli/archives/0.57.4/zh/commands/build) | 构建运行时镜像 |
+| [deploy](/productions/agentkit-cli/archives/0.57.4/zh/commands/deploy) | 部署已构建的运行时 |
+| [launch](/productions/agentkit-cli/archives/0.57.4/zh/commands/launch) | 构建并部署生命周期项目 |
+| [status](/productions/agentkit-cli/archives/0.57.4/zh/commands/status) | 查看运行时状态 |
+| [release](/productions/agentkit-cli/archives/0.57.4/zh/commands/release) | 执行完整云端发布流程 |
+| [runtime](/productions/agentkit-cli/archives/0.57.4/zh/commands/runtime) | 管理运行时 |
+| [destroy](/productions/agentkit-cli/archives/0.57.4/zh/commands/destroy) | 删除已部署的运行时 |
+| [knowledge](/productions/agentkit-cli/archives/0.57.4/zh/commands/knowledge) | 管理知识库 |
+| [memory](/productions/agentkit-cli/archives/0.57.4/zh/commands/memory) | 管理记忆库 |
+| [model-gateway](/productions/agentkit-cli/archives/0.57.4/zh/commands/model-gateway) | 管理 Model Gateway、模型提供方和调用方 |
+| [mcp service](/productions/agentkit-cli/archives/0.57.4/zh/commands/mcp) | 管理 MCP 服务 |
+| [sandbox](/productions/agentkit-cli/archives/0.57.4/zh/commands/sandbox) | 创建沙箱、执行命令、管理会话 |
+| [env](/productions/agentkit-cli/archives/0.57.4/zh/commands/env) | 管理自托管沙箱环境 |
+| [skill / skills](/productions/agentkit-cli/archives/0.57.4/zh/commands/skill) | 管理平台技能与本地技能包 |
+| [harness](/productions/agentkit-cli/archives/0.57.4/zh/commands/harness) | Harness |
+| [chat](/productions/agentkit-cli/archives/0.57.4/zh/commands/chat) | 通过租户别名使用共享 OAuth Harness 聊天 |
+| [invoke](/productions/agentkit-cli/archives/0.57.4/zh/commands/invoke) | 调用已部署的运行时 |
+| [eval workspace](/productions/agentkit-cli/archives/0.57.4/zh/commands/eval/workspace) | 连接与工作空间 |
+| [eval dataset](/productions/agentkit-cli/archives/0.57.4/zh/commands/eval/dataset) | 数据集、样例和版本 |
+| [eval evaluator](/productions/agentkit-cli/archives/0.57.4/zh/commands/eval/evaluator) | 评估器和版本 |
+| [eval evaluation-target](/productions/agentkit-cli/archives/0.57.4/zh/commands/eval/target) | 评测目标与连通性验证 |
+| [eval experiment](/productions/agentkit-cli/archives/0.57.4/zh/commands/eval/experiment) | 实验、执行与 CSV 报告 |
+| [eval-legacy](/productions/agentkit-cli/archives/0.57.4/zh/commands/eval-legacy/backend) | TEA/Coze 旧版命令及顶级 dataset |
+| [migrate](/productions/agentkit-cli/archives/0.57.4/zh/commands/migrate) | 迁移已有智能体应用 |
+| [auth](/productions/agentkit-cli/archives/0.57.4/zh/commands/auth) | SSO 鉴权、登录 profile 与组织接入配置 |
+| [onboard](/productions/agentkit-cli/archives/0.57.4/zh/commands/onboard) | 安装内置技能 |
+| [tree](/productions/agentkit-cli/archives/0.57.4/zh/commands/tree) | 查看完整命令树 |
+| [upgrade](/productions/agentkit-cli/archives/0.57.4/zh/commands/upgrade) | 检查并安装 CLI 更新 |
+| [docs](/productions/agentkit-cli/archives/0.57.4/zh/commands/docs) | 在浏览器中查看文档 |
+| [user](/productions/agentkit-cli/archives/0.57.4/zh/commands/user) | 管理用户池用户 |
+| [department](/productions/agentkit-cli/archives/0.57.4/zh/commands/department) | 管理部门与成员 |
+| [group](/productions/agentkit-cli/archives/0.57.4/zh/commands/group) | 管理用户组 |
+| [harness-cronjob](/productions/agentkit-cli/archives/0.57.4/zh/commands/harness-cronjob) | 管理 Harness 定时任务 |
+| [local](/productions/agentkit-cli/archives/0.57.4/zh/commands/local) | 连接本机与 Studio |
+| [loadtest](/productions/agentkit-cli/archives/0.57.4/zh/commands/loadtest) | 运行压测 |
+| [harness-infra](/productions/agentkit-cli/archives/0.57.4/zh/commands/harness-infra) | Harness Infra 资源与配置 |
+| [harness-infra-devbox](/productions/agentkit-cli/archives/0.57.4/zh/commands/harness-infra-devbox) | 环境、镜像与 Devbox |
+| [harness-infra-sessions](/productions/agentkit-cli/archives/0.57.4/zh/commands/harness-infra-sessions) | 会话与事件 |
+| [cli](/productions/agentkit-cli/archives/0.57.4/zh/commands/cli) | 构建产品 CLI |
+| [identity-provider](/productions/agentkit-cli/archives/0.57.4/zh/commands/identity-provider) | OAuth 身份提供方 |
+| [environment-resource](/productions/agentkit-cli/archives/0.57.4/zh/commands/environment-resource) | 独立环境资源 |

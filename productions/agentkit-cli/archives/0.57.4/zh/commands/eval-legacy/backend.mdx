@@ -1,24 +1,26 @@
 ---
-title: "查看评测后端"
-en_link: "/productions/agentkit-cli/preview/en/commands/eval/backend"
+title: "查看评测后端 · 旧版命令"
+en_link: "/productions/agentkit-cli/archives/0.57.4/en/commands/eval-legacy/backend"
 ---
 
-`eval backend` 用于解析当前凭据对应的评测后端，并刷新本地缓存。后续评测命令会根据该结果选择 Coze 或 TEA 评测平台；TEA 后端会返回工作区、项目、账号和 `session_key` 等必要坐标。
+本页面适用于 TEA/Coze 旧版命令。当前评测服务的连接与命令见[评测工作空间](/productions/agentkit-cli/archives/0.57.4/zh/commands/eval/workspace)。
+
+`eval-legacy backend` 用于解析当前凭据对应的评测后端，并刷新本地缓存。后续评测命令会根据该结果选择 Coze 或 TEA 评测平台；TEA 后端会返回工作区、项目、账号和 `session_key` 等必要坐标。
 
 <Note>
-评测后端结果按当前身份与评测网关缓存，默认缓存 7 天。需要跳过缓存时，可在任意 `eval` 命令组或顶层 `dataset` 命令组上使用 `--cache-refresh`。
+评测后端结果按当前身份与评测网关缓存，默认缓存 7 天。需要跳过缓存时，可在任意 `eval-legacy` 命令组或顶层 `dataset` 命令组上使用 `--cache-refresh`。
 </Note>
 
-## eval backend
+## eval-legacy backend
 
 | 标志/参数 | 说明 | 默认值 |
 | --- | --- | --- |
 | `--json` | 输出原始 JSON。 | `false` |
 
 ```bash lines
-agentkit eval backend
+agentkit eval-legacy backend
 
-agentkit eval backend --json
+agentkit eval-legacy backend --json
 ```
 
 ## 评测网关配置
@@ -34,12 +36,12 @@ agentkit eval backend --json
 | `EXTRA_HEADER` | 额外请求头，多个请求头以分号分隔，格式为 `Name: Value`。 | — |
 
 ```bash lines
-agentkit eval --cache-refresh backend --json
+agentkit eval-legacy --cache-refresh backend --json
 ```
 
 ## 调试选项
 
-`eval` 命令组和顶层 `dataset` 命令组支持以下调试选项。它们用于评测后端缓存和 TEA 请求排查，不是全局选项。
+`eval-legacy` 命令组和顶层 `dataset` 命令组支持以下调试选项。它们用于评测后端缓存和 TEA 请求排查，不是全局选项。
 
 | 标志/参数 | 说明 | 默认值 |
 | --- | --- | --- |
@@ -47,8 +49,8 @@ agentkit eval --cache-refresh backend --json
 | `--verbose` | 将完整 TEA 请求打印到 stderr；`session_key` cookie 会被脱敏。 | `false` |
 
 ```bash lines
-agentkit eval --cache-refresh backend
-agentkit eval --verbose dataset list
+agentkit eval-legacy --cache-refresh backend
+agentkit eval-legacy --verbose dataset list
 ```
 
 先完成云端管理鉴权，再运行此命令确认账号实际分配到的后端。解析成功不代表所有评测功能都可用：`target`、草稿更新和显式版本管理需要 TEA；Coze 与 TEA 的资源 ID、项目和字段映射不可混用

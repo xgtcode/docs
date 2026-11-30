@@ -116,3 +116,23 @@ Select an existing exclusive gateway before creating the runtime, and remove ind
 ```bash lines
 agentkit config --runtime_gateway_mode Exclusive --runtime_gateway_instance_id gateway-example
 ```
+
+## Runtime capacity
+
+Deployment preserves capacity settings on an existing runtime when omitted. Use the following options to set capacity explicitly. Older runtime-prefixed aliases are still accepted.
+
+| Option and aliases | Meaning |
+| --- | --- |
+| `--cpu_milli`, `--cpu-milli`, `--runtime_cpu_milli`, `--runtime-cpu-milli` | CPU millicores |
+| `--memory_mb`, `--memory-mb`, `--runtime_memory_mb`, `--runtime-memory-mb` | Memory in MB |
+| `--min_instance`, `--min-instance`, `--runtime_min_instance`, `--runtime-min-instance` | Minimum instances |
+| `--max_instance`, `--max-instance`, `--runtime_max_instance`, `--runtime-max-instance` | Maximum instances |
+| `--max_concurrency`, `--max-concurrency`, `--runtime_max_concurrency`, `--runtime-max-concurrency` | Maximum concurrency per instance |
+
+```bash
+agentkit config --min-instance 1 --max-instance 3
+```
+
+## IAM endpoint scheme
+
+IAM requests default to HTTPS. Volcengine accounts using a custom IAM endpoint can set `VOLCENGINE_IAM_HOST` and `VOLCENGINE_IAM_SCHEME`. The corresponding user-level configuration fields are `services.iam.host` and `services.iam.scheme`.

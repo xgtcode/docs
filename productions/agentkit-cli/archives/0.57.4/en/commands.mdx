@@ -1,0 +1,76 @@
+---
+title: "Overview"
+zh_link: "/productions/agentkit-cli/archives/0.57.4/zh/commands"
+---
+
+AgentKit CLI commands are organized into groups; each group has its own page
+below, listing options and examples per command. Run `agentkit tree` any time to
+print the full command tree (`--all` expands args and options, `--json` for
+machine-readable output).
+
+## Global options
+
+Place global options before the subcommand. They apply to the current command.
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `-v, --version` | - | Print the current CLI version and exit. |
+| `-h, --help` | `false` | Show command help and exit; use `--help` for `invoke run`, where `-h` supplies headers |
+| `--provider <provider>` | Not set | Override the cloud provider for the current command. Valid values are `volcengine` and `byteplus`. |
+| `-d, --debug` | `false` | Write HTTP response bodies to stderr. Review them before sharing diagnostics. |
+| `--no-auto-login` | `false` | Fail on missing cloud credentials without opening browser login |
+
+The provider is resolved in this order: `--provider`, `AGENTKIT_CLOUD_PROVIDER`, `CLOUD_PROVIDER`, project configuration, user-level defaults, then `volcengine`.
+
+```bash lines
+agentkit --version
+agentkit --provider byteplus runtime list
+```
+
+## Command index
+
+| Command | Purpose |
+| --- | --- |
+| [init](/productions/agentkit-cli/archives/0.57.4/en/commands/init) | Scaffold a new project from a template |
+| [config](/productions/agentkit-cli/archives/0.57.4/en/commands/config) | Manage lifecycle config |
+| [build](/productions/agentkit-cli/archives/0.57.4/en/commands/build) | Build a runtime image |
+| [deploy](/productions/agentkit-cli/archives/0.57.4/en/commands/deploy) | Deploy an already built runtime |
+| [launch](/productions/agentkit-cli/archives/0.57.4/en/commands/launch) | Build and deploy a lifecycle project |
+| [status](/productions/agentkit-cli/archives/0.57.4/en/commands/status) | Show runtime state |
+| [release](/productions/agentkit-cli/archives/0.57.4/en/commands/release) | Run the full cloud release pipeline |
+| [runtime](/productions/agentkit-cli/archives/0.57.4/en/commands/runtime) | Manage runtimes |
+| [destroy](/productions/agentkit-cli/archives/0.57.4/en/commands/destroy) | Delete a deployed runtime |
+| [knowledge](/productions/agentkit-cli/archives/0.57.4/en/commands/knowledge) | Manage knowledge bases |
+| [memory](/productions/agentkit-cli/archives/0.57.4/en/commands/memory) | Manage memory collections |
+| [model-gateway](/productions/agentkit-cli/archives/0.57.4/en/commands/model-gateway) | Manage Model Gateway, model providers, and consumers |
+| [mcp service](/productions/agentkit-cli/archives/0.57.4/en/commands/mcp) | Manage MCP services |
+| [sandbox](/productions/agentkit-cli/archives/0.57.4/en/commands/sandbox) | Create sandboxes, run commands, manage sessions |
+| [env](/productions/agentkit-cli/archives/0.57.4/en/commands/env) | Manage self-host sandbox environments |
+| [skill / skills](/productions/agentkit-cli/archives/0.57.4/en/commands/skill) | Manage platform and local skills |
+| [harness](/productions/agentkit-cli/archives/0.57.4/en/commands/harness) | Harness |
+| [chat](/productions/agentkit-cli/archives/0.57.4/en/commands/chat) | Chat with shared OAuth Harnesses through tenant aliases |
+| [invoke](/productions/agentkit-cli/archives/0.57.4/en/commands/invoke) | Call a deployed runtime |
+| [eval workspace](/productions/agentkit-cli/archives/0.57.4/en/commands/eval/workspace) | Connection settings and workspaces |
+| [eval dataset](/productions/agentkit-cli/archives/0.57.4/en/commands/eval/dataset) | Datasets, cases and releases |
+| [eval evaluator](/productions/agentkit-cli/archives/0.57.4/en/commands/eval/evaluator) | Evaluators and releases |
+| [eval evaluation-target](/productions/agentkit-cli/archives/0.57.4/en/commands/eval/target) | Evaluation targets and validation |
+| [eval experiment](/productions/agentkit-cli/archives/0.57.4/en/commands/eval/experiment) | Experiments, runs and CSV reports |
+| [eval-legacy](/productions/agentkit-cli/archives/0.57.4/en/commands/eval-legacy/backend) | Legacy TEA/Coze commands and top-level dataset |
+| [migrate](/productions/agentkit-cli/archives/0.57.4/en/commands/migrate) | Migrate an existing agent application |
+| [auth](/productions/agentkit-cli/archives/0.57.4/en/commands/auth) | SSO authentication, profiles, and organization setup |
+| [onboard](/productions/agentkit-cli/archives/0.57.4/en/commands/onboard) | Install bundled skills |
+| [tree](/productions/agentkit-cli/archives/0.57.4/en/commands/tree) | View the complete command tree |
+| [upgrade](/productions/agentkit-cli/archives/0.57.4/en/commands/upgrade) | Check for and install CLI updates |
+| [docs](/productions/agentkit-cli/archives/0.57.4/en/commands/docs) | View the docs in your browser |
+| [user](/productions/agentkit-cli/archives/0.57.4/en/commands/user) | Manage user-pool users |
+| [department](/productions/agentkit-cli/archives/0.57.4/en/commands/department) | Manage departments and membership |
+| [group](/productions/agentkit-cli/archives/0.57.4/en/commands/group) | Manage user groups |
+| [harness-cronjob](/productions/agentkit-cli/archives/0.57.4/en/commands/harness-cronjob) | Manage scheduled Harness tasks |
+| [local](/productions/agentkit-cli/archives/0.57.4/en/commands/local) | Connect a computer to Studio |
+| [loadtest](/productions/agentkit-cli/archives/0.57.4/en/commands/loadtest) | Load testing |
+| [harness-infra](/productions/agentkit-cli/archives/0.57.4/en/commands/harness-infra) | Harness Infra resources and configuration |
+| [harness-infra-devbox](/productions/agentkit-cli/archives/0.57.4/en/commands/harness-infra-devbox) | Environments, images and Devboxes |
+| [harness-infra-sessions](/productions/agentkit-cli/archives/0.57.4/en/commands/harness-infra-sessions) | Sessions and events |
+| [cli](/productions/agentkit-cli/archives/0.57.4/en/commands/cli) | Build product CLIs |
+| [identity-provider](/productions/agentkit-cli/archives/0.57.4/en/commands/identity-provider) | OAuth identity providers |
+| [environment-resource](/productions/agentkit-cli/archives/0.57.4/en/commands/environment-resource) | Standalone environment resources |

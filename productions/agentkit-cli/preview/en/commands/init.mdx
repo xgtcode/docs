@@ -12,7 +12,7 @@ Create a project from a built-in template. When `--template` is omitted, the com
 | Flag / Argument | Description | Default |
 | --- | --- | --- |
 | `[project_name]` | Project name. | `simple_agent` |
-| `-t, --template <template>` | Template ID, key, or name. Available keys: `basic`, `basic_stream`, `a2a`, `eino_a2a`, `agent_server`, `langchain_basic_stream`, `basic_go`, `a2a_go`. | Interactive selection |
+| `-t, --template <template>` | Template ID, key, or name. Available keys: `basic`, `basic_stream`, `a2a`, `eino_a2a`, `agent_server`, `langchain_basic_stream`, `basic_go`, `a2a_go`, `basic_java`, `basic_stream_java` and `agent_server_java`. | Interactive selection |
 | `--directory <path>` | Output directory, resolved relative to the current directory; the project name is not appended | `.` |
 | `--agent-name <name>` | Agent name. | `Agent` |
 | `--description <text>` | Agent description. | Template default |
@@ -57,4 +57,12 @@ Enter the directory specified by `--directory`, then configure the cloud platfor
 ```bash lines
 cd wrapped-agent
 agentkit launch
+```
+
+## Java and Go projects
+
+Java templates use Maven and pom.xml. To wrap an existing Java agent, select a Java template and pass a Java class containing ROOT_AGENT to --from-agent. The Go templates use Go 1.25.
+
+```bash
+agentkit init support-agent --template basic_java --directory ./support-agent
 ```

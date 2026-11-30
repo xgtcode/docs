@@ -1,0 +1,44 @@
+---
+title: "Manage bundled skills"
+zh_link: "/productions/agentkit-cli/archives/0.57.4/zh/commands/onboard"
+---
+
+List the skills included in the installed release, read their instructions or install them for a project or user. Select an individual skill to install it with its dependencies. Local edits are protected by default, and upgrade guidance includes the full command for overwriting them.
+
+<Warning>
+Using --force overwrites locally modified bundled files. Save any changes you want to keep first.
+</Warning>
+
+## onboard
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `-a, --agent <ids>` | comma-separated: claude-code, codex, trae, universal | — |
+| `--all` | install into all supported agents | Off |
+| `-s, --scope <scope>` | project \| global | — |
+| `-y, --yes` | non-interactive: use detected agents + default scope | Off |
+| `--if-detected` | with --yes, exit successfully when no agent is detected | Off |
+| `--skill <names>` | comma-separated bundled skills. includes required skills | — |
+| `--force` | overwrite locally modified bundled files (preserves extra files) | Off |
+
+```bash
+agentkit onboard --agent codex --scope project --skill agentkit-eval --yes
+```
+
+## onboard list
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--json` | output version, descriptions and dependencies as JSON | Off |
+
+```bash
+agentkit onboard list --json
+```
+
+## onboard read
+
+`agentkit onboard read <name> [file]`
+
+```bash
+agentkit onboard read agentkit-eval
+```

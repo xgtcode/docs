@@ -1,49 +1,120 @@
 ---
-title: "Manage evaluation targets"
+title: "Evaluation targets"
 zh_link: "/productions/agentkit-cli/preview/zh/commands/eval/target"
 ---
 
-The `eval target` command group lists TEA source evaluation targets and their versions. A target usually corresponds to a deployed Runtime; `eval run` resolves that object from the target ID or name and can submit an experiment against a specific target version.
+Inference experiments can call runtimes, A2A Center registrations or custom HTTP services. Select the source by resource type. A runtime using A2A transport still has source type Runtime.
 
-<Note>
-`eval target` is supported only on the TEA evaluation backend. The default target type is `101`, the standard Volcengine source evaluation target type.
-</Note>
+First select [an evaluation workspace](/productions/agentkit-cli/preview/en/commands/eval/workspace) and set `WORKSPACE_ID` to its ID. Use resource IDs and revisions returned in that workspace.
 
-## eval target list
-
-List source evaluation targets, optionally filtered by a name substring.
-
-| Flag / Argument | Description | Default |
+| Resource | Lookup source | Experiment reference |
 | --- | --- | --- |
-| `--target-type <n>` | Target type. | `101` |
-| `--name <name>` | Filter by a name substring. | — |
-| `-r, --region <region>` | Volcengine region. | Environment |
-| `--json` | Output raw JSON. | `false` |
+| Runtime | Runtime | RuntimeAgent |
+| A2A Center | A2ACenter | A2AAgent |
+| Custom HTTP | Custom | CustomHttpAgent |
 
-```bash lines
-agentkit eval target list --name my-agent
-```
+## eval evaluation-target create
 
-## eval target version-list
+Save a POST connection for a custom HTTP target.
 
-List versions of a source evaluation target. When `eval run` omits `--target-version`, the CLI chooses the latest version from this list.
-
-| Flag / Argument | Description | Default |
+| Option | Description | Default |
 | --- | --- | --- |
-| `--source-target-id <id>` | Source evaluation target ID (required). | — |
-| `--target-type <n>` | Target type. | `101` |
-| `-r, --region <region>` | Volcengine region. | Environment |
-| `--json` | Output raw JSON. | `false` |
+| `--connection-endpoint <value>` | HTTP(S) invocation URL of the custom target | — |
+| `--header <value>` | Required for custom HTTP. Base64-encode a UTF-8 JSON object of headers. Use e30= for empty headers | — |
+| `--input-path <value>` | Path in the HTTP request body for the input. The root is $ | $ |
+| `--input-schema <value>` | Request-body JSON Schema text, Draft 2020-12 | — |
+| `--response-mode <value>` | HTTP target response mode `NonStreaming`, `Sse` | — |
+| `--rpm <number>` | Maximum requests per minute, a positive integer | — |
+| `--timeout-seconds <number>` | Target invocation timeout in seconds | — |
+| `--description <value>` | Resource or version description | — |
+| `--dry-run [boolean]` | Ask the service to preflight the request without writing the resource | false |
+| `--name <value>` | Resource name | Generated |
+| `--workspace-id <value>` | Authorized evaluation workspace ID. Required. | — |
 
-```bash lines
-agentkit eval target version-list --source-target-id <source-target-id>
+```bash
+agentkit eval evaluation-target create --json --workspace-id "$WORKSPACE_ID" \
+  --name answers-http --connection-endpoint "$TARGET_ENDPOINT" --header e30= \
+  --response-mode NonStreaming
 ```
 
-Run `agentkit eval backend` to confirm TEA and ensure the target is visible in that workspace. The source target ID for `version-list` comes from `target list`, not an experiment
+## eval evaluation-target delete
 
-```bash lines
-agentkit eval target list --name my-agent --json
-agentkit eval target version-list --source-target-id <source-target-id> --json
+Delete a saved custom HTTP target.
+
+<Warning>
+A live deletion removes the selected resource or cases in the workspace. Verify the IDs and revisions before submitting.
+</Warning>
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--dry-run [boolean]` | Ask the service to preflight the request without writing the resource | false |
+| `--evaluation-target-id <value>` | Saved custom HTTP target ID. Required. | — |
+| `--workspace-id <value>` | Authorized evaluation workspace ID. Required. | — |
+| `-y, --yes` | Skip the deletion prompt. Required for unattended deletion, except during a supported dry run | false |
+
+```bash
+agentkit eval evaluation-target delete --json --workspace-id "$WORKSPACE_ID" \
+  --evaluation-target-id "$EVALUATION_TARGET_ID" --dry-run
 ```
 
-Record the returned target version and pin it with `--target-version` when submitting an experiment, so later deployments do not change what “latest” means. For no matches, check the backend, workspace, and target name instead of using an unrelated resource ID
+## eval evaluation-target get
+
+Read a versioned runtime, an A2A Center resource or a saved HTTP target. For a runtime without suitable connection settings, this command calls the target and saves a successful probe.
+
+<Warning>
+This operation can invoke a target or consume evaluation resources, which may incur charges.
+</Warning>
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--evaluation-target-id <value>` | Saved custom HTTP target ID | — |
+| `--target-id <value>` | Source runtime or A2A Center resource ID | — |
+| `--source-type <value>` | Source type for the data or target `Runtime`, `A2ACenter`, `Custom` | — |
+| `--target-version <value>` | Exact platform resource version. For a runtime use a canonical decimal i32 string, including 0 | — |
+| `--workspace-id <value>` | Authorized evaluation workspace ID. Required. | — |
+
+```bash
+agentkit eval evaluation-target get --json --workspace-id "$WORKSPACE_ID" \
+  --source-type Runtime --target-id "$RUNTIME_ID" --target-version 0
+```
+
+## eval evaluation-target list
+
+List saved custom HTTP targets.
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--names <value...>` | Filter by resource names | — |
+| `--evaluation-target-ids <value...>` | Filter by custom target IDs | — |
+| `--page-number <number>` | One-based page number | 1 |
+| `--page-size <number>` | Results per page from 1 to 100 | 10 |
+| `--workspace-id <value>` | Authorized evaluation workspace ID. Required. | — |
+
+```bash
+agentkit eval evaluation-target list --json --workspace-id "$WORKSPACE_ID" --page-number 1
+```
+
+## eval evaluation-target validate
+
+Probe the target. Even after a zero exit code, inspect `Result.Validation.Status` for `Passed` and read `Failure.Code` on failure.
+
+<Warning>
+This operation can invoke a target or consume evaluation resources, which may incur charges.
+</Warning>
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--evaluation-target-id <value>` | Saved custom HTTP target ID | — |
+| `--target-revision <value>` | Required to validate a custom target. Read CustomTargetReference.Revision from the target lookup | — |
+| `--target-id <value>` | Source runtime or A2A Center resource ID | — |
+| `--input-path <value>` | Path in the HTTP request body for the input. The root is $ | — |
+| `--response-mode <value>` | HTTP target response mode `NonStreaming`, `Sse` | — |
+| `--source-type <value>` | Source type for the data or target `Runtime`, `A2ACenter`, `Custom` | — |
+| `--timeout-seconds <number>` | Target invocation timeout in seconds | — |
+| `--target-version <value>` | Exact platform resource version. For a runtime use a canonical decimal i32 string, including 0 | — |
+| `--workspace-id <value>` | Authorized evaluation workspace ID. Required. | — |
+
+```bash
+agentkit eval evaluation-target validate --json --workspace-id "$WORKSPACE_ID" \
+  --source-type Runtime --target-id "$RUNTIME_ID" --target-version 0
+```

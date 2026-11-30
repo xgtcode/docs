@@ -1,0 +1,25 @@
+---
+title: "销毁运行时"
+en_link: "/productions/agentkit-cli/archives/0.57.4/en/commands/destroy"
+---
+
+`destroy` 根据根目录生命周期配置 `agentkit.yaml` 删除当前部署。`local` 模式停止并删除本地容器；`cloud` 与 `hybrid` 模式删除配置中记录的 AgentKit Runtime，并清除相应部署状态。
+
+## destroy
+
+<Warning>
+该命令会删除当前生命周期配置对应的容器或云端 Runtime。删除前确认 `--config-file` 指向正确项目；非交互执行时必须显式传入 `--force`。
+</Warning>
+
+| 标志/参数 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--config-file <path>` | 生命周期配置文件路径。 | `agentkit.yaml` |
+| `--force` | 跳过确认提示并立即删除。 | `false` |
+
+```bash lines
+agentkit destroy --config-file ./agentkit.yaml
+```
+
+自动化中只有在已核对目标配置后才加 `--force`。命令完成后使用 `agentkit status --config-file ./agentkit.yaml` 检查部署记录；云端目标也可用 `agentkit runtime list` 核对
+
+该命令用于销毁运行时，不是整个项目的资源清理器。镜像仓库、构建产物、知识库、记忆库和发布流程创建的消息代理应分别检查与管理

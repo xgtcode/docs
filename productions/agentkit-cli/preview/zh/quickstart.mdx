@@ -5,7 +5,7 @@ en_link: "/productions/agentkit-cli/preview/en/quickstart"
 
 本教程介绍如何安装 AgentKit CLI、配置云端凭证、创建项目并部署一个可调用的智能体。运行时是云端承载智能体应用的服务，部署后可在终端发送消息并查看回答
 
-本文按 AgentKit CLI 0.54.0 的公开命令维护，终端示例使用 Bash 或 zsh
+本文按 AgentKit CLI 0.57.4 的公开命令维护，终端示例使用 Bash 或 zsh
 
 ## 前置条件
 
@@ -185,4 +185,4 @@ agentkit invoke run "hello"
   安装脚本会在 zsh、bash 或 fish 的启动配置中写入受管理的 `agentkit` 与 `ak` 调度入口，使独立 CLI 在 shell 重新加载后优先于 pip、pipx、venv 或 Conda 中同名的 Python 命令。若当前环境中已有同名 Python 入口，安装脚本会先保留原入口并写入可恢复的 shim，卸载脚本会在仍由安装脚本管理时恢复原入口。设置 `AGENTKIT_NO_MODIFY_PATH=1` 可跳过自动修改 shell 配置，脚本会打印需要手动加入的配置块。
 </Note>
 
-安装脚本默认获取最新独立发行包，也可用 `agentkit upgrade` 更新已有安装。本文按 0.54.0 发布内容维护
+安装脚本默认获取最新独立发行包，也可用 `agentkit upgrade` 更新已有安装。本文按 0.57.4 发布内容维护

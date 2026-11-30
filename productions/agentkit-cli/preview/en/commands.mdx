@@ -17,6 +17,7 @@ Place global options before the subcommand. They apply to the current command.
 | `-v, --version` | - | Print the current CLI version and exit. |
 | `-h, --help` | `false` | Show command help and exit; use `--help` for `invoke run`, where `-h` supplies headers |
 | `--provider <provider>` | Not set | Override the cloud provider for the current command. Valid values are `volcengine` and `byteplus`. |
+| `-d, --debug` | `false` | Write HTTP response bodies to stderr. Review them before sharing diagnostics. |
 | `--no-auto-login` | `false` | Fail on missing cloud credentials without opening browser login |
 
 The provider is resolved in this order: `--provider`, `AGENTKIT_CLOUD_PROVIDER`, `CLOUD_PROVIDER`, project configuration, user-level defaults, then `volcengine`.
@@ -49,12 +50,12 @@ agentkit --provider byteplus runtime list
 | [harness](/productions/agentkit-cli/preview/en/commands/harness) | Harness |
 | [chat](/productions/agentkit-cli/preview/en/commands/chat) | Chat with shared OAuth Harnesses through tenant aliases |
 | [invoke](/productions/agentkit-cli/preview/en/commands/invoke) | Call a deployed runtime |
-| [eval backend](/productions/agentkit-cli/preview/en/commands/eval/backend) | View evaluation backend |
-| [eval dataset](/productions/agentkit-cli/preview/en/commands/eval/dataset) | Manage evaluation datasets and cases |
-| [eval evaluator](/productions/agentkit-cli/preview/en/commands/eval/evaluator) | Manage evaluators |
-| [eval target](/productions/agentkit-cli/preview/en/commands/eval/target) | Manage TEA evaluation targets |
-| [eval run](/productions/agentkit-cli/preview/en/commands/eval/run) | Submit evaluation experiments |
-| [eval experiment](/productions/agentkit-cli/preview/en/commands/eval/experiment) | View experiments and results |
+| [eval workspace](/productions/agentkit-cli/preview/en/commands/eval/workspace) | Connection settings and workspaces |
+| [eval dataset](/productions/agentkit-cli/preview/en/commands/eval/dataset) | Datasets, cases and releases |
+| [eval evaluator](/productions/agentkit-cli/preview/en/commands/eval/evaluator) | Evaluators and releases |
+| [eval evaluation-target](/productions/agentkit-cli/preview/en/commands/eval/target) | Evaluation targets and validation |
+| [eval experiment](/productions/agentkit-cli/preview/en/commands/eval/experiment) | Experiments, runs and CSV reports |
+| [eval-legacy](/productions/agentkit-cli/preview/en/commands/eval-legacy/backend) | Legacy TEA/Coze commands and top-level dataset |
 | [migrate](/productions/agentkit-cli/preview/en/commands/migrate) | Migrate an existing agent application |
 | [auth](/productions/agentkit-cli/preview/en/commands/auth) | SSO authentication, profiles, and organization setup |
 | [onboard](/productions/agentkit-cli/preview/en/commands/onboard) | Install bundled skills |
@@ -65,3 +66,11 @@ agentkit --provider byteplus runtime list
 | [department](/productions/agentkit-cli/preview/en/commands/department) | Manage departments and membership |
 | [group](/productions/agentkit-cli/preview/en/commands/group) | Manage user groups |
 | [harness-cronjob](/productions/agentkit-cli/preview/en/commands/harness-cronjob) | Manage scheduled Harness tasks |
+| [local](/productions/agentkit-cli/preview/en/commands/local) | Connect a computer to Studio |
+| [loadtest](/productions/agentkit-cli/preview/en/commands/loadtest) | Load testing |
+| [harness-infra](/productions/agentkit-cli/preview/en/commands/harness-infra) | Harness Infra resources and configuration |
+| [harness-infra-devbox](/productions/agentkit-cli/preview/en/commands/harness-infra-devbox) | Environments, images and Devboxes |
+| [harness-infra-sessions](/productions/agentkit-cli/preview/en/commands/harness-infra-sessions) | Sessions and events |
+| [cli](/productions/agentkit-cli/preview/en/commands/cli) | Build product CLIs |
+| [identity-provider](/productions/agentkit-cli/preview/en/commands/identity-provider) | OAuth identity providers |
+| [environment-resource](/productions/agentkit-cli/preview/en/commands/environment-resource) | Standalone environment resources |

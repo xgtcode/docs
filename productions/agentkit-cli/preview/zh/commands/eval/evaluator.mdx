@@ -1,204 +1,155 @@
 ---
-title: "管理评估器"
+title: "评估器与发布版本"
 en_link: "/productions/agentkit-cli/preview/en/commands/eval/evaluator"
 ---
 
-`eval evaluator` 命令组用于管理评估器：浏览内置模板、列出和查看已有评估器、创建评估器、更新 TEA 草稿、提交 TEA 版本，以及删除评估器。评估器通常是一段带评分标准的提示词，配合评判模型，接收若干输入字段后给出分数或分布。
+智能体评估器使用模型和判定规则，Code 评估器运行 Python。评分模式要求返回数值 `score` 及字符串 `label`、`reason`，分类模式要求返回字符串 `result`、`label`、`reason`。
 
-<Note>
-`--project` 只用于 Coze 评测后端；TEA 后端会忽略该参数。TEA 版本相关命令仅在 TEA 评测后端可用。
-</Note>
+先选择[评测工作空间](/productions/agentkit-cli/preview/zh/commands/eval/workspace)，将其 ID 赋给 `WORKSPACE_ID`。示例中的资源 ID 和修订使用同一空间返回的实际值。 完整的示例文件和变量赋值见[运行评测并导出报告](/productions/agentkit-cli/preview/zh/workflows/evaluation)。
 
-## evaluator template list
+## eval evaluator create
 
-列出内置评估器模板。`evaluator templates` 是兼容入口，等价于 `evaluator template list`。
+创建智能体或 Python 评估器，返回 Latest 的 ID 和修订。
 
-| 标志/参数 | 说明 | 默认值 |
+| 选项 | 说明 | 默认值 |
 | --- | --- | --- |
-| `--type <type>` | TEA 内置模板类型；可传 `prompt` 或数字类型。 | `prompt` |
-| `--locale <locale>` | TEA 模板语言；`cn` 或 `zh-CN` 会追加中文 locale。 | `zh-CN` |
-| `-p, --project <name>` | Coze 项目名称；TEA 后端忽略。 | `default` |
-| `--json` | 输出原始 JSON。 | `false` |
+| `--model-api-key-file <path\|->` | 智能体评估器必填。原始 UTF-8 密钥的私有文件或标准输入，CLI 负责 Base64 编码 | — |
+| `--model-base-url <value>` | 智能体评估器必填的模型服务 HTTP(S) 基础地址 | — |
+| `--model-name <value>` | 智能体评估器必填的模型名或接入点 ID | — |
+| `--code <value>` | Code 类型必填的 Python 源码，evaluate 的参数名与输入定义一致 | — |
+| `--evaluation-choices <json\|@file\|->` | 智能体评估器的候选数组，每项指定唯一 label 和 definition。评分模式还需数值 score | — |
+| `--evaluation-criteria <value>` | 智能体评估器的规则，可用 `{{answer}}` 引用输入 | — |
+| `--evaluation-type <value>` | 评分或分类，两种评估器均需选择 `ScoreEvaluation`, `ClassEvaluation` | — |
+| `--evaluator-type <value>` | 智能体或 Python 评估器，创建后类型固定 `Agent`, `Code` | — |
+| `--input-variables <json\|@file\|->` | 有序 JSON 数组，每项指定 name、JSON Schema 对象 property 和布尔值 required。无输入传空数组 | — |
+| `--description <value>` | 资源或版本的说明 | — |
+| `--dry-run [boolean]` | 向服务端预检，成功时不写入资源 | false |
+| `--name <value>` | 资源名称。必填。 | — |
+| `--workspace-id <value>` | 获授权的评测工作空间 ID。必填。 | — |
 
-```bash lines
-agentkit eval evaluator template list
-agentkit eval evaluator templates --type prompt
+```bash
+agentkit eval evaluator create --json --workspace-id "$WORKSPACE_ID" --name answer-check \
+  --evaluator-type Code --evaluation-type ScoreEvaluation \
+  --input-variables '[{"name":"answer","property":{"type":"string"},"required":true}]' \
+  --code "$(cat judge.py)"
 ```
 
-## evaluator template show
+## eval evaluator version save
 
-查看内置评估器模板详情，包括提示词和输入字段。
+以当前修订和完整配置保存 Latest。修订冲突时重新读取、核对并提交。
 
-| 标志/参数 | 说明 | 默认值 |
+| 选项 | 说明 | 默认值 |
 | --- | --- | --- |
-| `<key>` | TEA 模板 key，或 Coze 模板 ID / 名称。 | 必填 |
-| `--type <type>` | TEA 内置模板类型；可传 `prompt` 或数字类型。 | `prompt` |
-| `--language <type>` | TEA 代码模板的 `language_type`。 | — |
-| `--locale <locale>` | TEA 模板语言；`cn` 或 `zh-CN` 会追加中文 locale。 | `zh-CN` |
-| `-p, --project <name>` | Coze 项目名称；TEA 后端忽略。 | `default` |
-| `--json` | 输出原始 JSON。 | `false` |
+| `--model-api-key-file <path\|->` | 智能体评估器必填。原始 UTF-8 密钥的私有文件或标准输入，CLI 负责 Base64 编码 | — |
+| `--model-base-url <value>` | 智能体评估器必填的模型服务 HTTP(S) 基础地址 | — |
+| `--model-name <value>` | 智能体评估器必填的模型名或接入点 ID | — |
+| `--code <value>` | Code 类型必填的 Python 源码，evaluate 的参数名与输入定义一致 | — |
+| `--evaluation-choices <json\|@file\|->` | 智能体评估器的候选数组，每项指定唯一 label 和 definition。评分模式还需数值 score | — |
+| `--evaluation-criteria <value>` | 智能体评估器的规则，可用 `{{answer}}` 引用输入 | — |
+| `--evaluation-type <value>` | 评分或分类，两种评估器均需选择 `ScoreEvaluation`, `ClassEvaluation` | — |
+| `--evaluator-type <value>` | 智能体或 Python 评估器，创建后类型固定 `Agent`, `Code` | — |
+| `--input-variables <json\|@file\|->` | 有序 JSON 数组，每项指定 name、JSON Schema 对象 property 和布尔值 required。无输入传空数组 | — |
+| `--description <value>` | 资源或版本的说明 | — |
+| `--dry-run [boolean]` | 向服务端预检，成功时不写入资源 | false |
+| `--evaluator-id <value>` | 评估器 ID。必填。 | — |
+| `--expected-revision <value>` | 当前 Latest 的内容修订，按返回值原样填写。必填。 | — |
+| `--workspace-id <value>` | 获授权的评测工作空间 ID。必填。 | — |
 
-```bash lines
-agentkit eval evaluator template show relevance
+```bash
+agentkit eval evaluator version save --json --workspace-id "$WORKSPACE_ID" \
+  --evaluator-id "$EVALUATOR_ID" --expected-revision "$LATEST_REVISION" --evaluator-type Code \
+  --evaluation-type ScoreEvaluation \
+  --input-variables '[{"name":"answer","property":{"type":"string"},"required":true}]' \
+  --code "$(cat judge.py)"
 ```
 
-<span id="evaluator-template-list-2" />
+## eval evaluator delete
 
-## evaluator list
-
-列出当前项目或工作区下的评估器。
-
-| 标志/参数 | 说明 | 默认值 |
-| --- | --- | --- |
-| `-p, --project <name>` | Coze 项目名称；TEA 后端忽略。 | `default` |
-| `--json` | 输出原始 JSON。 | `false` |
-
-```bash lines
-agentkit eval evaluator list
-```
-
-## evaluator show
-
-查看某个评估器的详情：评分标准提示词、模型配置与输入字段。TEA 后端可指定要查看的评估器版本。
-
-| 标志/参数 | 说明 | 默认值 |
-| --- | --- | --- |
-| `<id\|name>` | 评估器 ID 或精确名称。 | 必填 |
-| `--evaluator-version <id\|name>` | TEA 评估器版本 ID 或版本号，例如 `0.0.1`。 | — |
-| `-p, --project <name>` | Coze 项目名称；TEA 后端忽略。 | `default` |
-| `--json` | 输出原始 JSON。 | `false` |
-
-```bash lines
-agentkit eval evaluator show 相关性
-
-agentkit eval evaluator show 相关性 --evaluator-version 0.0.1
-```
-
-## evaluator create
-
-创建评估器。可以从内置模板克隆评分标准与输入 schema，也可以用自定义提示词文件定义评估器。
-
-| 标志/参数 | 说明 | 默认值 |
-| --- | --- | --- |
-| `--name <name>` | 评估器名称。 | 必填 |
-| `--from-template <key\|id\|name>` | 从内置模板克隆评分标准与 schema。TEA 使用模板 key；Coze 使用模板 ID 或名称。 | — |
-| `--model <name\|id>` | 评判模型。TEA 可用 `Doubao 2.0 Lite`、`Doubao 2.0 Pro`、`Doubao 2.0 Mini` 或模型 ID `1`、`2`、`3`；Coze 使用方舟端点 ID。 | — |
-| `--prompt-file <path>` | 自定义评分标准文本文件。 | — |
-| `--description <text>` | 评估器描述。 | — |
-| `--input-schemas <keys>` | 逗号分隔的输入字段 key；仅 TEA 后端使用。 | — |
-| `-p, --project <name>` | Coze 项目名称；TEA 后端忽略。 | `default` |
-| `--json` | 输出原始 JSON。 | `false` |
-
-Coze 后端需至少提供 `--from-template` 或 `--prompt-file` 之一。TEA 后端可以从模板创建，也可以使用自定义提示词和输入字段创建。
-
-```bash lines
-agentkit eval evaluator create \
-  --name 相关性 \
-  --from-template relevance \
-  --model "Doubao 2.0 Pro"
-```
-
-在执行自定义评估器示例前，创建 `rubric.txt`：
-
-```text title="rubric.txt" lines
-问题：{{input}}
-参考答案：{{reference_output}}
-实际回答：{{output}}
-判断实际回答是否正确回答问题并与参考答案一致
-正确且完整记为 1，否则记为 0，并简要说明评分原因
-```
-
-```bash lines
-agentkit eval evaluator create \
-  --name 自定义评分 \
-  --prompt-file ./rubric.txt \
-  --input-schemas input,output,reference_output \
-  --model 2
-```
-
-<Tip>
-提示词中用 <code>{'{{input}}'}</code>、<code>{'{{output}}'}</code>、<code>{'{{reference_output}}'}</code> 这样的占位符引用输入字段；这些字段名即评估器的输入 schema，会在 [`eval run`](/productions/agentkit-cli/preview/zh/commands/eval/run) 中被自动映射。
-</Tip>
-
-## evaluator update-draft
-
-更新 TEA 评估器草稿。传入 `--evaluator-content-file` 时，该 JSON 文件会作为完整评估器内容使用，并覆盖 `--prompt-file`、`--model` 与 `--input-schemas-json`。
-
-<Note>
-`evaluator update-draft` 仅支持 TEA 评测后端。
-</Note>
-
-| 标志/参数 | 说明 | 默认值 |
-| --- | --- | --- |
-| `<id>` | 评估器 ID。 | 必填 |
-| `--prompt-file <path>` | 自定义评分标准文本文件。 | — |
-| `--model <name\|id>` | 评判模型：`Doubao 2.0 Lite`、`Doubao 2.0 Pro`、`Doubao 2.0 Mini` 或模型 ID `1`、`2`、`3`。 | — |
-| `--input-schemas-json <json>` | 输入字段 schema 的 JSON 数组。 | — |
-| `--evaluator-content-file <path>` | 完整 `evaluator_content` JSON 文件。 | — |
-| `--evaluator-type <type>` | 评估器类型；未传时保持不变。 | 保持不变 |
-| `--json` | 输出原始 JSON。 | `false` |
-
-```bash lines
-agentkit eval evaluator update-draft <evaluator-id> \
-  --prompt-file ./rubric.txt \
-  --input-schemas-json '[{"key":"input"},{"key":"output"},{"key":"reference_output"}]'
-```
-
-## evaluator version list
-
-列出 TEA 评估器版本。
-
-| 标志/参数 | 说明 | 默认值 |
-| --- | --- | --- |
-| `--evaluator <id\|name>` | 评估器 ID 或精确名称。 | 必填 |
-| `-r, --region <region>` | Volcengine 区域。 | 环境变量 |
-| `--json` | 输出原始 JSON。 | `false` |
-
-```bash lines
-agentkit eval evaluator version list --evaluator 相关性
-```
-
-## evaluator version submit
-
-提交 TEA 评估器草稿为一个版本。
-
-| 标志/参数 | 说明 | 默认值 |
-| --- | --- | --- |
-| `<version>` | 版本号，例如 `0.0.2`。 | 必填 |
-| `--evaluator <id\|name>` | 评估器 ID 或精确名称。 | 必填 |
-| `--description <text>` | 版本描述。 | — |
-| `--desc <text>` | `--description` 的别名。 | — |
-| `-r, --region <region>` | Volcengine 区域。 | 环境变量 |
-| `--json` | 输出原始 JSON。 | `false` |
-
-```bash lines
-agentkit eval evaluator version submit 0.0.2 --evaluator 相关性 --description "更新评分标准"
-```
-
-## evaluator delete
-
-删除一个评估器。（别名：`rm`）
+删除评估器。可先用 `--dry-run` 确认请求是否可以执行。
 
 <Warning>
-该命令会删除评估器。执行前核对目标；省略 `--yes` 时 CLI 会要求确认。
+实际删除会移除指定工作空间内的资源或样例。执行前核对 ID 和修订。
 </Warning>
 
-| 标志/参数 | 说明 | 默认值 |
+| 选项 | 说明 | 默认值 |
 | --- | --- | --- |
-| `<id\|name>` | 评估器 ID 或精确名称。 | 必填 |
-| `-p, --project <name>` | Coze 项目名称；TEA 后端忽略。 | `default` |
-| `-y, --yes` | 跳过确认提示。 | `false` |
+| `--dry-run [boolean]` | 向服务端预检，成功时不写入资源 | false |
+| `--evaluator-id <value>` | 评估器 ID。必填。 | — |
+| `--workspace-id <value>` | 获授权的评测工作空间 ID。必填。 | — |
+| `-y, --yes` | 跳过删除确认。非交互删除时必填，支持预检的操作在预检时免确认 | false |
 
-```bash lines
-agentkit eval evaluator delete 相关性 -y
+```bash
+agentkit eval evaluator delete --json --workspace-id "$WORKSPACE_ID" \
+  --evaluator-id "$EVALUATOR_ID" --dry-run
 ```
 
-创建后使用 `evaluator show` 检查模型、提示词和输入字段。TEA 草稿需提交版本后才能作为明确版本用于实验；更改草稿后再次提交新版本，不要把草稿修改当作已有版本已更新
+## eval evaluator version list
 
-```bash lines
-agentkit eval evaluator show 相关性
-agentkit eval evaluator version submit 0.0.1 --evaluator 相关性
-agentkit eval evaluator version list --evaluator 相关性
+分页读取评估器版本。同一筛选项中的候选值按 OR 匹配，不同筛选项按 AND 匹配。
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--evaluator-id <value>` | 评估器 ID。必填。 | — |
+| `--version-ids <value...>` | 按版本 ID 筛选 | — |
+| `--version-types <value...>` | 按版本类型筛选 `Latest`, `Release` | — |
+| `--version-names <value...>` | 按版本名称筛选 | — |
+| `--publish-statuses <value...>` | 按发布状态筛选 `Unpublished`, `Published` | — |
+| `--page-number <number>` | 页码，从 1 开始 | 1 |
+| `--page-size <number>` | 每页条数，范围 1–100 | 10 |
+| `--workspace-id <value>` | 获授权的评测工作空间 ID。必填。 | — |
+
+```bash
+agentkit eval evaluator version list --json --workspace-id "$WORKSPACE_ID" \
+  --evaluator-id "$EVALUATOR_ID" --version-types Release --publish-statuses Published
 ```
 
-示例中的模板 key 和模型必须在当前后端可用。Coze 的模型参数使用账号可调用的方舟端点 ID，不能直接使用 TEA 的数字模型 ID
+## eval evaluator list
+
+按名称、类型或状态列出评估器。
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--names <value...>` | 按资源名称筛选 | — |
+| `--evaluator-ids <value...>` | 评估器 ID 列表 | — |
+| `--evaluator-types <value...>` | 按评估器类型筛选 `Agent`, `Code` | — |
+| `--evaluation-types <value...>` | 按评测类型筛选 `ScoreEvaluation`, `ClassEvaluation` | — |
+| `--statuses <value...>` | 按状态筛选 `Draft`, `Normal` | — |
+| `--page-number <number>` | 页码，从 1 开始 | 1 |
+| `--page-size <number>` | 每页条数，范围 1–100 | 10 |
+| `--workspace-id <value>` | 获授权的评测工作空间 ID。必填。 | — |
+
+```bash
+agentkit eval evaluator list --json --workspace-id "$WORKSPACE_ID" --evaluator-types Code
+```
+
+## eval evaluator version publish
+
+将 Latest 发布为可供实验固定引用的 Release，记录 `Result.EvaluatorVersion.VersionId`。
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--description <value>` | 资源或版本的说明 | 沿用 Latest |
+| `--dry-run [boolean]` | 向服务端预检，成功时不写入资源 | false |
+| `--evaluator-id <value>` | 评估器 ID。必填。 | — |
+| `--expected-revision <value>` | 当前 Latest 的内容修订，按返回值原样填写。必填。 | — |
+| `--version-name <value>` | 发布的版本名称。必填。 | — |
+| `--workspace-id <value>` | 获授权的评测工作空间 ID。必填。 | — |
+
+```bash
+agentkit eval evaluator version publish --json --workspace-id "$WORKSPACE_ID" \
+  --evaluator-id "$EVALUATOR_ID" --expected-revision "$LATEST_REVISION" \
+  --version-name judge-v1
+```
+
+## 使用模型评分
+
+准备模型接入点、基础地址，以及只含原始 UTF-8 密钥的私有文件。CLI 会读取并编码密钥。创建时保存模型配置，发布 Release 后，实验使用该版本的配置。以下示例先预检规则。
+
+```bash
+agentkit eval evaluator create --workspace-id "$WORKSPACE_ID" --name answer-relevance \
+  --evaluator-type Agent --evaluation-type ScoreEvaluation \
+  --input-variables '[{"name":"answer","property":{"type":"string"},"required":true}]' \
+  --evaluation-criteria 'Score whether {{answer}} names a city.' \
+  --evaluation-choices '[{"label":"City","definition":"Names a city","score":1},{"label":"Other","definition":"No city named","score":0}]' \
+  --model-name "$MODEL_NAME" --model-base-url "$MODEL_BASE_URL" --model-api-key-file "$MODEL_API_KEY_FILE" --dry-run --json
+```

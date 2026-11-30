@@ -17,10 +17,14 @@ en_link: "/productions/agentkit-cli/preview/en/commands/auth"
 
 ## auth login
 
-通过浏览器完成当前云厂商的控制台登录，或使用指定 SSO 地址登录。SSO 模式使用 OIDC 登录结果换取短时 STS 凭据；`--identity-only` 只保存用户 OIDC 会话，可供 `harness invoke` 在匹配的 `custom_jwt` Runtime 上自动转发用户 `id_token`，但不创建 AgentKit 管理凭据。通用 `invoke run` 调用 `custom_jwt` Runtime 时仍需通过 `--headers` 显式传入 `Authorization`。
+通过浏览器完成当前云厂商的控制台登录，或使用指定 SSO 地址登录。SSO 模式使用 OIDC 登录结果换取短时 STS 凭据；`--identity-only` 只保存用户 OIDC 会话，可供 `harness invoke` 在匹配的 `custom_jwt` Runtime 上自动转发用户 `id_token`，但不创建 AgentKit 管理凭据。通用 `invoke run` 调用兼容的 `custom_jwt` 运行时时，可通过 `--use-login` 选择已登录会话。
 
 | 标志/参数 | 说明 | 默认值 |
 | --- | --- | --- |
+| `--pkce` | 显式选择原来的 PKCE 客户端 | 未启用 |
+| `--json` | 输出 JSON | 未启用 |
+| `--no-wait` | 服务受理后返回 | — |
+| `--timeout <seconds>` | 请求或等待超时秒数 | 300 |
 | `[address]` | 登录地址 | 无 |
 | `-p, --profile <name>` | 使用预置的命名配置，替代直接传入地址 | 无 |
 | `--duration <seconds>` | 请求的 STS 凭据有效期（秒） | `3600` |
@@ -82,6 +86,7 @@ agentkit auth logout
 
 | 标志/参数 | 说明 | 默认值 |
 | --- | --- | --- |
+| `--json` | 输出 JSON | 未启用 |
 | `-p, --profile <name>` | SSO 配置名称 | 当前活跃配置 |
 
 ```bash lines
@@ -94,6 +99,10 @@ agentkit auth whoami
 
 | 标志/参数 | 说明 | 默认值 |
 | --- | --- | --- |
+| `--device-client-id <id>` | 设备授权客户端 ID | — |
+| `--device-issuer <url>` | 设备授权的 OIDC issuer，默认使用 --issuer | — |
+| `--device-scope <scope>` | 设备授权范围 | openid profile email
+                           offline_access |
 | `<name>` | 配置名称（必填） | 无 |
 | `--issuer <url>` | OIDC issuer URL | 无 |
 | `--client-id <id>` | 公开的 OAuth client id | 无 |
@@ -282,3 +291,9 @@ agentkit whoami
 需要云凭据的命令在交互终端缺少凭据时可启动浏览器登录。全局 `--no-auto-login` 禁止自动登录；CI、`--json`、`--raw`、`--yes` 或非交互终端也不会弹出自动登录，需事先提供凭据。纯本地操作和 `--dry-run` 不触发此流程
 
 退出登录只清除 CLI 保存的会话，不会撤销环境变量中的 AK/SK，也不会关闭浏览器中的云控制台会话。若退出后命令仍能访问资源，先检查当前终端是否仍导出了有效云端凭证
+
+在支持设备授权的 SSO 配置中，`--no-wait` 输出待授权地址，完成授权后再次执行 login 继续。使用 `whoami --json` 检查活跃身份。Windows 浏览器登录会保留完整的授权 URL。
+
+```bash
+agentkit whoami --json
+```

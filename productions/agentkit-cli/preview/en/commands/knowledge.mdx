@@ -50,7 +50,7 @@ Create a knowledge base.
 | `--provider-type <type>` | Provider type, e.g. `viking`. | `viking` |
 | `--viking-project <name>` | Viking project for auto-provisioning. | `$DATABASE_VIKING_PROJECT` or `default` |
 | `--viking-version <n>` | Viking collection version: `2` \| `4`. | `2` |
-| `-d, --description <text>` | Knowledge base description. | — |
+| `--description <text>` | Knowledge base description. | — |
 | `-p, --project <name>` | Project name. | default |
 | `-r, --region <region>` | Region for the selected cloud provider. | from env/default |
 | `--json <jsonString>` | Advanced: a JSON object merged into the request body (overrides options). | — |
@@ -85,7 +85,7 @@ Update a knowledge base.
 | Flag / Argument | Description | Default |
 | --- | --- | --- |
 | `<id>` | Knowledge id, e.g. `kb-xxxxxxxx`. Required. | — |
-| `-d, --description <text>` | New description. | — |
+| `--description <text>` | New description. | — |
 | `--vpc-id <id>` | VPC id to attach. | — |
 | `--subnet-ids <ids>` | Comma-separated subnet ids (requires `--vpc-id`). | — |
 | `-r, --region <region>` | Region for the selected cloud provider. | auto-detect |

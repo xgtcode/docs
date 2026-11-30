@@ -23,6 +23,8 @@ en_link: "/productions/agentkit-cli/preview/en/commands/invoke"
 
 | 标志/参数 | 说明 | 默认值 |
 | --- | --- | --- |
+| `--use-login` | 使用已保存的 OIDC 会话调用兼容的 custom_jwt 运行时 | 未启用 |
+| `--profile <name>` | 登录配置名称，省略时使用活跃配置 | — |
 | `[message]` | 要发送的用户消息；不能与 `--payload` 同时使用。 | — |
 | `--config-file <path>` | 读取指定生命周期配置文件；不能与 `--runtime-id` 或 `--endpoint` 同时使用。 | 当前目录的 `agentkit.yaml` |
 | `-p, --payload <json>` | 要发送的 JSON payload；适合需要传递 `state_delta` 或 JSON-RPC 请求的场景。 | — |
@@ -92,7 +94,7 @@ agentkit invoke run --payload '{"jsonrpc":"2.0","method":"message/stream","param
 
 ## custom_jwt 鉴权
 
-`custom_jwt` Runtime 要求请求携带用户 OAuth token。对于 `--runtime-id` 或配置文件解析出的 Runtime，CLI 不会自动把登录会话中的 `id_token` 注入到通用 `invoke run` 请求中；请通过 `--headers` 显式传入 `Authorization`。
+对于兼容的 `custom_jwt` 运行时，可以使用 `--use-login` 选择已保存的 OIDC 会话，或通过 `--headers` 提供令牌。
 
 ```bash lines
 agentkit login --identity-only <sso-address>
@@ -114,3 +116,7 @@ agentkit invoke run "hello" \
 | 帮助选项报错 | 使用 `agentkit invoke run --help`；此命令的 `-h` 表示 `--headers` |
 
 `--show-reasoning` 只展示响应中实际返回的推理字段，不会要求模型生成或暴露额外信息
+
+```bash
+agentkit invoke run "Hello" --runtime-id "$RUNTIME_ID" --use-login
+```

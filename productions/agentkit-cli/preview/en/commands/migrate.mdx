@@ -10,7 +10,7 @@ zh_link: "/productions/agentkit-cli/preview/zh/commands/migrate"
 
 ```text
 agentkit migrate [project-dir] --framework langchain|langgraph|adk|strands|agentcore --entry <file.py:object> [options]
-agentkit migrate [project-dir] --framework dify|any create|list|status [job-id] [options]
+agentkit migrate [project-dir] --framework dify|any|coze create|list|status [job-id] [options]
 ```
 
 ## Dify Migration Scope
@@ -101,7 +101,7 @@ This operation uploads the source directory to a remote sandbox and may create b
 | Flag / Argument | Description | Default |
 | --- | --- | --- |
 | `[project-dir]` | Dify export or other agent project directory to upload (required) | — |
-| `--framework <name>` | Remote migration type: `dify` \| `any` (required) | — |
+| `--framework <name>` | Remote migration type: `dify` \| `any` \| `coze` (required) | — |
 | `[migrate-action]` | Remote action; use `create` to create a job (required) | — |
 | `-n, --name <name>` | Name of the generated AgentKit app | Source project directory name |
 | `-o, --output <dir>` | Dedicated sibling directory for downloaded results | Sibling directory named after the job ID |
@@ -139,12 +139,12 @@ agentkit migrate ./source-agent --framework any create \
 
 ## migrate list
 
-List locally stored Dify or Any migration job metadata for the selected workspace. This action does not query other workspaces or create cloud resources.
+List locally stored Dify, Any or Coze migration job metadata for the selected workspace. This action does not query other workspaces or create cloud resources.
 
 | Flag / Argument | Description | Default |
 | --- | --- | --- |
 | `[project-dir]` | Workspace that stores the migration job metadata | Current directory |
-| `--framework <name>` | Migration type to list: `dify` \| `any` (required) | — |
+| `--framework <name>` | Migration type to list: `dify` \| `any` \| `coze` (required) | — |
 | `[migrate-action]` | Remote action; use `list` to list jobs (required) | — |
 | `--json` | Output raw JSON | `false` |
 
@@ -164,7 +164,7 @@ Query a remote job. After a job succeeds, partially succeeds, or fails, this com
 | Flag / Argument | Description | Default |
 | --- | --- | --- |
 | `[project-dir]` | Workspace that stores the migration job metadata | Current directory |
-| `--framework <name>` | Job migration type: `dify` \| `any` (required) | — |
+| `--framework <name>` | Job migration type: `dify` \| `any` \| `coze` (required) | — |
 | `[migrate-action]` | Remote action; use `status` to query a job (required) | — |
 | `[job-id]` | Job ID; alternatively use `--job-id` (required) | — |
 | `--job-id <id>` | Job ID; alternatively pass it as the positional argument after `status` | — |
@@ -181,3 +181,25 @@ agentkit migrate ./source-agent --framework any status --job-id <job-id> --json
 The startup entry follows `common.entry_point` in the delivered `agentkit.yaml`, including entry files in subdirectories. It is not fixed to `main.py`. A lifecycle project that already passed delivery validation is not rejected again because it uses a different template layout
 
 If configuration is invalid or the configured entry is missing, a recoverable legacy entry can be packaged as a partial delivery with warnings, rather than deployable success. Fix the reported entry issues before building and deploying. Generated projects require `agentkit-sdk-python>=0.8.6` for runtime compatibility
+
+## Migrate a Coze export
+
+Supply an exported Coze workflow or chatflow directory. Migration maps nodes, tools and plugins. Check degraded items in the report, especially plugins missing external endpoints or credentials. If knowledge-info.yaml and matching knowledge nodes are present, the CLI creates or reuses AgentKit knowledge bases before starting the sandbox. The resulting VeADK project retrieves with the Viking provider knowledge ID and collection name.
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--skip-knowledge` | Skip knowledge provisioning | false |
+| `--knowledge-bind <nodeId=knowledgeId\|name>` | Bind a node to an existing AgentKit knowledge base. Repeat for multiple nodes. | — |
+
+<Warning>
+Creating a migration job uploads the source directory and uses a cloud sandbox. Knowledge provisioning can incur storage and indexing charges.
+</Warning>
+
+```bash
+agentkit migrate ./coze-export --framework coze create --name support-agent
+agentkit migrate ./coze-export --framework coze status --job-id "$JOB_ID"
+```
+
+Structured Python projects can use a src layout. Model requests from migrated apps carry their migration source in X-Client-Request-Id. Set MODEL_AGENT_CLIENT_REQ_ID to override it. A migrated app can enable LLM Shield with TOOL_LLM_SHIELD_APP_ID or set ENABLE_LLM_SHIELD explicitly.
+
+Artifacts that pass remote validation are preserved. After downloading with status, check source dependencies, entry points and external services identified in the migration report.

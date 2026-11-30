@@ -1,0 +1,36 @@
+---
+title: "Check for updates"
+zh_link: "/productions/agentkit-cli/archives/0.57.4/zh/commands/upgrade"
+---
+
+The `upgrade` command (alias `update`) checks whether the current CLI is behind the latest published version and, when it is, installs the latest version after confirmation.
+
+## upgrade
+
+Check and upgrade the AgentKit CLI to the latest published version. Run without options, it compares versions first and, if a newer one exists, asks whether to install it now.
+
+| Flag / Argument | Description | Default |
+| --- | --- | --- |
+| `--check` | Only check; do not install. Prints the available update and the install command | `false` |
+| `--json` | Print the check result as JSON (`{ current, latest, behind }`) | `false` |
+
+<Warning>
+Confirming an upgrade runs the installer and replaces the local CLI. To preserve a reproducible release environment, record `agentkit --version` first and use `--check` or `--json` to inspect without installing
+</Warning>
+
+```bash lines
+# Check, then upgrade after confirmation
+agentkit upgrade
+
+# Only check whether a newer version exists
+agentkit update --check
+
+# Print the version comparison as JSON for scripting
+agentkit update --json
+```
+
+<Note>
+The upgrade runs the install script from the official release channel (equivalent to `wget -qO- <release>/install.sh | sh`). If the release channel is unreachable, the check fails. Restore connectivity, rerun `--check`, and then follow the printed installation command.
+</Note>
+
+Standalone distributions include their runtime dependencies and templates. Linux x64 uses a baseline-compatible build. Installation failures report the platform, architecture and recovery command.
