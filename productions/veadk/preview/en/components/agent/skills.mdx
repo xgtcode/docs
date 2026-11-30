@@ -151,8 +151,38 @@ Run `python cloud_skills.py` to inspect discoverable skills
 | :--- | :--- | :--- | :--- |
 | `skill_source_id` | `str` | Required | One source ID; `sp-` identifies a SkillHub space, while other IDs use AgentKit skill-space behavior |
 | `cache_dir` | `Path \| None` | `None` | Download cache; defaults to `VEADK_SKILLS_CACHE_DIR`, then `veadk/skills` under the system temporary directory |
+| `search_mode` | `SkillSearchMode \| str` | `"all"` | Search mode for AgentKit skill spaces. One of `all`, `exact`, `semantic`, `rrf`; `all` returns every skill, the others filter by the query. SkillHub spaces (`sp-` prefix) always return all skills and ignore this parameter |
 
-Creating a registry does not download every skill. `search_skills` fetches all source metadata and currently does not filter by the query. `get_skill` refreshes metadata and downloads the named skill on demand. Cached versions are reused; changed versions are downloaded again. The cache directory must be writable
+Creating a registry does not download every skill. `search_skills` fetches skill metadata according to the source type and `search_mode`: SkillHub spaces (`sp-` prefix) always return all skills and ignore the query, while AgentKit skill spaces return all skills when `search_mode` is `all` (default) and filter by the query when set to `exact`, `semantic`, or `rrf`. `get_skill` refreshes metadata and downloads the named skill on demand. Cached versions are reused; changed versions are downloaded again. The cache directory must be writable
+
+For example, enable semantic search for an AgentKit skill space:
+
+```python search_skills.py lines
+import asyncio
+import os
+from google.adk.tools.skill_toolset import SkillToolset
+from veadk import Agent, Runner
+from veadk.skills import VeSkillRegistry
+
+registry = VeSkillRegistry(
+    skill_source_id=os.environ["SKILL_SOURCE_ID"],
+    search_mode="semantic",
+)
+agent = Agent(
+    name="skills_assistant",
+    instruction="Search available skills and load the relevant instructions before answering.",
+    tools=[SkillToolset(registry=registry)],
+)
+
+async def main():
+    print(await Runner(agent=agent).run(
+        messages="Find skills for summarizing incident notes.",
+        session_id="search-demo",
+    ))
+
+if __name__ == "__main__":
+    asyncio.run(main())
+```
 
 Nonstandard cloud frontmatter fields such as `allowed-tools`, `triggers`, and `requires` are retained in `metadata`. Retention does not automatically enforce their permission or dependency declarations
 
