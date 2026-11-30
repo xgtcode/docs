@@ -1,0 +1,51 @@
+---
+title: "管理评测目标 · 旧版命令"
+en_link: "/productions/agentkit-cli/archives/0.57.4/en/commands/eval-legacy/target"
+---
+
+本页面适用于 TEA/Coze 旧版命令。当前评测服务的连接与命令见[评测工作空间](/productions/agentkit-cli/archives/0.57.4/zh/commands/eval/workspace)。
+
+`eval-legacy target` 命令组用于查看 TEA 评测平台中的源评测目标及其版本。评测目标通常对应已部署的 Runtime；`eval-legacy run` 会用目标 ID 或名称解析该对象，并可按版本提交实验。
+
+<Note>
+`eval-legacy target` 仅支持 TEA 评测后端。当前默认目标类型为 `101`，即标准的 Volcengine 源评测目标类型。
+</Note>
+
+## eval-legacy target list
+
+列出源评测目标，可按名称片段筛选。
+
+| 标志/参数 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--target-type <n>` | 目标类型。 | `101` |
+| `--name <name>` | 按名称片段筛选。 | — |
+| `-r, --region <region>` | Volcengine 区域。 | 环境变量 |
+| `--json` | 输出原始 JSON。 | `false` |
+
+```bash lines
+agentkit eval-legacy target list --name my-agent
+```
+
+## eval-legacy target version-list
+
+列出某个源评测目标的版本。未在 `eval-legacy run` 中指定 `--target-version` 时，CLI 会从该版本列表中选择最新版本。
+
+| 标志/参数 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--source-target-id <id>` | 源评测目标 ID（必填）。 | — |
+| `--target-type <n>` | 目标类型。 | `101` |
+| `-r, --region <region>` | Volcengine 区域。 | 环境变量 |
+| `--json` | 输出原始 JSON。 | `false` |
+
+```bash lines
+agentkit eval-legacy target version-list --source-target-id <source-target-id>
+```
+
+开始前运行 `agentkit eval-legacy backend` 确认当前账号使用 TEA，并确保目标已在该工作区中可见。`version-list` 的源目标 ID 来自 `target list`，不是评测实验 ID
+
+```bash lines
+agentkit eval-legacy target list --name my-agent --json
+agentkit eval-legacy target version-list --source-target-id <source-target-id> --json
+```
+
+记录返回的目标版本，提交实验时通过 `--target-version` 固定版本，避免“最新版本”随部署变化。列表无匹配时先检查后端、工作区和目标名称，不应改用其他资源的 ID

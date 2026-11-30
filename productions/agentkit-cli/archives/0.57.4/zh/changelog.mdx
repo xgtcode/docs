@@ -1,0 +1,468 @@
+---
+title: "更新日志"
+en_link: "/productions/agentkit-cli/archives/0.57.4/en/changelog"
+---
+
+## 0.57.4 - 2026-11-27
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 评测 | 评测改用 Eval API，提供 36 个操作。TEA/Coze 流程迁至 eval-legacy，顶级 dataset 继续使用旧接口。 | [eval workspace](/productions/agentkit-cli/archives/0.57.4/zh/commands/eval/workspace) |
+| 数据集 | 支持手工录入、CSV 导入、Trace 或智能体轨迹回流，以及按修订发布数据集版本。 | [eval dataset](/productions/agentkit-cli/archives/0.57.4/zh/commands/eval/dataset) |
+| 评估器 | 支持智能体和 Python 评估器、评分和分类，以及保存、发布评估器版本。 | [eval evaluator](/productions/agentkit-cli/archives/0.57.4/zh/commands/eval/evaluator) |
+| 评测目标 | 查询和验证运行时、A2A Center 或自定义 HTTP 目标。 | [eval evaluation-target](/productions/agentkit-cli/archives/0.57.4/zh/commands/eval/target) |
+| 实验 | 按固定版本创建 Data 或 Inference 实验，异步运行、检查样例并导出可校验的 CSV 快照。 | [eval experiment](/productions/agentkit-cli/archives/0.57.4/zh/commands/eval/experiment) |
+| IAM | IAM 请求遵循配置的接口协议，默认仍为 HTTPS。 | [config](/productions/agentkit-cli/archives/0.57.4/zh/commands/config) |
+
+## 0.57.3 - 2026-11-24
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 迁移 | Coze 导入可创建或复用知识库，支持按节点显式绑定或跳过。生成项目使用提供方知识库 ID 和 Viking 集合名检索。 | [migrate](/productions/agentkit-cli/archives/0.57.4/zh/commands/migrate) |
+
+## 0.57.2 - 2026-11-24
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 构建与部署 | 查找容器镜像仓库实例时使用项目筛选。 | [launch](/productions/agentkit-cli/archives/0.57.4/zh/commands/launch) |
+
+## 0.57.1 - 2026-11-24
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| Studio | Studio 可在已连接的 Mac 打开 Devbox 和沙箱预览，并显示设备名称和架构。握手被拒绝后 CLI 停止重连。 | [local](/productions/agentkit-cli/archives/0.57.4/zh/commands/local) |
+
+## 0.57.0 - 2026-11-23
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| Harness Infra | 支持 Cloud-ECS 环境与异步镜像构建、Devbox 生命周期、命令执行和结果查询。 | [harness-infra-devbox](/productions/agentkit-cli/archives/0.57.4/zh/commands/harness-infra-devbox) |
+| Harness Infra | 运行时命令统一为 runtime。创建返回运行时 ID，查询和删除以该 ID 为准。 | [harness-infra](/productions/agentkit-cli/archives/0.57.4/zh/commands/harness-infra) |
+| Studio | macOS 支持用一次性启动链接打开已安装的 Orca 桌面应用。 | [local](/productions/agentkit-cli/archives/0.57.4/zh/commands/local) |
+
+## 0.56.9 - 2026-11-19
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 迁移 | 迁移应用的模型请求标记来源，可用 MODEL_AGENT_CLIENT_REQ_ID 覆盖。 | [migrate](/productions/agentkit-cli/archives/0.57.4/zh/commands/migrate) |
+
+## 0.56.8 - 2026-11-17
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 迁移 | Coze 迁移扩展插件和工具映射，可从交付报告核对降级项。 | [migrate](/productions/agentkit-cli/archives/0.57.4/zh/commands/migrate) |
+| 技能 | 安装或升级存在本地修改的技能时，提示中提供完整覆盖命令。 | [onboard](/productions/agentkit-cli/archives/0.57.4/zh/commands/onboard) |
+
+## 0.56.7 - 2026-11-13
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 技能 | 可列出、按名称读取和选择安装随包技能，包含文档、依赖和排障说明。 | [onboard](/productions/agentkit-cli/archives/0.57.4/zh/commands/onboard) |
+
+## 0.56.6 - 2026-11-11
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 产品 CLI | 技能包默认省略 manifest.json，可通过 --manifest 写入校验元数据。 | [cli](/productions/agentkit-cli/archives/0.57.4/zh/commands/cli) |
+
+## 0.56.5 - 2026-11-11
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 产品 CLI | 生成的技能默认调用已安装的 CLI，可用 --bundle-cli 随包附带副本。 | [cli](/productions/agentkit-cli/archives/0.57.4/zh/commands/cli) |
+
+## 0.56.4 - 2026-11-10
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 产品 CLI | 生成的项目提供构建、调用和打包指引。 | [cli](/productions/agentkit-cli/archives/0.57.4/zh/commands/cli) |
+
+## 0.56.3 - 2026-11-10
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 产品 CLI | 可声明产品命令、校验契约、构建、打包并发布 npm 包。 | [cli](/productions/agentkit-cli/archives/0.57.4/zh/commands/cli) |
+| Harness | BytePlus 的 APMPlus 追踪改用区域端点。 | [harness](/productions/agentkit-cli/archives/0.57.4/zh/commands/harness) |
+| 迁移 | 保留远端已验证通过的迁移产物。 | [migrate](/productions/agentkit-cli/archives/0.57.4/zh/commands/migrate) |
+
+## 0.56.2 - 2026-11-08
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 迁移 | 支持从 Coze 导出的工作流和对话流创建远程迁移任务。 | [migrate](/productions/agentkit-cli/archives/0.57.4/zh/commands/migrate) |
+| Harness Infra | 资源和会话操作可指定工作空间。 | [harness-infra](/productions/agentkit-cli/archives/0.57.4/zh/commands/harness-infra) |
+
+## 0.56.1 - 2026-11-03
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| Studio | 设备绑定被撤销后结束连接。 | [local](/productions/agentkit-cli/archives/0.57.4/zh/commands/local) |
+| 迁移 | 修正 src 布局 Python 项目的导入路径。 | [migrate](/productions/agentkit-cli/archives/0.57.4/zh/commands/migrate) |
+
+## 0.56.0 - 2026-11-02
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| Studio | 支持在 macOS 主动连接 Studio，授权其在本机执行 Bash 命令。 | [local](/productions/agentkit-cli/archives/0.57.4/zh/commands/local) |
+| Harness | 调用与定时任务可逐次指定知识库和沙箱。 | [harness](/productions/agentkit-cli/archives/0.57.4/zh/commands/harness) |
+| 用户 | 可按 ID 获取单个用户。 | [user](/productions/agentkit-cli/archives/0.57.4/zh/commands/user) |
+
+## 0.55.4 - 2026-10-30
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| Harness | 可将生成文件保存到 TOS，并在结果中返回带有效期的下载地址。 | [harness](/productions/agentkit-cli/archives/0.57.4/zh/commands/harness) |
+
+## 0.55.3 - 2026-10-28
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| Harness Infra | 支持声明式校验与应用，以及创建或复用 PG 会话存储。 | [harness-infra](/productions/agentkit-cli/archives/0.57.4/zh/commands/harness-infra) |
+| 压测 | 可通过会话事件和 SSE 压测 Harness Infra Harness。 | [loadtest](/productions/agentkit-cli/archives/0.57.4/zh/commands/loadtest) |
+
+## 0.55.2 - 2026-10-26
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 压测 | 支持基于 Locust 的运行时压测及 CSV、HTML、JSON 报告。 | [loadtest](/productions/agentkit-cli/archives/0.57.4/zh/commands/loadtest) |
+
+## 0.55.1 - 2026-10-26
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| Studio | 本机助手可打开沙箱预览并处理端口冲突。 | [local](/productions/agentkit-cli/archives/0.57.4/zh/commands/local) |
+| 安装 | Linux x64 发行包采用基线兼容构建，并补充安装失败诊断。 | [upgrade](/productions/agentkit-cli/archives/0.57.4/zh/commands/upgrade) |
+| 认证 | 修正 Windows 打开浏览器时授权地址被截断的问题。 | [auth](/productions/agentkit-cli/archives/0.57.4/zh/commands/auth) |
+
+## 0.54.9 - 2026-10-22
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 定时任务 | 简化定时任务模型密钥的环境变量示例。 | [harness-cronjob](/productions/agentkit-cli/archives/0.57.4/zh/commands/harness-cronjob) |
+
+## 0.54.8 - 2026-10-21
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| Harness Infra | Harness 执行模式增加 dsh。 | [harness-infra](/productions/agentkit-cli/archives/0.57.4/zh/commands/harness-infra) |
+
+## 0.54.7 - 2026-10-21
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 安装 | 独立可执行文件从包含配套资源的构建产物打包。 | [upgrade](/productions/agentkit-cli/archives/0.57.4/zh/commands/upgrade) |
+
+## 0.54.6 - 2026-10-21
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 发布 | 恢复发布需要替换运行时时，可显式选择是否删除并重建。 | [release](/productions/agentkit-cli/archives/0.57.4/zh/commands/release) |
+| 构建 | 源码压缩包使用项目的 .dockerignore 排除规则。 | [build](/productions/agentkit-cli/archives/0.57.4/zh/commands/build) |
+| Harness Infra | 支持按配置创建资源并调用会话。 | [harness-infra](/productions/agentkit-cli/archives/0.57.4/zh/commands/harness-infra) |
+| 认证 | 完善设备登录和超时处理，支持分步授权。 | [auth](/productions/agentkit-cli/archives/0.57.4/zh/commands/auth) |
+
+## 0.54.5 - 2026-10-16
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 项目 | 支持初始化、构建和部署 VeADK Java 项目。 | [init](/productions/agentkit-cli/archives/0.57.4/zh/commands/init) |
+
+## 0.54.4 - 2026-10-14
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 定时任务 | 任务完成后可向 HTTPS 接收方发送回调。 | [harness-cronjob](/productions/agentkit-cli/archives/0.57.4/zh/commands/harness-cronjob) |
+| 身份提供方 | 支持配置用户池 OAuth 身份提供方。 | [identity-provider](/productions/agentkit-cli/archives/0.57.4/zh/commands/identity-provider) |
+
+## 0.54.3 - 2026-10-10
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 环境 | 支持独立环境资源的创建、查询、更新与删除。 | [environment-resource](/productions/agentkit-cli/archives/0.57.4/zh/commands/environment-resource) |
+| 环境 | 项目中的 env 命令可管理托管环境资源。 | [env](/productions/agentkit-cli/archives/0.57.4/zh/commands/env) |
+| 用户池 | 用户、部门和用户组操作可使用账号默认用户池。创建用户需要同时提供用户名和显示名称。 | [user](/productions/agentkit-cli/archives/0.57.4/zh/commands/user) |
+
+## 0.54.2 - 2026-09-30
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| Harness | 可编辑初始化生成的项目后部署，并支持 OpenViking 和专属网关。 | [harness](/productions/agentkit-cli/archives/0.57.4/zh/commands/harness) |
+
+## 0.54.1 - 2026-09-23
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| Harness | 支持模型凭据和逐次调用覆盖。 | [harness](/productions/agentkit-cli/archives/0.57.4/zh/commands/harness) |
+| 定时任务 | 支持指定任务的用户 ID。 | [harness-cronjob](/productions/agentkit-cli/archives/0.57.4/zh/commands/harness-cronjob) |
+| 用户 | 支持批量调整用户组成员和输出标准 CSV 导入模板。 | [user](/productions/agentkit-cli/archives/0.57.4/zh/commands/user) |
+| 运行时 | 部署保留未显式指定的容量，可通过配置命令调整。 | [config](/productions/agentkit-cli/archives/0.57.4/zh/commands/config) |
+| 迁移 | 迁移应用可用 App ID 启用 LLM Shield。 | [migrate](/productions/agentkit-cli/archives/0.57.4/zh/commands/migrate) |
+| 模板 | Go 模板升级至 Go 1.25。 | [init](/productions/agentkit-cli/archives/0.57.4/zh/commands/init) |
+
+## 0.54.0 - 2026-09-17
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| Harness | 新增持久化定时任务，可创建周期或一次性调用、查询执行与结果、暂停、恢复和取消；任务与结果保存在 TOS | [Harness 定时任务](/productions/agentkit-cli/archives/0.57.4/zh/commands/harness-cronjob) |
+| Harness | 支持远程 MCP 配置与逐次调用覆盖，支持 streamable-http、SSE 和环境变量凭据 | [Harness](/productions/agentkit-cli/archives/0.57.4/zh/commands/harness#远程-mcp-服务) |
+| 技能 | 新增成对安全发布：创建真实与安全壳技能空间，上传并核验版本，支持本地校验和输出保留 | [管理平台技能与本地技能包](/productions/agentkit-cli/archives/0.57.4/zh/commands/skill#skills-publish-secure) |
+| 用户 | 补充用户精确查询、字段更新和删除 | [用户管理](/productions/agentkit-cli/archives/0.57.4/zh/commands/user) |
+| 部门 | 新增部门层级管理与批量添加、移除、转移用户 | [部门管理](/productions/agentkit-cli/archives/0.57.4/zh/commands/department) |
+| 用户组 | 新增用户组创建、精确查询、描述更新与删除 | [用户组管理](/productions/agentkit-cli/archives/0.57.4/zh/commands/group) |
+
+## 0.53.0 - 2026-09-14
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 用户 | 新增用户池批量创建用户，支持 JSON 文件或重复参数，逐项报告结果 | [用户管理](/productions/agentkit-cli/archives/0.57.4/zh/commands/user#user-create) |
+
+## 0.52.19 - 2026-09-14
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 鉴权 | 新增火山引擎与 BytePlus 控制台登录、远程授权码登录和缺少凭据时的交互登录，全局 `--no-auto-login` 可关闭自动登录 | [鉴权与登录](/productions/agentkit-cli/archives/0.57.4/zh/commands/auth#控制台登录与凭据优先级) |
+| 沙箱 | 新增快照创建、详情、列表、恢复与删除，区分用户会话 ID 和实例 ID | [使用沙箱](/productions/agentkit-cli/archives/0.57.4/zh/commands/sandbox#会话快照) |
+| 沙箱 | 角色选择展示策略校验结果，支持确认创建默认角色，明确技能沙箱所需权限 | [使用沙箱](/productions/agentkit-cli/archives/0.57.4/zh/commands/sandbox#技能空间角色与-jwt) |
+| 发布 | 创建运行时优先复用合适角色，更新保留原角色；构建核验镜像摘要并清理临时 TOS 源码包 | [发布](/productions/agentkit-cli/archives/0.57.4/zh/commands/release#发布等待与运行时角色) |
+
+## 0.52.18 - 2026-09-09
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 运行时 | 支持专属网关创建配置与查询筛选，明确网关和网络配置创建后不可修改 | [agentkit.yaml](/productions/agentkit-cli/archives/0.57.4/zh/agentkit-yaml#专属运行时网关) |
+| MCP | 服务创建支持专属网关和后端访问方式，列表支持按网关实例筛选 | [管理 MCP 服务](/productions/agentkit-cli/archives/0.57.4/zh/commands/mcp#专属网关) |
+| 沙箱 | 工具创建支持 JWT 发现地址、允许客户端和通用角色选项 | [使用沙箱](/productions/agentkit-cli/archives/0.57.4/zh/commands/sandbox#技能空间角色与-jwt) |
+| 发布 | 托管 Harness Sidecar 支持北京区域部署 | [发布](/productions/agentkit-cli/archives/0.57.4/zh/commands/release#发布等待与运行时角色) |
+
+## 0.52.17 - 2026-09-07
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| Harness | 调用支持 YAML/JSON 配置、命令行优先级、合并配置与增强选项 | [Harness](/productions/agentkit-cli/archives/0.57.4/zh/commands/harness#调用配置文件) |
+| 迁移 | 迁移项目的 SDK 依赖下限更新为 0.8.6 | [迁移已有智能体](/productions/agentkit-cli/archives/0.57.4/zh/commands/migrate#迁移入口与交付校验) |
+
+## 0.52.16 - 2026-09-03
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 迁移 | 保留已通过校验的生命周期交付结果，避免因模板布局差异被重复拒绝 | [迁移已有智能体](/productions/agentkit-cli/archives/0.57.4/zh/commands/migrate#迁移入口与交付校验) |
+
+## 0.52.15 - 2026-09-03
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 迁移 | 交付启动入口读取 `common.entry_point`；无效入口保留为部分结果并给出警告 | [迁移已有智能体](/productions/agentkit-cli/archives/0.57.4/zh/commands/migrate#迁移入口与交付校验) |
+
+## 0.52.14 - 2026-09-02
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 发布 | 托管 Sidecar 可使用仅私有网络的运行时网关绑定 | [发布](/productions/agentkit-cli/archives/0.57.4/zh/commands/release#发布等待与运行时角色) |
+
+## 0.52.13 - 2026-09-01
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 安装 | 发行维护，无新增公开命令或配置；安装与升级继续使用独立发行包入口 | [快速开始](/productions/agentkit-cli/archives/0.57.4/zh/quickstart#安装) |
+
+## 0.52.12 - 2026-09-01
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 技能 | 支持下载单个技能或整个技能空间，保留空间绑定版本 | [管理平台技能与本地技能包](/productions/agentkit-cli/archives/0.57.4/zh/commands/skill#skills-download) |
+| 技能 | 上传至 AgentKit 时支持交互选择技能空间，非交互模式明确要求空间 ID | [管理平台技能与本地技能包](/productions/agentkit-cli/archives/0.57.4/zh/commands/skill#skills-upload) |
+
+## 0.52.11 - 2026-08-31
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 安装 | 发行包维护，无新增公开命令或配置 | [快速开始](/productions/agentkit-cli/archives/0.57.4/zh/quickstart#安装) |
+
+## 0.52.10 - 2026-08-31
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 发布 | 托管 Sidecar 发布兼容已有的 Header API Key 鉴权 | [发布](/productions/agentkit-cli/archives/0.57.4/zh/commands/release#发布等待与运行时角色) |
+
+## 0.52.9 - 2026-08-31
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 技能 | 新增技能上传，支持火山方舟与 AgentKit 来源、本地或 GitHub 目录，以及上传前校验 | [管理平台技能与本地技能包](/productions/agentkit-cli/archives/0.57.4/zh/commands/skill#skills-upload) |
+| 沙箱 | 创建工具时可选择技能空间并保存绑定 | [使用沙箱](/productions/agentkit-cli/archives/0.57.4/zh/commands/sandbox#技能空间角色与-jwt) |
+| 沙箱 | 构建显示状态与耗时，打开主页前等待浏览器就绪 | [使用沙箱](/productions/agentkit-cli/archives/0.57.4/zh/commands/sandbox#sandbox-build) |
+| 发布 | 运行时就绪等待延长至 15 分钟，并支持环境变量覆盖 | [发布](/productions/agentkit-cli/archives/0.57.4/zh/commands/release#发布等待与运行时角色) |
+| 前端 | 保留 Identity 登录回调、Cookie 与返回路径，维持前端登录会话 | [agentkit.yaml](/productions/agentkit-cli/archives/0.57.4/zh/agentkit-yaml#前端登录会话) |
+
+## 0.52.8 - 2026-08-26
+
+- [skills 命令] [`skills secure`](/productions/agentkit-cli/archives/0.52.8/zh/commands/skill#skills-secure) 可从本地技能目录批量生成面向托管智能体安装的安全壳 Skill，保留 `name` 与 `description`，但不复制真实 Skill 的 Prompt、references、scripts、依赖或凭证。
+- [沙箱命令] [Claude 自托管沙箱流程](/productions/agentkit-cli/archives/0.52.8/zh/commands/sandbox#sandbox-init) 改为以 `.agentkit/sandbox.yaml` 作为配置来源：`sandbox init -t self-host` 不再生成 dotenv 模板，`sandbox create` 会创建 `Private` Tool 并写入 `self_host.sandbox.id` 与 `self_host.sandbox.name`，随后 [`env create`](/productions/agentkit-cli/archives/0.52.8/zh/commands/env#env-create) 只创建绑定该 Tool 的 Runtime，并可用 `--tool-id` 覆盖 Tool ID。
+- [沙箱命令] [`sandbox create --network-private`](/productions/agentkit-cli/archives/0.52.8/zh/commands/sandbox#sandbox-create) 在缺少完整 VPC 与子网配置时会交互式选择当前区域下的 VPC 和可用子网，并把选择结果写回 `.agentkit/sandbox.yaml`。
+- [沙箱命令] [`sandbox config`](/productions/agentkit-cli/archives/0.52.8/zh/commands/sandbox#sandbox-config) 提供 self-host 配置键，并在 `--list` 输出中隐藏 `self-host-environment-key`；非自托管沙箱的 `tool-id` / `tool-name` 配置会统一写入 `tool_info`，便于后续命令稳定复用 Tool 绑定信息。
+
+## 0.52.7 - 2026-08-25
+
+- [env 命令] [`env`](/productions/agentkit-cli/archives/0.52.7/zh/commands/env) 命令组面向 Claude 自托管沙箱环境。项目完成 `sandbox build` 后，可通过 `env create` 基于构建镜像与 `.env` 创建 Private Tool 和调度 Runtime，并用 `env status` 刷新本地环境状态。
+- [沙箱命令] [`sandbox init -t self-host`](/productions/agentkit-cli/archives/0.52.7/zh/commands/sandbox#sandbox-init) 支持初始化 Claude 自托管沙箱项目，生成 Dockerfile、`.env`、`.env.example`、忽略文件、README 和 `.agentkit/sandbox.yaml`；`sandbox build` 会读取构建配置并写入镜像地址与构建状态，供 `env create` 使用。
+- [init 命令] [`init --from-agent`](/productions/agentkit-cli/archives/0.52.7/zh/commands/init) 支持 `agent_server` 包装类型，并可通过 `--template basic|basic_stream|agent_server` 选择兼容的包装模板；模板与 `--wrapper-type` 不匹配时会立即停止执行。
+- [Harness Sidecar] [托管 Harness Sidecar 配置](/productions/agentkit-cli/archives/0.52.7/zh/agentkit-yaml#harness-sidecar) 改为按解析后的组件计划决定模型代理是否启用；MCP-only 计划可只启用 MCP 网关，发布校验也只检查实际启用的网关。
+- [Harness Sidecar] [`release build`](/productions/agentkit-cli/archives/0.52.7/zh/commands/release#release-build) 在托管 Sidecar 场景下会校验显式指定的 Code Pipeline 是否兼容当前构建契约，未找到或不兼容时直接失败；托管基础镜像中的 SDK、ADK、MCP 与 Starlette 版本边界也会在构建中校验。
+- [runtime 命令] [`runtime show --json`](/productions/agentkit-cli/archives/0.52.7/zh/commands/runtime#runtime-show) 在运行时绑定 Tool 时返回 `toolId`，便于脚本关联 Runtime 与 Tool。
+
+## 0.52.6 - 2026-08-20
+
+- [配置] [生命周期配置](/productions/agentkit-cli/archives/0.52.6/zh/agentkit-yaml#云端与混合策略) 中的 `runtime_network.mode: hybrid` 会同时启用公网入口和私有网络，避免混合网络运行时在部署后只保留公网访问。
+
+## 0.52.5 - 2026-08-20
+
+- [配置] [`config --init`](/productions/agentkit-cli/archives/0.52.5/zh/commands/config#config) 会把同一条命令中的项目级参数写入新建的 `agentkit.yaml`，便于在非交互环境中一次性生成完整生命周期配置。
+- [配置] [`config`](/productions/agentkit-cli/archives/0.52.5/zh/commands/config#config) 补充生命周期配置字段的帮助说明；交互式向导会根据终端宽度收敛选项表格，减少窄终端中的换行溢出。
+- [沙箱命令] [模型环境变量](/productions/agentkit-cli/archives/0.52.5/zh/commands/sandbox#模型环境变量) 统一注入 Codex、OpenCode 与 `MODEL_AGENT_*` 模型环境变量，并停止为通用模型参数生成 `ANTHROPIC_*`、`CODEX_CONFIG_TOML` 与 `CODEX_MODEL_CATALOG_JSON` 环境变量，减少不同编码智能体和运行时之间的配置差异。
+- [沙箱命令] [`sandbox exec`](/productions/agentkit-cli/archives/0.52.5/zh/commands/sandbox#sandbox-exec) 在已有 `CodeEnv` 会话中显式更新模型名称、API Key 或 Base URL 时，会同步写入会话内的 `.env`、Codex 配置和 OpenCode 配置，后续终端可以复用同一组设置。
+- [沙箱命令] [`sandbox codex-login`](/productions/agentkit-cli/archives/0.52.5/zh/commands/sandbox#sandbox-codex-login) 在沙箱会话内直接写入 Codex OAuth 配置，再注入本地订阅凭据，使订阅登录配置不依赖会话环境变量传递。
+
+## 0.52.4 - 2026-08-19
+
+- [memory 命令] [`memory create`](/productions/agentkit-cli/archives/0.52.4/zh/commands/memory#memory-create) 在 BytePlus 上默认创建 `VIKINGDB_MEMORY` 记忆库，并在显式或通过 `--json` 传入 `MEM0` 时提前失败；Volcengine 默认仍为 `MEM0`。
+- [migrate 命令] [Dify 迁移](/productions/agentkit-cli/archives/0.52.4/zh/commands/migrate#dify-迁移范围) 改为按 YAML 内容识别 Dify DSL，可处理任意文件名和子目录中的 Dify 导出，同时避免把同名普通 YAML 误判为 Dify。
+- [Harness Sidecar] [发布构建](/productions/agentkit-cli/archives/0.52.4/zh/commands/release#release-build) 优化托管 Harness Sidecar 构建：使用符合当前结构的 CLI 托管 Dockerfile，按托管基础镜像摘要隔离并启用 Code Pipeline 缓存，并根据归档大小调整 TOS 上传超时。
+- [Harness Sidecar] [`harness sidecar resolve`](/productions/agentkit-cli/archives/0.52.4/zh/commands/harness#harness-sidecar-resolve) 在 `ops` profile 关闭 `mcp_resilience` 时输出 SQL 只读保护已关闭的警告，便于发布前识别风险选择。
+
+## 0.52.3 - 2026-08-18
+
+- [沙箱命令] [`sandbox list`](/productions/agentkit-cli/archives/0.52.3/zh/commands/sandbox#sandbox-list) 可查看沙箱会话或工具：默认读取本地会话缓存，支持 `--tools` 查看工具缓存，支持 `--remote` 查询远端工具或指定工具下的远端会话，并可按工具 ID、名称、类型和状态过滤。
+- [Harness Sidecar] [托管 Harness Sidecar 发布](/productions/agentkit-cli/archives/0.52.3/zh/commands/release#release-apply) 提升发布恢复能力：运行时进入 `Ready` 后会等待 `key_auth` APIG 绑定；发布接口结果不明确但已观察到运行时进入发布流程或新版本就绪时，CLI 会继续完成流程，避免重复触发发布。
+- [Harness Sidecar] [托管 Harness Sidecar 运行时恢复](/productions/agentkit-cli/archives/0.52.3/zh/commands/release#release-apply) 在当前版本仍是唯一可服务版本且所有更新版本均失败时，可保留当前服务版本并原地更新；无法确认安全恢复条件时会失败并要求显式处理。
+- [Harness Sidecar] [发布构建](/productions/agentkit-cli/archives/0.52.3/zh/commands/release#release-build) 在托管 Sidecar 场景下保留应用声明的 `veadk-python` 与 `agentkit_sdk_python` 依赖，移除已废弃的 `agentkit-harness-sidecar-integration` 独立包，并将 TOS 构建上下文上传调整为 120 秒超时与一次可重试网络错误重试。
+
+## 0.52.2 - 2026-08-14
+
+- [chat 命令] [`chat`](/productions/agentkit-cli/archives/0.52.2/zh/commands/chat) 可通过租户登录发现文档中的共享 Harness 别名发起 OAuth 绑定聊天，并按已验证用户身份隔离会话。
+- [eval 命令] [eval backend](/productions/agentkit-cli/archives/0.52.2/zh/commands/eval/backend) 默认使用 AgentKit 评测网关解析 Coze 或 TEA 后端，并提供 `--cache-refresh` 与 `--verbose`，便于查看后端坐标和排查 TEA 请求。
+- [eval 命令] [dataset、evaluator 与 target 命令](/productions/agentkit-cli/archives/0.52.2/zh/commands/eval/dataset) 补充 TEA 评测能力：支持评测集更新与版本管理、评估器模板查看、草稿更新与版本提交，以及源评测目标列表和版本列表。
+- [eval 命令] [`eval run`](/productions/agentkit-cli/archives/0.52.2/zh/commands/eval/run) 支持指定 TEA 评测集版本、评估器版本、源评测目标类型和目标版本，并在结果中返回 TEA run ID。
+- [Harness] [Harness 配置](/productions/agentkit-cli/archives/0.52.2/zh/commands/harness) 支持共享 OAuth Harness 的私有网络、容量、共享数据库会话和托管模型出口，并在部署后校验身份、镜像与扩缩容绑定。
+- [invoke 命令] [`invoke run`](/productions/agentkit-cli/archives/0.52.2/zh/commands/invoke#custom_jwt-鉴权) 调用 `custom_jwt` Runtime 时不再自动复用登录会话中的 `id_token`；通用调用需要通过 `--headers` 显式传入 OAuth token，共享 OAuth Harness 的受控聊天入口改用 `chat`。
+- [沙箱命令] [`sandbox create`](/productions/agentkit-cli/archives/0.52.2/zh/commands/sandbox#sandbox-create) 提供 `--llm-shield-app-id`，可为 `Skill` 沙箱工具启用 LLM Shield。
+
+## 0.52.1 - 2026-08-12
+
+- [Harness Sidecar] [Harness Sidecar 命令](/productions/agentkit-cli/archives/0.52.1/zh/commands/harness#harness-sidecar-catalog) 提供 `harness sidecar catalog` 与 `harness sidecar resolve`，可输出 Product Component Catalog，并在发布前把 profile 与组件开关解析为可校验的 Sidecar plan。
+- [Harness Sidecar] [发布配置](/productions/agentkit-cli/archives/0.52.1/zh/agentkit-yaml#harness-sidecar) 支持托管 `harness_sidecar` 配置，提供运行时描述、创建标签和 Code Pipeline 工作区 / 流水线固定字段，并将 `Auto` TOS bucket 改为按云厂商、区域和账号生成默认名称。
+- [Harness Sidecar] [`release`](/productions/agentkit-cli/archives/0.52.1/zh/commands/release#release) 提供 `--json`，用于托管 Harness Sidecar 发布时按行输出构建、部署、运行时 ID 与最终结果事件，并在发布后校验 Sidecar、模型代理和所需 MCP 网关状态。
+- [Harness Sidecar] [发布流程](/productions/agentkit-cli/archives/0.52.1/zh/commands/release#release) 在匹配已有 Runtime 时改为使用精确名称筛选；托管 Harness Sidecar 发布遇到需要重建的状态时会要求显式处理，避免自动删除已有运行时。
+- [沙箱命令] [`sandbox config --list`](/productions/agentkit-cli/archives/0.52.1/zh/commands/sandbox#sandbox-config) 改为输出当前 `.agentkit/sandbox.yaml` 文件内容，不再把推断得到的默认模型、网络和工具配置写入列表输出。
+
+## 0.52.0 - 2026-08-11
+
+- [Auth 命令] 支持通过带单段租户路径的 [自定义登录地址](/productions/agentkit-cli/archives/0.52.0/zh/commands/auth) 读取 `/.well-known/agentkit-cli` 发现文档，并对远程地址、发现文档字段、区域、云厂商和 STS 坐标执行更严格校验；通过远程发现文档登录时，CLI 只会在登录成功后保存 profile。
+- [Auth 命令] [`auth admin publish`](/productions/agentkit-cli/archives/0.52.0/zh/commands/auth#auth-admin-publish) 支持传入已有 `--issuer`、`--client-id`、`--role-trn` 与 `--provider-trn`，可在跨账号身份配置场景下仅发布发现文档；同时支持 `--domain` 返回已完成 CNAME 与 HTTPS 配置的自定义登录域名。
+- [Auth 命令] [Auth Admin](/productions/agentkit-cli/archives/0.52.0/zh/commands/auth) 可使用当前 CLI SSO profile 中有效的 STS 凭据执行管理操作，并在管理调用中使用内置服务端点，避免被项目或用户级端点覆盖影响。
+- [安装] [安装流程](/productions/agentkit-cli/archives/0.52.0/zh/quickstart#安装) 会让独立 CLI 在 zsh、bash 或 fish 中优先于 pip、pipx、venv 或 Conda 安装的同名命令，并在卸载时恢复被安装脚本管理的原命令与 shell 配置。
+- [配置] [配置命令](/productions/agentkit-cli/archives/0.52.0/zh/commands/config) 会校验区域值，只接受小写、以连字符分隔的区域代码，避免无效区域进入服务端点或请求签名。
+
+## 0.51.2 - 2026-08-11
+
+- [Model Gateway 命令] [Model Gateway](/productions/agentkit-cli/archives/0.51.2/zh/commands/model-gateway) 支持启用网关、管理模型提供方和调用方，并基于已授权模型生成 `curl`、OpenAI、Anthropic 或 AgentKit 调用示例。
+- [invoke 命令] [`invoke run`](/productions/agentkit-cli/archives/0.51.2/zh/commands/invoke) 对齐 Python SDK 调用约定，支持从 `agentkit.yaml`、Runtime ID 或端点解析调用目标，传入 JSON payload 与 headers，并按 `/invoke`、ADK `/run_sse` 或 A2A 自动选择调用方式；需要时可输出原始流式事件或显示 reasoning 内容。
+- [harness 命令] [`harness invoke`](/productions/agentkit-cli/archives/0.51.2/zh/commands/harness#harness-invoke) 可直接调用已部署 Harness，按请求覆盖模型、系统提示词、工具、技能、运行时后端、A2A registry 和最大 LLM 调用次数，并可选择 `invoke` 或 `run_sse` 传输。
+- [Auth 命令] [身份仅登录模式](/productions/agentkit-cli/archives/0.51.2/zh/commands/auth) 可通过 `login --identity-only` 与 `auth profile set --identity-only` 只保存 OIDC 会话；在匹配的 `custom_jwt` Harness 调用中，CLI 可使用该会话转发用户身份，而不创建管理凭据。
+- [Auth 命令] [Auth Admin](/productions/agentkit-cli/archives/0.51.2/zh/commands/auth) 生成的 SSO 权限策略补充沙箱会话列表、会话快照恢复和工具类型查询权限，使沙箱相关 SSO 工作流具备所需权限。
+- [沙箱命令] [创建、初始化和预览流程](/productions/agentkit-cli/archives/0.51.2/zh/commands/sandbox) 行为更明确：`sandbox create --envs` 可重复注入环境变量，`sandbox init` 生成 Dockerfile 时写入当前内置基础镜像，`sandbox web` 打开预览时会定位到沙箱主目录；首次初始化 `.agentkit/sandbox.yaml` 时不再持久化推断的模型默认值，并将 Model Square 默认模型更新为 `deepseek-v4-flash-ga-260731`。
+- [migrate 命令] [Dify 迁移](/productions/agentkit-cli/archives/0.51.2/zh/commands/migrate#dify-迁移范围) 会在迁移前提取 Workflow 与 Chatflow 的节点、边、变量、Features 和依赖信息，并对敏感字段脱敏。
+
+## 0.51.1 - 2026-08-06
+
+- 修复独立发行包缺少随包资源的问题，确保[安装](/productions/agentkit-cli/archives/0.51.1/zh/quickstart#安装)后生命周期命令与 [`sandbox dashboard`](/productions/agentkit-cli/archives/0.51.1/zh/commands/sandbox#sandbox-dashboard) 可以正常读取模板和 Web 终端资源。
+
+## 0.51.0 - 2026-08-05
+- TypeScript版`config`、`build`、`launch`、`release`与`deploy`命令与 Python 版完成对齐，统一命令体系、参数风格与行为语义。
+    - 新增 `config`、`build`、`launch`、`release`与`deploy`命令，形成从[项目配置](/productions/agentkit-cli/archives/0.51.0/zh/commands/config)到[发布](/productions/agentkit-cli/archives/0.51.0/zh/commands/release)的分阶段生命周期。
+- 扩展[沙箱命令](/productions/agentkit-cli/archives/0.51.0/zh/commands/sandbox)的工具创建能力，增加 Dashboard 与终端管理。
+- 修复 BytePlus VikingDB [知识库操作](/productions/agentkit-cli/archives/0.51.0/zh/commands/knowledge)以及[迁移](/productions/agentkit-cli/archives/0.51.0/zh/commands/migrate)上传路径。
+
+## 0.50.9 - 2026-08-03
+
+- 新增全局 `--provider` 与顶层 [`config`](/productions/agentkit-cli/archives/0.50.9/zh/commands/config) 命令，并为初始化、Harness 和迁移补充区域选择。
+- 完善 BytePlus 的项目切换、MCP 服务映射、构建镜像与[迁移](/productions/agentkit-cli/archives/0.50.9/zh/commands/migrate)流程。
+
+## 0.50.8 - 2026-07-31
+
+- `deploy config` 新增 `--provider`，可在生成 [`agentkit.yaml`](/productions/agentkit-cli/archives/0.50.8/zh/agentkit-yaml) 时选择云厂商。
+- BytePlus [部署](/productions/agentkit-cli/archives/0.50.8/zh/commands/deploy)改用对应的基础镜像。
+
+## 0.50.7 - 2026-07-31
+
+- [前端 SSO 部署](/productions/agentkit-cli/archives/0.50.7/zh/workflows/frontend-sso)可跨项目查找已有 serverless 网关。
+
+## 0.50.6 - 2026-07-31
+
+- [前端 SSO 部署](/productions/agentkit-cli/archives/0.50.6/zh/workflows/frontend-sso)自动创建网关时会携带网络规格，避免网关网络配置不完整。
+
+## 0.50.5 - 2026-07-31
+
+- [前端 SSO 部署](/productions/agentkit-cli/archives/0.50.5/zh/workflows/frontend-sso)在没有可用 serverless 网关时可自动创建网关。
+- [沙箱创建](/productions/agentkit-cli/archives/0.50.5/zh/commands/sandbox#sandbox-create)新增 `ArkClawEnv` 与 `HermesEnv` 工具类型。
+
+## 0.50.4 - 2026-07-30
+
+- 放宽[迁移](/productions/agentkit-cli/archives/0.50.4/zh/commands/migrate)计划的措辞检查，提高不同来源项目的兼容性。
+
+## 0.50.3 - 2026-07-30
+
+- `sandbox exec` 新增 `sandbox attach` 别名，详见[沙箱命令](/productions/agentkit-cli/archives/0.50.3/zh/commands/sandbox#sandbox-exec)。
+- [任意来源迁移](/productions/agentkit-cli/archives/0.50.3/zh/commands/migrate)改用内置的 source-to-veadk 能力。
+
+## 0.50.2 - 2026-07-29
+
+- [部署配置](/productions/agentkit-cli/archives/0.50.2/zh/agentkit-yaml)支持按 BytePlus 路由资源，为后续完整的多云部署链路提供基础。
+
+## 0.50.1 - 2026-07-29
+
+- Runtime 默认规格调整为 2 vCPU、4 GiB 内存和 1 个最小实例，详见 [`agentkit.yaml`](/productions/agentkit-cli/archives/0.50.1/zh/agentkit-yaml#运行时资源)。
+- [`migrate`](/productions/agentkit-cli/archives/0.50.1/zh/commands/migrate) 新增 `--project`，可指定远程迁移使用的项目。
+
+## 0.50.0 - 2026-07-28
+- [沙箱命令]TypeScript 版 Sandbox 工具命令与 Python 版完成对齐，统一命令体系、参数风格与行为语义。
+
+- 新增 [Auth Admin](/productions/agentkit-cli/archives/0.50.0/zh/commands/auth) 凭据管理能力。
+- [Harness](/productions/agentkit-cli/archives/0.50.0/zh/commands/harness)支持 Skill Space 引用和请求级覆盖参数。
+- 发布新版[沙箱命令](/productions/agentkit-cli/archives/0.50.0/zh/commands/sandbox)，覆盖配置、创建、终端、文件与调用工作流。
+
+## 0.46.7 - 2026-07-22
+
+- [迁移](/productions/agentkit-cli/archives/0.46.7/zh/commands/migrate)支持远程 Dify 项目和任意来源项目。
+- [`agentkit.yaml`](/productions/agentkit-cli/archives/0.46.7/zh/agentkit-yaml)支持按资源覆盖区域和项目，并支持 Runtime 私有网络配置。
+
+## 0.46.6 - 2026-07-19
+
+- 发布 AgentKit CLI 的[命令参考](/productions/agentkit-cli/archives/0.46.6/zh/commands)与基于 `agentkit.yaml` 的构建部署文档。

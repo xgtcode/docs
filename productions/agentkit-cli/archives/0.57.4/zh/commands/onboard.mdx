@@ -1,0 +1,44 @@
+---
+title: "管理随包技能"
+en_link: "/productions/agentkit-cli/archives/0.57.4/en/commands/onboard"
+---
+
+列出当前安装版本所附的技能，读取其说明或安装到项目或用户环境。安装时可以选定单个技能，CLI 会包含它的依赖。默认保护本地修改，升级提示会给出可复制的覆盖命令。
+
+<Warning>
+显式使用 --force 会覆盖已修改的随包文件。执行前保存需要保留的改动。
+</Warning>
+
+## onboard
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `-a, --agent <ids>` | 目标客户端，可用逗号分隔 claude-code、codex、trae、universal | — |
+| `--all` | 安装到所有受支持的客户端 | 未启用 |
+| `-s, --scope <scope>` | 安装范围，project 或 global | — |
+| `-y, --yes` | 使用检测到的客户端和默认范围，跳过交互 | 未启用 |
+| `--if-detected` | 配合 --yes 使用，未检测到目标时正常退出 | 未启用 |
+| `--skill <names>` | 以逗号分隔的随包技能名，安装时包含所需依赖 | — |
+| `--force` | 覆盖本地修改过的随包文件，保留额外文件 | 未启用 |
+
+```bash
+agentkit onboard --agent codex --scope project --skill agentkit-eval --yes
+```
+
+## onboard list
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--json` | 输出 JSON | 未启用 |
+
+```bash
+agentkit onboard list --json
+```
+
+## onboard read
+
+`agentkit onboard read <name> [file]`
+
+```bash
+agentkit onboard read agentkit-eval
+```

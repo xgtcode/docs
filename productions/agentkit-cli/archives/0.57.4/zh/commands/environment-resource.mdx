@@ -1,0 +1,113 @@
+---
+title: "管理独立环境资源"
+en_link: "/productions/agentkit-cli/archives/0.57.4/en/commands/environment-resource"
+---
+
+environment-resource 的别名为 env-resource 和 er。使用火山引擎账号管理独立的 EnvironmentResource，目标类型可为 agentkit 或 ark。创建读取 JSON 或 YAML 规范，更新读取补丁。方舟 Environment Key 从环境变量读取。更新前用 show 读取修订，遇到冲突时核对最新内容。结果不确定时，用原 client token 重试同一个请求。
+
+<Warning>
+创建会配置云资源并可能产生费用。方舟资源省略 role_name 时，CLI 可选择或创建运行时角色。删除会回收资源并保留删除记录。
+</Warning>
+
+创建方舟目标前，将目标环境 ID 和服务根地址写入 resource.yaml，将密钥保存在 ANTHROPIC_ENVIRONMENT_KEY 环境变量中。
+
+```yaml
+name: support-environment
+target:
+  type: ark
+  environment_id: your-environment-id
+  base_url: https://ark.example.com/api/v3
+runtime: {}
+```
+
+下面的 patch.yaml 示例只调整运行时容量。将资源 ID 和修订替换为当前环境返回的值。
+
+```yaml
+runtime:
+  resources:
+    cpu_milli: 2000
+    memory_mb: 4096
+```
+
+## environment-resource create
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--file <path>` | JSON 或 YAML 请求文件 | — |
+| `--client-token <token>` | 幂等标识，重试同一次请求时复用原值 | — |
+| `--environment-key-env <name>` | 保存方舟 Environment Key 的环境变量名 | — |
+| `--wait` | 等待资源操作完成 | 未启用 |
+| `--timeout <seconds>` | 请求或等待超时秒数 | 900 |
+| `-r, --region <region>` | API 调用地域 | — |
+| `--json` | 输出 JSON | 未启用 |
+
+```bash
+agentkit environment-resource create --file resource.yaml --wait
+```
+
+## environment-resource list
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--target-type <type>` | 目标类型，可取 agentkit、ark | — |
+| `--environment-id <id>` | 环境 ID | — |
+| `--status <status>` | 按资源状态筛选 | — |
+| `--include-deleted` | 包含已删除资源的记录 | 未启用 |
+| `--all` | 读取全部分页 | 未启用 |
+| `--limit <number>` | 每页条数 | 20 |
+| `--page <token>` | 下一页游标 | — |
+| `-r, --region <region>` | API 调用地域 | — |
+| `--json` | 输出 JSON | 未启用 |
+
+```bash
+agentkit environment-resource list --target-type ark --json
+```
+
+## environment-resource show
+
+`agentkit environment-resource show <resource-id>`
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `-r, --region <region>` | API 调用地域 | — |
+| `--json` | 输出 JSON | 未启用 |
+
+```bash
+agentkit environment-resource show "$RESOURCE_ID" --json
+```
+
+## environment-resource update
+
+`agentkit environment-resource update <resource-id>`
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--file <path>` | JSON 或 YAML 请求文件 | — |
+| `--expected-revision <number>` | 使用最近查询的修订校验并发修改 | — |
+| `--client-token <token>` | 幂等标识，重试同一次请求时复用原值 | — |
+| `--environment-key-env <name>` | 保存方舟 Environment Key 的环境变量名 | — |
+| `--wait` | 等待资源操作完成 | 未启用 |
+| `--timeout <seconds>` | 请求或等待超时秒数 | 900 |
+| `-r, --region <region>` | API 调用地域 | — |
+| `--json` | 输出 JSON | 未启用 |
+
+```bash
+agentkit environment-resource update "$RESOURCE_ID" --file patch.yaml --expected-revision "$REVISION" --wait
+```
+
+## environment-resource delete
+
+`agentkit environment-resource delete <resource-id>`
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--client-token <token>` | 幂等标识，重试同一次请求时复用原值 | — |
+| `-y, --yes` | 跳过交互确认 | 未启用 |
+| `--wait` | 等待资源操作完成 | 未启用 |
+| `--timeout <seconds>` | 请求或等待超时秒数 | 900 |
+| `-r, --region <region>` | API 调用地域 | — |
+| `--json` | 输出 JSON | 未启用 |
+
+```bash
+agentkit environment-resource delete "$RESOURCE_ID" --wait
+```

@@ -5255,6 +5255,100 @@
                 ]
               },
               {
+                "dropdown": "0.57.4",
+                "groups": [
+                  {
+                    "group": "开始使用",
+                    "pages": [
+                      "productions/agentkit-cli/archives/0.57.4/zh/index",
+                      "productions/agentkit-cli/archives/0.57.4/zh/changelog",
+                      "productions/agentkit-cli/archives/0.57.4/zh/quickstart",
+                      "productions/agentkit-cli/archives/0.57.4/zh/agentkit-yaml",
+                      "productions/agentkit-cli/archives/0.57.4/zh/commands/upgrade",
+                      "productions/agentkit-cli/archives/0.57.4/zh/commands/tree"
+                    ]
+                  },
+                  {
+                    "group": "AI-Friendly",
+                    "pages": [
+                      "productions/agentkit-cli/archives/0.57.4/zh/commands/onboard"
+                    ]
+                  },
+                  {
+                    "group": "命令参考",
+                    "pages": [
+                      "productions/agentkit-cli/archives/0.57.4/zh/commands",
+                      "productions/agentkit-cli/archives/0.57.4/zh/commands/init",
+                      "productions/agentkit-cli/archives/0.57.4/zh/commands/config",
+                      "productions/agentkit-cli/archives/0.57.4/zh/commands/build",
+                      "productions/agentkit-cli/archives/0.57.4/zh/commands/deploy",
+                      "productions/agentkit-cli/archives/0.57.4/zh/commands/launch",
+                      "productions/agentkit-cli/archives/0.57.4/zh/commands/status",
+                      "productions/agentkit-cli/archives/0.57.4/zh/commands/release",
+                      "productions/agentkit-cli/archives/0.57.4/zh/commands/destroy",
+                      "productions/agentkit-cli/archives/0.57.4/zh/commands/chat",
+                      "productions/agentkit-cli/archives/0.57.4/zh/commands/invoke",
+                      "productions/agentkit-cli/archives/0.57.4/zh/commands/migrate",
+                      {
+                        "group": "评测",
+                        "pages": [
+                          "productions/agentkit-cli/archives/0.57.4/zh/commands/eval/workspace",
+                          "productions/agentkit-cli/archives/0.57.4/zh/commands/eval/dataset",
+                          "productions/agentkit-cli/archives/0.57.4/zh/commands/eval/evaluator",
+                          "productions/agentkit-cli/archives/0.57.4/zh/commands/eval/target",
+                          "productions/agentkit-cli/archives/0.57.4/zh/commands/eval/experiment"
+                        ]
+                      },
+                      {
+                        "group": "旧版评测",
+                        "pages": [
+                          "productions/agentkit-cli/archives/0.57.4/zh/commands/eval-legacy/backend",
+                          "productions/agentkit-cli/archives/0.57.4/zh/commands/eval-legacy/dataset",
+                          "productions/agentkit-cli/archives/0.57.4/zh/commands/eval-legacy/evaluator",
+                          "productions/agentkit-cli/archives/0.57.4/zh/commands/eval-legacy/target",
+                          "productions/agentkit-cli/archives/0.57.4/zh/commands/eval-legacy/run",
+                          "productions/agentkit-cli/archives/0.57.4/zh/commands/eval-legacy/experiment"
+                        ]
+                      },
+                      "productions/agentkit-cli/archives/0.57.4/zh/commands/runtime",
+                      "productions/agentkit-cli/archives/0.57.4/zh/commands/knowledge",
+                      "productions/agentkit-cli/archives/0.57.4/zh/commands/memory",
+                      "productions/agentkit-cli/archives/0.57.4/zh/commands/model-gateway",
+                      "productions/agentkit-cli/archives/0.57.4/zh/commands/mcp",
+                      "productions/agentkit-cli/archives/0.57.4/zh/commands/sandbox",
+                      "productions/agentkit-cli/archives/0.57.4/zh/commands/env",
+                      "productions/agentkit-cli/archives/0.57.4/zh/commands/skill",
+                      "productions/agentkit-cli/archives/0.57.4/zh/commands/harness",
+                      "productions/agentkit-cli/archives/0.57.4/zh/commands/auth",
+                      "productions/agentkit-cli/archives/0.57.4/zh/commands/docs",
+                      "productions/agentkit-cli/archives/0.57.4/zh/commands/user",
+                      "productions/agentkit-cli/archives/0.57.4/zh/commands/department",
+                      "productions/agentkit-cli/archives/0.57.4/zh/commands/group",
+                      "productions/agentkit-cli/archives/0.57.4/zh/commands/harness-cronjob",
+                      "productions/agentkit-cli/archives/0.57.4/zh/commands/local",
+                      "productions/agentkit-cli/archives/0.57.4/zh/commands/loadtest",
+                      "productions/agentkit-cli/archives/0.57.4/zh/commands/harness-infra",
+                      "productions/agentkit-cli/archives/0.57.4/zh/commands/harness-infra-devbox",
+                      "productions/agentkit-cli/archives/0.57.4/zh/commands/harness-infra-sessions",
+                      "productions/agentkit-cli/archives/0.57.4/zh/commands/cli",
+                      "productions/agentkit-cli/archives/0.57.4/zh/commands/identity-provider",
+                      "productions/agentkit-cli/archives/0.57.4/zh/commands/environment-resource"
+                    ]
+                  },
+                  {
+                    "group": "工作流",
+                    "pages": [
+                      "productions/agentkit-cli/archives/0.57.4/zh/workflows/evaluation",
+                      "productions/agentkit-cli/archives/0.57.4/zh/workflows/high-code",
+                      "productions/agentkit-cli/archives/0.57.4/zh/workflows/harness",
+                      "productions/agentkit-cli/archives/0.57.4/zh/workflows/frontend-sso",
+                      "productions/agentkit-cli/archives/0.57.4/zh/workflows/feishu",
+                      "productions/agentkit-cli/archives/0.57.4/zh/workflows/codex-sandbox"
+                    ]
+                  }
+                ]
+              },
+              {
                 "dropdown": "0.52.8",
                 "groups": [
                   {
@@ -12035,6 +12129,100 @@
                       "productions/agentkit-cli/preview/en/workflows/frontend-sso",
                       "productions/agentkit-cli/preview/en/workflows/feishu",
                       "productions/agentkit-cli/preview/en/workflows/codex-sandbox"
+                    ]
+                  }
+                ]
+              },
+              {
+                "dropdown": "0.57.4",
+                "groups": [
+                  {
+                    "group": "Getting Started",
+                    "pages": [
+                      "productions/agentkit-cli/archives/0.57.4/en/index",
+                      "productions/agentkit-cli/archives/0.57.4/en/changelog",
+                      "productions/agentkit-cli/archives/0.57.4/en/quickstart",
+                      "productions/agentkit-cli/archives/0.57.4/en/agentkit-yaml",
+                      "productions/agentkit-cli/archives/0.57.4/en/commands/upgrade",
+                      "productions/agentkit-cli/archives/0.57.4/en/commands/tree"
+                    ]
+                  },
+                  {
+                    "group": "AI-Friendly",
+                    "pages": [
+                      "productions/agentkit-cli/archives/0.57.4/en/commands/onboard"
+                    ]
+                  },
+                  {
+                    "group": "Command reference",
+                    "pages": [
+                      "productions/agentkit-cli/archives/0.57.4/en/commands",
+                      "productions/agentkit-cli/archives/0.57.4/en/commands/init",
+                      "productions/agentkit-cli/archives/0.57.4/en/commands/config",
+                      "productions/agentkit-cli/archives/0.57.4/en/commands/build",
+                      "productions/agentkit-cli/archives/0.57.4/en/commands/deploy",
+                      "productions/agentkit-cli/archives/0.57.4/en/commands/launch",
+                      "productions/agentkit-cli/archives/0.57.4/en/commands/status",
+                      "productions/agentkit-cli/archives/0.57.4/en/commands/release",
+                      "productions/agentkit-cli/archives/0.57.4/en/commands/destroy",
+                      "productions/agentkit-cli/archives/0.57.4/en/commands/chat",
+                      "productions/agentkit-cli/archives/0.57.4/en/commands/invoke",
+                      "productions/agentkit-cli/archives/0.57.4/en/commands/migrate",
+                      {
+                        "group": "Evaluation",
+                        "pages": [
+                          "productions/agentkit-cli/archives/0.57.4/en/commands/eval/workspace",
+                          "productions/agentkit-cli/archives/0.57.4/en/commands/eval/dataset",
+                          "productions/agentkit-cli/archives/0.57.4/en/commands/eval/evaluator",
+                          "productions/agentkit-cli/archives/0.57.4/en/commands/eval/target",
+                          "productions/agentkit-cli/archives/0.57.4/en/commands/eval/experiment"
+                        ]
+                      },
+                      {
+                        "group": "Legacy evaluation",
+                        "pages": [
+                          "productions/agentkit-cli/archives/0.57.4/en/commands/eval-legacy/backend",
+                          "productions/agentkit-cli/archives/0.57.4/en/commands/eval-legacy/dataset",
+                          "productions/agentkit-cli/archives/0.57.4/en/commands/eval-legacy/evaluator",
+                          "productions/agentkit-cli/archives/0.57.4/en/commands/eval-legacy/target",
+                          "productions/agentkit-cli/archives/0.57.4/en/commands/eval-legacy/run",
+                          "productions/agentkit-cli/archives/0.57.4/en/commands/eval-legacy/experiment"
+                        ]
+                      },
+                      "productions/agentkit-cli/archives/0.57.4/en/commands/runtime",
+                      "productions/agentkit-cli/archives/0.57.4/en/commands/knowledge",
+                      "productions/agentkit-cli/archives/0.57.4/en/commands/memory",
+                      "productions/agentkit-cli/archives/0.57.4/en/commands/model-gateway",
+                      "productions/agentkit-cli/archives/0.57.4/en/commands/mcp",
+                      "productions/agentkit-cli/archives/0.57.4/en/commands/sandbox",
+                      "productions/agentkit-cli/archives/0.57.4/en/commands/env",
+                      "productions/agentkit-cli/archives/0.57.4/en/commands/skill",
+                      "productions/agentkit-cli/archives/0.57.4/en/commands/harness",
+                      "productions/agentkit-cli/archives/0.57.4/en/commands/auth",
+                      "productions/agentkit-cli/archives/0.57.4/en/commands/docs",
+                      "productions/agentkit-cli/archives/0.57.4/en/commands/user",
+                      "productions/agentkit-cli/archives/0.57.4/en/commands/department",
+                      "productions/agentkit-cli/archives/0.57.4/en/commands/group",
+                      "productions/agentkit-cli/archives/0.57.4/en/commands/harness-cronjob",
+                      "productions/agentkit-cli/archives/0.57.4/en/commands/local",
+                      "productions/agentkit-cli/archives/0.57.4/en/commands/loadtest",
+                      "productions/agentkit-cli/archives/0.57.4/en/commands/harness-infra",
+                      "productions/agentkit-cli/archives/0.57.4/en/commands/harness-infra-devbox",
+                      "productions/agentkit-cli/archives/0.57.4/en/commands/harness-infra-sessions",
+                      "productions/agentkit-cli/archives/0.57.4/en/commands/cli",
+                      "productions/agentkit-cli/archives/0.57.4/en/commands/identity-provider",
+                      "productions/agentkit-cli/archives/0.57.4/en/commands/environment-resource"
+                    ]
+                  },
+                  {
+                    "group": "Workflows",
+                    "pages": [
+                      "productions/agentkit-cli/archives/0.57.4/en/workflows/evaluation",
+                      "productions/agentkit-cli/archives/0.57.4/en/workflows/high-code",
+                      "productions/agentkit-cli/archives/0.57.4/en/workflows/harness",
+                      "productions/agentkit-cli/archives/0.57.4/en/workflows/frontend-sso",
+                      "productions/agentkit-cli/archives/0.57.4/en/workflows/feishu",
+                      "productions/agentkit-cli/archives/0.57.4/en/workflows/codex-sandbox"
                     ]
                   }
                 ]
