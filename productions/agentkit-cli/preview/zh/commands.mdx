@@ -14,6 +14,7 @@ AgentKit CLI 的命令按组组织，下方每一组单独成篇，逐个命令�
 | `-v, --version` | - | 输出当前 CLI 版本并退出。 |
 | `-h, --help` | `false` | 显示当前命令帮助并退出；`invoke run` 使用 `--help`，其 `-h` 为请求头选项 |
 | `--provider <provider>` | 未设置 | 覆盖当前命令使用的云厂商，可选值为 `volcengine` 或 `byteplus`。 |
+| `-d, --debug` | `false` | 在标准错误中输出 HTTP 响应正文，分享前需检查其中的数据。 |
 | `--no-auto-login` | `false` | 缺少云凭据时直接失败，不启动浏览器登录 |
 
 云厂商按以下顺序确定：`--provider`、`AGENTKIT_CLOUD_PROVIDER`、`CLOUD_PROVIDER`、项目配置、用户级默认配置，最后回退到 `volcengine`。
@@ -46,12 +47,12 @@ agentkit --provider byteplus runtime list
 | [harness](/productions/agentkit-cli/preview/zh/commands/harness) | Harness |
 | [chat](/productions/agentkit-cli/preview/zh/commands/chat) | 通过租户别名使用共享 OAuth Harness 聊天 |
 | [invoke](/productions/agentkit-cli/preview/zh/commands/invoke) | 调用已部署的运行时 |
-| [eval backend](/productions/agentkit-cli/preview/zh/commands/eval/backend) | 查看评测后端 |
-| [eval dataset](/productions/agentkit-cli/preview/zh/commands/eval/dataset) | 管理评测集及用例 |
-| [eval evaluator](/productions/agentkit-cli/preview/zh/commands/eval/evaluator) | 管理评估器 |
-| [eval target](/productions/agentkit-cli/preview/zh/commands/eval/target) | 管理 TEA 评测目标 |
-| [eval run](/productions/agentkit-cli/preview/zh/commands/eval/run) | 提交评测实验 |
-| [eval experiment](/productions/agentkit-cli/preview/zh/commands/eval/experiment) | 查看实验与结果 |
+| [eval workspace](/productions/agentkit-cli/preview/zh/commands/eval/workspace) | 连接与工作空间 |
+| [eval dataset](/productions/agentkit-cli/preview/zh/commands/eval/dataset) | 数据集、样例和版本 |
+| [eval evaluator](/productions/agentkit-cli/preview/zh/commands/eval/evaluator) | 评估器和版本 |
+| [eval evaluation-target](/productions/agentkit-cli/preview/zh/commands/eval/target) | 评测目标与连通性验证 |
+| [eval experiment](/productions/agentkit-cli/preview/zh/commands/eval/experiment) | 实验、执行与 CSV 报告 |
+| [eval-legacy](/productions/agentkit-cli/preview/zh/commands/eval-legacy/backend) | TEA/Coze 旧版命令及顶级 dataset |
 | [migrate](/productions/agentkit-cli/preview/zh/commands/migrate) | 迁移已有智能体应用 |
 | [auth](/productions/agentkit-cli/preview/zh/commands/auth) | SSO 鉴权、登录 profile 与组织接入配置 |
 | [onboard](/productions/agentkit-cli/preview/zh/commands/onboard) | 安装内置技能 |
@@ -62,3 +63,11 @@ agentkit --provider byteplus runtime list
 | [department](/productions/agentkit-cli/preview/zh/commands/department) | 管理部门与成员 |
 | [group](/productions/agentkit-cli/preview/zh/commands/group) | 管理用户组 |
 | [harness-cronjob](/productions/agentkit-cli/preview/zh/commands/harness-cronjob) | 管理 Harness 定时任务 |
+| [local](/productions/agentkit-cli/preview/zh/commands/local) | 连接本机与 Studio |
+| [loadtest](/productions/agentkit-cli/preview/zh/commands/loadtest) | 运行压测 |
+| [harness-infra](/productions/agentkit-cli/preview/zh/commands/harness-infra) | Harness Infra 资源与配置 |
+| [harness-infra-devbox](/productions/agentkit-cli/preview/zh/commands/harness-infra-devbox) | 环境、镜像与 Devbox |
+| [harness-infra-sessions](/productions/agentkit-cli/preview/zh/commands/harness-infra-sessions) | 会话与事件 |
+| [cli](/productions/agentkit-cli/preview/zh/commands/cli) | 构建产品 CLI |
+| [identity-provider](/productions/agentkit-cli/preview/zh/commands/identity-provider) | OAuth 身份提供方 |
+| [environment-resource](/productions/agentkit-cli/preview/zh/commands/environment-resource) | 独立环境资源 |

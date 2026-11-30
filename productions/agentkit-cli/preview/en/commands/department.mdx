@@ -6,7 +6,7 @@ zh_link: "/productions/agentkit-cli/preview/zh/commands/department"
 Manage department hierarchies and user membership in an existing user pool
 
 <Note>
-Create the user pool first and sign in with permission to manage it. Every operation requires `--user-pool-id`. Use global `--provider` to select Volcengine or BytePlus and the matching account and region
+Sign in with user-pool management permissions. Omitting `--user-pool-id` selects the account default pool. Use global `--provider` to select Volcengine or BytePlus and the matching account and region
 </Note>
 
 ## Commands
@@ -27,7 +27,7 @@ Create a department in a user pool
 
 | Flag / argument | Description | Default |
 | --- | --- | --- |
-| `--user-pool-id <uid>` | user pool UID | Required |
+| `--user-pool-id <uid>` | User pool ID | Account default pool |
 | `--name <name>` | department name | Required |
 | `--parent-department-id <uid>` | parent department UID; use "root" for top-level departments | Required |
 | `--description <text>` | department description | — |
@@ -45,7 +45,7 @@ Update a department's fields in a user pool
 
 | Flag / argument | Description | Default |
 | --- | --- | --- |
-| `--user-pool-id <uid>` | user pool UID | Required |
+| `--user-pool-id <uid>` | User pool ID | Account default pool |
 | `--department-id <uid>` | department UID to update | Required |
 | `--parent-department-id <uid>` | new parent department UID | — |
 | `--name <name>` | new department name | — |
@@ -64,7 +64,7 @@ List child departments in a user pool
 
 | Flag / argument | Description | Default |
 | --- | --- | --- |
-| `--user-pool-id <uid>` | user pool UID | Required |
+| `--user-pool-id <uid>` | User pool ID | Account default pool |
 | `--parent-department-id <uid>` | parent department UID; use "root" for top-level departments | Required |
 | `--department-id <uid>` | filter by department UID | — |
 | `--name <name>` | filter by department name | — |
@@ -86,7 +86,7 @@ Add users to a department
 
 | Flag / argument | Description | Default |
 | --- | --- | --- |
-| `--user-pool-id <uid>` | user pool UID | Required |
+| `--user-pool-id <uid>` | User pool ID | Account default pool |
 | `--department-id <uid>` | department UID | Required |
 | `--user-id <uid>` | User ID; repeat for 1–100 users | — |
 | `-r, --region <region>` | cloud region (default: from provider/env) | Provider / environment |
@@ -103,7 +103,7 @@ Remove users from a department
 
 | Flag / argument | Description | Default |
 | --- | --- | --- |
-| `--user-pool-id <uid>` | user pool UID | Required |
+| `--user-pool-id <uid>` | User pool ID | Account default pool |
 | `--department-id <uid>` | department UID | Required |
 | `--user-id <uid>` | User ID; repeat for 1–100 users | — |
 | `-r, --region <region>` | cloud region (default: from provider/env) | Provider / environment |
@@ -120,7 +120,7 @@ Move users from one department to another
 
 | Flag / argument | Description | Default |
 | --- | --- | --- |
-| `--user-pool-id <uid>` | user pool UID | Required |
+| `--user-pool-id <uid>` | User pool ID | Account default pool |
 | `--origin-department-id <uid>` | current department UID | Required |
 | `--target-department-id <uid>` | target department UID | Required |
 | `--user-id <uid>` | User ID; repeat for 1–100 users | — |
@@ -142,7 +142,7 @@ Deletion is irreversible. Check the user pool and resource IDs. Interactive term
 
 | Flag / argument | Description | Default |
 | --- | --- | --- |
-| `--user-pool-id <uid>` | user pool UID | Required |
+| `--user-pool-id <uid>` | User pool ID | Account default pool |
 | `--department-id <uid>` | department UID to delete | Required |
 | `-r, --region <region>` | cloud region (default: from provider/env) | Provider / environment |
 | `-y, --yes` | skip confirmation | `false` |

@@ -1,222 +1,264 @@
 ---
-title: "管理评测集"
+title: "评测数据集"
 en_link: "/productions/agentkit-cli/preview/en/commands/eval/dataset"
 ---
 
-`eval dataset` 命令组用于管理评测集：列出、查看、创建、更新和删除评测集，为评测集增删用例，并管理 TEA 评测集版本。评测集是实验的数据来源，其字段（如 `input`、`reference_output`）会在 [`eval run`](/productions/agentkit-cli/preview/zh/commands/eval/run) 中映射到评测目标与评估器。
+用手工样例、CSV 或可观测数据创建数据集，在可编辑的 Latest 中管理条目，然后发布固定的 Release 供实验复用。
 
-<Note>
-这些子命令同时提供顶层别名，`eval` 前缀可省略：`agentkit eval dataset list` 等价于 `agentkit dataset list`。下文示例使用较短的 `agentkit dataset ...` 形式。`--project` 只用于 Coze 评测后端；TEA 后端会忽略该参数。
-</Note>
+先选择[评测工作空间](/productions/agentkit-cli/preview/zh/commands/eval/workspace)，将其 ID 赋给 `WORKSPACE_ID`。示例中的资源 ID 和修订使用同一空间返回的实际值。 完整的示例文件和变量赋值见[运行评测并导出报告](/productions/agentkit-cli/preview/zh/workflows/evaluation)。
 
-先运行 `agentkit eval backend` 确认评测后端和工作区。新增用例会写入远端评测集，输入中不要包含未获准用于评测的用户数据
+CSV 示例读取当前目录中的 `cases.csv`。批量删除示例读取 `items-to-delete.json`，其内容是包含 `ItemId` 和 `ExpectedRevision` 的对象数组，修订取自各个 Latest 样例的 `Revision`。实时回流示例需要可访问的 APMPlus 工作空间和智能体标识。
 
-### 命令组选项
+## eval dataset create
 
-这些选项位于 `dataset` 与子命令之间，也适用于 `eval dataset`：
+创建手工数据集并定义字段。
 
-| 标志/参数 | 说明 | 默认值 |
+| 选项 | 说明 | 默认值 |
 | --- | --- | --- |
-| `--cache-refresh` | 跳过本地缓存并重新获取评测后端信息 | `false` |
-| `--verbose` | 将完整 TEA 请求输出到 stderr，会话 cookie 脱敏；业务内容仍可能出现在日志中 | `false` |
+| `--description <value>` | 资源或版本的说明 | — |
+| `--fields <json\|@file\|->` | 有序字段数组。每项包含 Name、Type 和布尔值 Required，可选 Description。省略时包含必填 input:String、reference_output:String 和 trajectory:ATIF | — |
+| `--name <value>` | 资源名称。必填。 | — |
+| `--tags <value...>` | 标签，多个值用空格分隔 | — |
+| `--workspace-id <value>` | 获授权的评测工作空间 ID。必填。 | — |
 
-```bash lines
-agentkit dataset --cache-refresh list
+```bash
+agentkit eval dataset create --json --workspace-id "$WORKSPACE_ID" --name answers \
+  --fields '[{"Name":"answer","Type":"String","Required":true}]'
 ```
 
-## dataset list
+## eval dataset item batch-create
 
-列出评测集。
+向 Latest 写入一批样例。新建数据集时使用返回的 `Result.Version.Schema.Revision`，已有数据集使用 `dataset get` 返回的 `Result.Dataset.Version.Schema.Revision`。
 
-| 标志/参数 | 说明 | 默认值 |
+| 选项 | 说明 | 默认值 |
 | --- | --- | --- |
-| `-r, --region <region>` | Volcengine 区域。 | 自动检测 |
-| `-p, --project <name>` | Coze 项目名称；TEA 后端忽略。 | `default` |
-| `--json` | 输出原始 JSON。 | `false` |
+| `--dataset-id <value>` | 工作空间中的数据集 ID。必填。 | — |
+| `--expected-schema-revision <value>` | Latest 的结构修订，按返回值原样填写。必填。 | — |
+| `--items <json\|@file\|->` | 包含 Data 数组的样例列表。Key 和 Type 与字段定义一致，Value 使用原生 JSON 值。必填。 | — |
+| `--workspace-id <value>` | 获授权的评测工作空间 ID。必填。 | — |
 
-```bash lines
-agentkit dataset list
+```bash
+agentkit eval dataset item batch-create --json --workspace-id "$WORKSPACE_ID" \
+  --dataset-id "$DATASET_ID" --expected-schema-revision "$SCHEMA_REVISION" \
+  --items '[{"Data":[{"Key":"answer","Type":"String","Value":"Paris"}]}]'
 ```
 
-## dataset show
+## eval dataset item batch-delete
 
-查看某个评测集的详情，包括 schema、版本信息和用例条目。
-
-| 标志/参数 | 说明 | 默认值 |
-| --- | --- | --- |
-| `<id\|name>` | 评测集 ID 或精确名称。 | 必填 |
-| `--dataset-version <id\|name>` | TEA 评测集版本 ID 或版本号，例如 `0.0.1`。 | — |
-| `--items <n>` | 最多列出 N 条用例；传 `0` 跳过用例列表。 | `20` |
-| `-r, --region <region>` | Volcengine 区域。 | 自动检测 |
-| `-p, --project <name>` | Coze 项目名称；TEA 后端忽略。 | `default` |
-| `--json` | 输出原始 JSON。 | `false` |
-
-```bash lines
-agentkit dataset show qa-set --items 50
-
-agentkit dataset show qa-set --dataset-version 0.0.1 --json
-```
-
-## dataset create
-
-创建评测集。字段一经创建即固定，用例的键必须与其一致。
-
-| 标志/参数 | 说明 | 默认值 |
-| --- | --- | --- |
-| `--name <name>` | 评测集名称。 | 必填 |
-| `--schema <fields>` | 逗号分隔的字段名。 | `input,reference_output,output` |
-| `--description <text>` | 评测集描述。 | — |
-| `-r, --region <region>` | Volcengine 区域。 | 环境变量与当前云环境 |
-| `-p, --project <name>` | Coze 项目名称；TEA 后端忽略。 | `default` |
-| `--json` | 输出原始 JSON。 | `false` |
-
-```bash lines
-agentkit dataset create --name qa-set --schema "input,reference_output"
-```
-
-<Tip>
-`output` 通常由被评测的目标 Runtime 在实验中产生，因此不必放进评测集 schema。评测集一般只需 `input` 与 `reference_output`。
-</Tip>
-
-## dataset update
-
-更新 TEA 评测集的名称或描述。
-
-<Note>
-`dataset update` 仅支持 TEA 评测后端。
-</Note>
-
-| 标志/参数 | 说明 | 默认值 |
-| --- | --- | --- |
-| `<id>` | 评测集 ID。 | 必填 |
-| `--name <name>` | 新的评测集名称。 | — |
-| `--description <text>` | 新的评测集描述。 | — |
-| `-r, --region <region>` | Volcengine 区域。 | 环境变量 |
-| `--json` | 输出原始 JSON。 | `false` |
-
-```bash lines
-agentkit dataset update <dataset-id> --name qa-set-v2 --description "客服问答评测集"
-```
-
-## dataset add
-
-向评测集添加一个或多个用例。Coze 后端可使用扁平 `{field: value}` 对象；TEA 后端可使用完整 turn 结构，也可用 `--field` 构造单轮文本用例。
-
-| 标志/参数 | 说明 | 默认值 |
-| --- | --- | --- |
-| `<id\|name>` | 评测集 ID 或精确名称。 | 必填 |
-| `--field <key=value>` | 用例字段，可重复；在 TEA 后端会写入单轮文本用例。 | — |
-| `--file <path>` | JSON 文件；Coze 使用扁平对象或对象数组，TEA 使用完整 item 对象或数组。 | — |
-| `--items-json <json>` | TEA 原始 item 对象数组；优先级高于 `--file`。 | — |
-| `-r, --region <region>` | Volcengine 区域。 | 自动检测 |
-| `-p, --project <name>` | Coze 项目名称；TEA 后端忽略。 | `default` |
-| `--json` | 输出原始 JSON。 | `false` |
-
-```bash lines
-agentkit dataset add qa-set --field "input=法国的首都是？" --field "reference_output=巴黎"
-```
-
-以下 `items.json` 是 TEA 完整用例格式；Coze 文件使用扁平对象，例如 `[{"input":"Question","reference_output":"Answer"}]`
-
-```json title="items.json" lines
-[
-  {
-    "turns": [
-      {
-        "field_data_list": [
-          {
-            "key": "input",
-            "name": "input",
-            "content": {
-              "content_type": "Text",
-              "format": 1,
-              "text": "法国的首都是？"
-            }
-          }
-        ]
-      }
-    ]
-  }
-]
-```
-
-```bash lines
-agentkit dataset add qa-set --file ./items.json
-```
-
-## dataset remove
-
-从评测集中移除一个或多个用例。
+从 Latest 删除指定条目。每项填写当前修订，任一修订冲突会使整批失败。
 
 <Warning>
-该命令会从评测集中删除指定用例。执行前核对评测集和用例 ID；省略 `--yes` 时 CLI 会要求确认。
+实际删除会移除指定工作空间内的资源或样例。执行前核对 ID 和修订。
 </Warning>
 
-| 标志/参数 | 说明 | 默认值 |
+| 选项 | 说明 | 默认值 |
 | --- | --- | --- |
-| `<id\|name>` | 评测集 ID 或精确名称。 | 必填 |
-| `<itemIds...>` | 要移除的用例条目 ID，可传多个。 | 必填 |
-| `-r, --region <region>` | Volcengine 区域。 | 自动检测 |
-| `-p, --project <name>` | Coze 项目名称；TEA 后端忽略。 | `default` |
-| `-y, --yes` | 跳过确认提示。 | `false` |
-| `--json` | 输出原始 JSON。 | `false` |
+| `--dataset-id <value>` | 工作空间中的数据集 ID。必填。 | — |
+| `--items <json\|@file\|->` | 对象数组，每项填写 ItemId 和 ExpectedRevision。必填。 | — |
+| `--workspace-id <value>` | 获授权的评测工作空间 ID。必填。 | — |
+| `-y, --yes` | 跳过删除确认。非交互删除时必填，支持预检的操作在预检时免确认 | false |
 
-```bash lines
-agentkit dataset remove qa-set item-1 item-2 -y
+```bash
+agentkit eval dataset item batch-delete --json --workspace-id "$WORKSPACE_ID" \
+  --dataset-id "$DATASET_ID" --items @items-to-delete.json --yes
 ```
 
-## dataset delete
+## eval dataset create-from-data-backflow
 
-删除一个评测集。
+从 Trace 或智能体轨迹采集样例。历史导入使用 UTC 时间窗口，实时采集由服务端管理窗口。
 
 <Warning>
-该命令会删除整个评测集。执行前核对目标；省略 `--yes` 时 CLI 会要求确认。
+样例数据会传至评测工作空间。请先确认数据范围和访问权限。
 </Warning>
 
-| 标志/参数 | 说明 | 默认值 |
+| 选项 | 说明 | 默认值 |
 | --- | --- | --- |
-| `<id\|name>` | 评测集 ID 或精确名称。 | 必填 |
-| `-r, --region <region>` | Volcengine 区域。 | 自动检测 |
-| `-p, --project <name>` | Coze 项目名称；TEA 后端忽略。 | `default` |
-| `-y, --yes` | 跳过确认提示。 | `false` |
+| `--apm-agent-key <value>` | 可观测来源中的智能体标识 | — |
+| `--apm-workspace-id <value>` | APMPlus 工作空间 ID | — |
+| `--field-mappings <json\|@file\|->` | 有序的来源与目标字段映射，每项指定 MaskingEnabled，目标名唯一 | — |
+| `--filter <json\|@file\|->` | 可观测来源的条件组。组间使用 OR，组内使用 AND | — |
+| `--import-type <value>` | 历史单次导入或持续实时采集 `OneOff`, `Realtime` | — |
+| `--max-item-count <number>` | 数据集容量，1 至 1000 条 | — |
+| `--sampling-rate <number>` | 实时采集必填，大于 0 且不超过 100。历史导入省略或填 100 | — |
+| `--source-type <value>` | 数据或目标的来源类型 `Trace`, `AgentTrajectory` | — |
+| `--end-time <value>` | 历史导入的 UTC RFC3339 结束时间，须晚于开始时间。实时采集省略 | — |
+| `--start-time <value>` | 历史导入的 UTC RFC3339 开始时间。实时采集省略 | — |
+| `--description <value>` | 资源或版本的说明 | — |
+| `--name <value>` | 资源名称。必填。 | — |
+| `--tags <value...>` | 标签，多个值用空格分隔 | — |
+| `--workspace-id <value>` | 获授权的评测工作空间 ID。必填。 | — |
 
-```bash lines
-agentkit dataset delete qa-set -y
+```bash
+agentkit eval dataset create-from-data-backflow --json --workspace-id "$WORKSPACE_ID" \
+  --name trace-samples --source-type Trace --import-type Realtime \
+  --apm-workspace-id "$APM_WORKSPACE_ID" --apm-agent-key "$APM_AGENT_KEY" --sampling-rate 100 \
+  --max-item-count 100 \
+  --field-mappings '[{"SourceField":"span_id","TargetFieldName":"span_id","TargetType":"String","MaskingEnabled":false}]'
 ```
 
-## dataset version list
+## eval dataset create-from-file
 
-列出 TEA 评测集版本。
+用已上传的 CSV 创建数据集。
 
-<Note>
-`dataset version` 子命令仅支持 TEA 评测后端。
-</Note>
-
-| 标志/参数 | 说明 | 默认值 |
+| 选项 | 说明 | 默认值 |
 | --- | --- | --- |
-| `--dataset <id\|name>` | 评测集 ID 或精确名称。 | 必填 |
-| `-r, --region <region>` | Volcengine 区域。 | 环境变量 |
-| `--json` | 输出原始 JSON。 | `false` |
+| `--description <value>` | 资源或版本的说明 | — |
+| `--file-key <value>` | CSV 上传返回的 Result.Key | — |
+| `--max-item-count <number>` | 数据集容量，1 至 1000 条 | 1000 |
+| `--name <value>` | 资源名称。必填。 | — |
+| `--tags <value...>` | 标签，多个值用空格分隔 | — |
+| `--workspace-id <value>` | 获授权的评测工作空间 ID。必填。 | — |
 
-```bash lines
-agentkit dataset version list --dataset qa-set
+```bash
+agentkit eval dataset create-from-file --json --workspace-id "$WORKSPACE_ID" \
+  --name imported-answers --file-key "$FILE_KEY"
 ```
 
-## dataset version create
+## eval dataset delete
 
-为 TEA 评测集创建一个已提交版本。
+删除工作空间中的数据集。
 
-| 标志/参数 | 说明 | 默认值 |
+<Warning>
+实际删除会移除指定工作空间内的资源或样例。执行前核对 ID 和修订。
+</Warning>
+
+| 选项 | 说明 | 默认值 |
 | --- | --- | --- |
-| `<version>` | 版本号，例如 `0.0.2`。 | 必填 |
-| `--dataset <id\|name>` | 评测集 ID 或精确名称。 | 必填 |
-| `--description <text>` | 版本描述。 | — |
-| `--desc <text>` | `--description` 的别名。 | — |
-| `-r, --region <region>` | Volcengine 区域。 | 环境变量 |
-| `--json` | 输出原始 JSON。 | `false` |
+| `--dataset-id <value>` | 工作空间中的数据集 ID。必填。 | — |
+| `--workspace-id <value>` | 获授权的评测工作空间 ID。必填。 | — |
+| `-y, --yes` | 跳过删除确认。非交互删除时必填，支持预检的操作在预检时免确认 | false |
 
-```bash lines
-agentkit dataset version create 0.0.2 --dataset qa-set --description "补充边界用例"
+```bash
+agentkit eval dataset delete --json --workspace-id "$WORKSPACE_ID" --dataset-id "$DATASET_ID" \
+  --yes
 ```
 
-添加后先用 `agentkit dataset show qa-set --items 20` 核对字段和用例，再在 TEA 中创建版本。修改用例不等于更新已有实验使用的版本；可复现评测应显式保存并传入 `--dataset-version`
+## eval dataset get
+
+查看数据集的 Latest 或固定 Release，获取字段定义和修订。
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--dataset-id <value>` | 工作空间中的数据集 ID。必填。 | — |
+| `--version-id <value>` | Release 的版本 ID，读取固定版本时指定 | — |
+| `--version-type <value>` | 要查询的版本类型 `Latest`, `Release` | — |
+| `--workspace-id <value>` | 获授权的评测工作空间 ID。必填。 | — |
+
+```bash
+agentkit eval dataset get --json --workspace-id "$WORKSPACE_ID" --dataset-id "$DATASET_ID" \
+  --version-type Latest
+```
+
+## eval dataset item get
+
+查看样例及其修订。
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--dataset-id <value>` | 工作空间中的数据集 ID。必填。 | — |
+| `--expected-revision <value>` | 当前 Latest 的内容修订，按返回值原样填写 | — |
+| `--item-id <value>` | 从样例列表返回的 ItemId。必填。 | — |
+| `--version-id <value>` | Release 的版本 ID，读取固定版本时指定 | — |
+| `--version-type <value>` | 要查询的版本类型 `Latest`, `Release` | — |
+| `--workspace-id <value>` | 获授权的评测工作空间 ID。必填。 | — |
+
+```bash
+agentkit eval dataset item get --json --workspace-id "$WORKSPACE_ID" \
+  --dataset-id "$DATASET_ID" --item-id "$ITEM_ID" --version-type Latest
+```
+
+## eval dataset item list
+
+按版本、关键字或状态分页查询样例。
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--dataset-id <value>` | 工作空间中的数据集 ID。必填。 | — |
+| `--expected-revision <value>` | 当前 Latest 的内容修订，按返回值原样填写 | — |
+| `--keyword <value>` | 关键字筛选 | — |
+| `--page-number <number>` | 页码，从 1 开始 | 1 |
+| `--page-size <number>` | 每页条数，范围 1–100 | 10 |
+| `--sort-by <value>` | 排序字段，与排序方向一起指定 `UpdatedAt`, `ItemId` | UpdatedAt |
+| `--sort-order <value>` | 排序方向，与排序字段一起指定。默认依次按 UpdatedAt、ItemId 降序 `Asc`, `Desc` | Desc |
+| `--status <value>` | 按状态精确筛选 `Active`, `Reviewing`, `Conflict` | — |
+| `--version-id <value>` | Release 的版本 ID，读取固定版本时指定 | — |
+| `--version-type <value>` | 要查询的版本类型 `Latest`, `Release` | — |
+| `--workspace-id <value>` | 获授权的评测工作空间 ID。必填。 | — |
+
+```bash
+agentkit eval dataset item list --json --workspace-id "$WORKSPACE_ID" \
+  --dataset-id "$DATASET_ID" --version-type Latest
+```
+
+## eval dataset version list
+
+列出数据集版本，返回可供实验引用的版本 ID。
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--dataset-id <value>` | 工作空间中的数据集 ID。必填。 | — |
+| `--page-number <number>` | 页码，从 1 开始 | 1 |
+| `--page-size <number>` | 每页条数，范围 1–100 | 10 |
+| `--version-type <value>` | 要查询的版本类型 `Latest`, `Release` | — |
+| `--workspace-id <value>` | 获授权的评测工作空间 ID。必填。 | — |
+
+```bash
+agentkit eval dataset version list --json --workspace-id "$WORKSPACE_ID" \
+  --dataset-id "$DATASET_ID" --version-type Release
+```
+
+## eval dataset list
+
+查询普通数据集，可按名称、标签或发布状态筛选。
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--has-data <boolean>` | 按 Latest 是否包含样例筛选 | — |
+| `--keyword <value>` | 关键字筛选 | — |
+| `--name <value>` | 忽略大小写的名称子串 | — |
+| `--publish-status <value>` | 发布状态筛选 `Unpublished`, `Published` | — |
+| `--tags <value...>` | 标签，多个值用空格分隔 | — |
+| `--page-number <number>` | 页码，从 1 开始 | 1 |
+| `--page-size <number>` | 每页条数，范围 1–100 | 10 |
+| `--workspace-id <value>` | 获授权的评测工作空间 ID。必填。 | — |
+
+```bash
+agentkit eval dataset list --json --workspace-id "$WORKSPACE_ID" --page-number 1
+```
+
+## eval dataset version publish
+
+检查 Latest 的 `CanPublish` 和条目数，使用内容修订发布固定版本。记录返回的 `Result.Version.VersionId`。
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--dataset-id <value>` | 工作空间中的数据集 ID。必填。 | — |
+| `--description <value>` | 资源或版本的说明 | — |
+| `--expected-revision <value>` | 当前 Latest 的内容修订，按返回值原样填写。必填。 | — |
+| `--version-name <value>` | 发布的版本名称。必填。 | — |
+| `--workspace-id <value>` | 获授权的评测工作空间 ID。必填。 | — |
+
+```bash
+agentkit eval dataset version publish --json --workspace-id "$WORKSPACE_ID" \
+  --dataset-id "$DATASET_ID" --expected-revision "$DATASET_REVISION" \
+  --version-name answers-v1
+```
+
+## eval dataset file upload
+
+上传本地 CSV，将返回的 `Result.Key` 传给 `dataset create-from-file`。
+
+<Warning>
+样例数据会传至评测工作空间。请先确认数据范围和访问权限。
+</Warning>
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--file <path>` | 当前目录下或绝对路径指定的 CSV 文件。必填。 | — |
+| `--workspace-id <value>` | 获授权的评测工作空间 ID。必填。 | — |
+
+```bash
+agentkit eval dataset file upload --json --workspace-id "$WORKSPACE_ID" --file ./cases.csv
+```
+
+手工写入时，CLI 默认将样例来源标记为 `Manual`。常规数据集列表将类型限定为 `DataSet`。回流创建会设置 `Mode=Condition`，服务端默认使用 `PipelineCreateMode=Recommended`。

@@ -15,6 +15,7 @@ en_link: "/productions/agentkit-cli/preview/en/commands/release"
 
 | 标志/参数 | 说明 | 默认值 |
 | --- | --- | --- |
+| `--recreate-runtime <yes\|no>` | 需要替换运行时时是否允许删除并重建 | — |
 | `-n, --name <name>` | 配置阶段使用的运行时或应用名称。 | 当前目录名 |
 | `-r, --region <region>` | 配置阶段使用的云区域。 | 云厂商默认区域 |
 | `-p, --project <name>` | AgentKit 项目。 | `default` |
@@ -30,8 +31,6 @@ en_link: "/productions/agentkit-cli/preview/en/commands/release"
 ```bash lines
 agentkit release --name my-agent --region cn-beijing --project default
 ```
-
-
 
 `--json` 仅用于已在 `.agentkit/agentkit.yaml` 中解析出 `harness_sidecar` 的托管 Sidecar 发布流程。标准发布配置使用该标志会返回失败结果。输出按行写入 JSON 事件，包含 `progress`、`runtime` 和最终 `result`，便于 Studio 或 CI 按阶段展示构建、部署和发布状态。
 
@@ -105,3 +104,11 @@ AGENTKIT_RUNTIME_READY_TIMEOUT_MS=1200000 agentkit release apply
 配置生成仅写入本地文件；`release build` 成功表示产物已构建，`release apply` 成功表示发布流程完成。最后通过 `agentkit runtime show <name>` 确认状态，再验证实际调用。消息代理或前端发布失败时，先检查已经创建的运行时和函数，避免把完整流程失败理解为所有资源均未创建
 
 `release config --force` 会覆盖生成的发布配置和适用的 Dockerfile，重新生成前保存自定义字段与修改
+
+<Warning>
+恢复发布需要替换运行时时，`--recreate-runtime yes` 允许删除并重建运行时。交互确认默认选择否。自动化中可用 `--recreate-runtime no` 保留现有运行时。
+</Warning>
+
+```bash
+agentkit release --recreate-runtime no
+```

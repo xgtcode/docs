@@ -17,6 +17,7 @@ Read `agentkit.yaml`, select the local, cloud, or hybrid strategy from `common.l
 
 | Flag / Argument | Description | Default |
 | --- | --- | --- |
+| `--recreate-runtime <yes\|no>` | whether to delete and recreate the Runtime when recovery needs replacement (default: ask, No) | — |
 | `--config-file <path>` | Lifecycle config file path. | `agentkit.yaml` |
 | `--harness <name>` | Deploy a Harness runtime from `<name>.harness.json` in the current directory instead of reading `agentkit.yaml`. | — |
 | `--region <region>` | AgentKit region for Harness deploy. | Harness config or current cloud environment |
@@ -51,10 +52,16 @@ agentkit deploy \
   --yes
 ```
 
-
-
 ## Runtime roles
 
 For runtime creation, an explicit IAM role must exist. Otherwise the CLI reuses a role with `AgentKitDefaultRuntimeAccess` or creates a new one. Updates retain the existing role without modifying its policies automatically; scheduled tasks configure their required TOS prefix permissions separately
 
 After deployment, inspect state with `agentkit status` and verify an application response with `agentkit invoke run "hello"`. The first checks runtime state; the second invokes the application and model. For model authentication failures, check runtime environment variables before rebuilding
+
+<Warning>
+When recovery requires a replacement, `--recreate-runtime yes` allows deletion and recreation of the runtime. The prompt defaults to No. Use `--recreate-runtime no` to retain the existing runtime in automation.
+</Warning>
+
+```bash
+agentkit deploy --recreate-runtime no
+```

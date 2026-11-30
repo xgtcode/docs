@@ -17,6 +17,7 @@ en_link: "/productions/agentkit-cli/preview/en/commands/deploy"
 
 | 标志/参数 | 说明 | 默认值 |
 | --- | --- | --- |
+| `--recreate-runtime <yes\|no>` | 需要替换运行时时是否允许删除并重建 | — |
 | `--config-file <path>` | 生命周期配置文件路径。 | `agentkit.yaml` |
 | `--harness <name>` | 从当前目录的 `<name>.harness.json` 部署 Harness 运行时，而不是读取 `agentkit.yaml`。 | — |
 | `--region <region>` | Harness 部署使用的 AgentKit 区域。 | Harness 配置或当前云环境 |
@@ -51,10 +52,16 @@ agentkit deploy \
   --yes
 ```
 
-
-
 ## 运行时角色
 
 创建运行时时，显式指定的 IAM 角色必须存在；未指定角色时，CLI 优先复用具备 `AgentKitDefaultRuntimeAccess` 策略的角色，否则创建新角色。更新运行时会保留原角色，不自动修改已有角色策略；启用定时任务时所需的 TOS 前缀权限另行配置
 
 部署后使用 `agentkit status` 检查状态，并用 `agentkit invoke run "hello"` 验证应用响应。前者确认运行时状态，后者还会调用应用与模型；模型鉴权失败应检查运行时环境变量，而不是重新执行构建
+
+<Warning>
+恢复发布需要替换运行时时，`--recreate-runtime yes` 允许删除并重建运行时。交互确认默认选择否。自动化中可用 `--recreate-runtime no` 保留现有运行时。
+</Warning>
+
+```bash
+agentkit deploy --recreate-runtime no
+```

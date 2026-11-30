@@ -274,6 +274,34 @@ Set fields in `harness.yaml` (partial update; only the flags you pass are change
 
 | Flag / Argument | Description | Default |
 | --- | --- | --- |
+| `--model-provider <provider>` | model provider | — |
+| `--model-api-base <url>` | model API base URL | — |
+| `--model-api-key <key>` | model API key or literal `${ENV_VAR}` reference (direct mode) | — |
+| `--gateway-instance-id <id>` | existing exclusive Runtime gateway instance ID (empty clears it) | — |
+| `--artifacts-adk` | enable ADK artifact capture | Off |
+| `--no-artifacts-adk` | disable ADK artifact capture | — |
+| `--artifacts-publish` | enable publish_artifact | Off |
+| `--no-artifacts-publish` | disable publish_artifact | — |
+| `--artifacts-tos-bucket <bucket>` | TOS bucket for user artifacts | — |
+| `--artifacts-tos-region <region>` | TOS region for user artifacts | — |
+| `--artifacts-tos-prefix <prefix>` | TOS object prefix for user artifacts | — |
+| `--artifacts-link-ttl <seconds>` | presigned link TTL (60-604800) | — |
+| `--knowledgebase-url <value>` | knowledgebase url | — |
+| `--knowledgebase-api-key <value>` | knowledgebase api_key | — |
+| `--knowledgebase-user-id <value>` | knowledgebase user_id | — |
+| `--knowledgebase-account <value>` | knowledgebase account | — |
+| `--knowledgebase-user <value>` | knowledgebase user | — |
+| `--knowledgebase-actor-peer-id <value>` | knowledgebase actor_peer_id | — |
+| `--knowledgebase-target-uri <value>` | knowledgebase target_uri | — |
+| `--knowledgebase-wait` | knowledgebase wait | Off |
+| `--knowledgebase-import-timeout <value>` | knowledgebase import_timeout | — |
+| `--knowledgebase-hydrate-results` | knowledgebase hydrate_results | Off |
+| `--knowledgebase-read-limit <value>` | knowledgebase read_limit | — |
+| `--knowledgebase-score-threshold <value>` | knowledgebase score_threshold | — |
+| `--knowledgebase-use-context-search` | knowledgebase use_context_search | Off |
+| `--long-term-memory-url <value>` | long_term_memory url | — |
+| `--long-term-memory-user-id <value>` | long_term_memory user_id | — |
+| `--long-term-memory-memory-policy <value>` | long_term_memory memory_policy | — |
 | `--name <name>` | Harness/runtime name | None |
 | `--model-name <name>` | Reasoning model name | None |
 | `--tools <list>` | Comma-separated built-in tools | None |
@@ -365,6 +393,14 @@ Build the harness image and create or update the runtime from `harness.yaml`.
 
 | Flag / Argument | Description | Default |
 | --- | --- | --- |
+| `--artifacts-adk` | enable ADK artifact capture | Off |
+| `--no-artifacts-adk` | disable ADK artifact capture | — |
+| `--artifacts-publish` | enable publish_artifact | Off |
+| `--no-artifacts-publish` | disable publish_artifact | — |
+| `--artifacts-tos-bucket <bucket>` | TOS bucket for user artifacts (must exist) | — |
+| `--artifacts-tos-region <region>` | TOS region for user artifacts | — |
+| `--artifacts-tos-prefix <prefix>` | TOS object prefix for user artifacts | — |
+| `--artifacts-link-ttl <seconds>` | presigned link TTL (60-604800) | — |
 | `-r, --region <region>` | Runtime deploy region | None |
 | `-p, --project <name>` | AgentKit project | `default` |
 | `--discovery-url <url>` | OIDC discovery URL (enables OAuth2/JWT, overrides `harness.yaml`) | None |
@@ -400,6 +436,9 @@ Invoke a deployed Harness and optionally override its model, system prompt, tool
 
 | Flag / Argument | Description | Default |
 | --- | --- | --- |
+| `--model-provider <provider>` | one-time model provider override | — |
+| `--model-api-base <url>` | one-time model API base URL override | — |
+| `--model-api-key <key>` | one-time model API key or literal `${ENV_VAR}` reference | — |
 | `<name>` | Harness or Runtime name (required). | — |
 | `[message]` | User message; when omitted, read `message` or `prompt` from the invocation config | — |
 | `-r, --region <region>` | Cloud region. | Auto-sense |
@@ -552,3 +591,27 @@ With `cronjob` enabled, use `harness cronjob` to create recurring or one-time in
 After deployment, run `agentkit runtime show my-harness` to check the active version, then invoke it with `agentkit harness invoke my-harness "hello"`. Runtime readiness alone does not verify model credentials, MCP services, or databases. Inspect `agentkit runtime logs my-harness --limit 200` if invocation fails
 
 In-memory sessions disappear when the process ends; SQLite sessions depend on one instance's files. Before scaling a shared OAuth Harness across replicas, configure MySQL or PostgreSQL short-term memory and reachable private networking. See [Harness Sidecar](/productions/agentkit-cli/preview/en/agentkit-yaml#harness-sidecar) for managed Sidecar region, capacity, and authentication limits
+
+## Models, knowledge bases and generated files
+
+Use harness set to save the model provider and base URL. An invocation can override them for one request. Model keys accept runtime environment variable references. Edit the project created by init before deploying and select an existing dedicated gateway with gateway-instance-id. OpenViking is available for knowledge and long-term memory. APMPlus tracing on BytePlus uses the selected region’s endpoint.
+
+```bash
+agentkit harness set --knowledgebase-type openviking --knowledgebase-url "$OPENVIKING_URL"
+```
+
+With ADK artifact capture or publish_artifact enabled on an existing TOS bucket, results can include expiring download URLs. An invocation or scheduled task YAML file can override knowledgebase type and index and sandbox tool_id and ttl. The TTL range is 60–86400 seconds.
+
+```bash
+agentkit harness set --artifacts-adk --artifacts-tos-bucket "$ARTIFACT_BUCKET"
+```
+
+```yaml
+harness:
+  knowledgebase:
+    type: viking
+    index: support_cases
+  sandbox:
+    tool_id: your-sandbox-tool-id
+    ttl: 600
+```

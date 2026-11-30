@@ -7,6 +7,230 @@ en_link: "/productions/agentkit-cli/preview/en/changelog"
 
 当前没有未发布的公开变更。
 
+## 0.57.4 - 2026-11-27
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 评测 | 评测改用 Eval API，提供 36 个操作。TEA/Coze 流程迁至 eval-legacy，顶级 dataset 继续使用旧接口。 | [eval workspace](/productions/agentkit-cli/preview/zh/commands/eval/workspace) |
+| 数据集 | 支持手工录入、CSV 导入、Trace 或智能体轨迹回流，以及按修订发布数据集版本。 | [eval dataset](/productions/agentkit-cli/preview/zh/commands/eval/dataset) |
+| 评估器 | 支持智能体和 Python 评估器、评分和分类，以及保存、发布评估器版本。 | [eval evaluator](/productions/agentkit-cli/preview/zh/commands/eval/evaluator) |
+| 评测目标 | 查询和验证运行时、A2A Center 或自定义 HTTP 目标。 | [eval evaluation-target](/productions/agentkit-cli/preview/zh/commands/eval/target) |
+| 实验 | 按固定版本创建 Data 或 Inference 实验，异步运行、检查样例并导出可校验的 CSV 快照。 | [eval experiment](/productions/agentkit-cli/preview/zh/commands/eval/experiment) |
+| IAM | IAM 请求遵循配置的接口协议，默认仍为 HTTPS。 | [config](/productions/agentkit-cli/preview/zh/commands/config) |
+
+## 0.57.3 - 2026-11-24
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 迁移 | Coze 导入可创建或复用知识库，支持按节点显式绑定或跳过。生成项目使用提供方知识库 ID 和 Viking 集合名检索。 | [migrate](/productions/agentkit-cli/preview/zh/commands/migrate) |
+
+## 0.57.2 - 2026-11-24
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 构建与部署 | 查找容器镜像仓库实例时使用项目筛选。 | [launch](/productions/agentkit-cli/preview/zh/commands/launch) |
+
+## 0.57.1 - 2026-11-24
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| Studio | Studio 可在已连接的 Mac 打开 Devbox 和沙箱预览，并显示设备名称和架构。握手被拒绝后 CLI 停止重连。 | [local](/productions/agentkit-cli/preview/zh/commands/local) |
+
+## 0.57.0 - 2026-11-23
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| Harness Infra | 支持 Cloud-ECS 环境与异步镜像构建、Devbox 生命周期、命令执行和结果查询。 | [harness-infra-devbox](/productions/agentkit-cli/preview/zh/commands/harness-infra-devbox) |
+| Harness Infra | 运行时命令统一为 runtime。创建返回运行时 ID，查询和删除以该 ID 为准。 | [harness-infra](/productions/agentkit-cli/preview/zh/commands/harness-infra) |
+| Studio | macOS 支持用一次性启动链接打开已安装的 Orca 桌面应用。 | [local](/productions/agentkit-cli/preview/zh/commands/local) |
+
+## 0.56.9 - 2026-11-19
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 迁移 | 迁移应用的模型请求标记来源，可用 MODEL_AGENT_CLIENT_REQ_ID 覆盖。 | [migrate](/productions/agentkit-cli/preview/zh/commands/migrate) |
+
+## 0.56.8 - 2026-11-17
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 迁移 | Coze 迁移扩展插件和工具映射，可从交付报告核对降级项。 | [migrate](/productions/agentkit-cli/preview/zh/commands/migrate) |
+| 技能 | 安装或升级存在本地修改的技能时，提示中提供完整覆盖命令。 | [onboard](/productions/agentkit-cli/preview/zh/commands/onboard) |
+
+## 0.56.7 - 2026-11-13
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 技能 | 可列出、按名称读取和选择安装随包技能，包含文档、依赖和排障说明。 | [onboard](/productions/agentkit-cli/preview/zh/commands/onboard) |
+
+## 0.56.6 - 2026-11-11
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 产品 CLI | 技能包默认省略 manifest.json，可通过 --manifest 写入校验元数据。 | [cli](/productions/agentkit-cli/preview/zh/commands/cli) |
+
+## 0.56.5 - 2026-11-11
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 产品 CLI | 生成的技能默认调用已安装的 CLI，可用 --bundle-cli 随包附带副本。 | [cli](/productions/agentkit-cli/preview/zh/commands/cli) |
+
+## 0.56.4 - 2026-11-10
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 产品 CLI | 生成的项目提供构建、调用和打包指引。 | [cli](/productions/agentkit-cli/preview/zh/commands/cli) |
+
+## 0.56.3 - 2026-11-10
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 产品 CLI | 可声明产品命令、校验契约、构建、打包并发布 npm 包。 | [cli](/productions/agentkit-cli/preview/zh/commands/cli) |
+| Harness | BytePlus 的 APMPlus 追踪改用区域端点。 | [harness](/productions/agentkit-cli/preview/zh/commands/harness) |
+| 迁移 | 保留远端已验证通过的迁移产物。 | [migrate](/productions/agentkit-cli/preview/zh/commands/migrate) |
+
+## 0.56.2 - 2026-11-08
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 迁移 | 支持从 Coze 导出的工作流和对话流创建远程迁移任务。 | [migrate](/productions/agentkit-cli/preview/zh/commands/migrate) |
+| Harness Infra | 资源和会话操作可指定工作空间。 | [harness-infra](/productions/agentkit-cli/preview/zh/commands/harness-infra) |
+
+## 0.56.1 - 2026-11-03
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| Studio | 设备绑定被撤销后结束连接。 | [local](/productions/agentkit-cli/preview/zh/commands/local) |
+| 迁移 | 修正 src 布局 Python 项目的导入路径。 | [migrate](/productions/agentkit-cli/preview/zh/commands/migrate) |
+
+## 0.56.0 - 2026-11-02
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| Studio | 支持在 macOS 主动连接 Studio，授权其在本机执行 Bash 命令。 | [local](/productions/agentkit-cli/preview/zh/commands/local) |
+| Harness | 调用与定时任务可逐次指定知识库和沙箱。 | [harness](/productions/agentkit-cli/preview/zh/commands/harness) |
+| 用户 | 可按 ID 获取单个用户。 | [user](/productions/agentkit-cli/preview/zh/commands/user) |
+
+## 0.55.4 - 2026-10-30
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| Harness | 可将生成文件保存到 TOS，并在结果中返回带有效期的下载地址。 | [harness](/productions/agentkit-cli/preview/zh/commands/harness) |
+
+## 0.55.3 - 2026-10-28
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| Harness Infra | 支持声明式校验与应用，以及创建或复用 PG 会话存储。 | [harness-infra](/productions/agentkit-cli/preview/zh/commands/harness-infra) |
+| 压测 | 可通过会话事件和 SSE 压测 Harness Infra Harness。 | [loadtest](/productions/agentkit-cli/preview/zh/commands/loadtest) |
+
+## 0.55.2 - 2026-10-26
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 压测 | 支持基于 Locust 的运行时压测及 CSV、HTML、JSON 报告。 | [loadtest](/productions/agentkit-cli/preview/zh/commands/loadtest) |
+
+## 0.55.1 - 2026-10-26
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| Studio | 本机助手可打开沙箱预览并处理端口冲突。 | [local](/productions/agentkit-cli/preview/zh/commands/local) |
+| 安装 | Linux x64 发行包采用基线兼容构建，并补充安装失败诊断。 | [upgrade](/productions/agentkit-cli/preview/zh/commands/upgrade) |
+| 认证 | 修正 Windows 打开浏览器时授权地址被截断的问题。 | [auth](/productions/agentkit-cli/preview/zh/commands/auth) |
+
+## 0.54.9 - 2026-10-22
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 定时任务 | 简化定时任务模型密钥的环境变量示例。 | [harness-cronjob](/productions/agentkit-cli/preview/zh/commands/harness-cronjob) |
+
+## 0.54.8 - 2026-10-21
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| Harness Infra | Harness 执行模式增加 dsh。 | [harness-infra](/productions/agentkit-cli/preview/zh/commands/harness-infra) |
+
+## 0.54.7 - 2026-10-21
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 安装 | 独立可执行文件从包含配套资源的构建产物打包。 | [upgrade](/productions/agentkit-cli/preview/zh/commands/upgrade) |
+
+## 0.54.6 - 2026-10-21
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 发布 | 恢复发布需要替换运行时时，可显式选择是否删除并重建。 | [release](/productions/agentkit-cli/preview/zh/commands/release) |
+| 构建 | 源码压缩包使用项目的 .dockerignore 排除规则。 | [build](/productions/agentkit-cli/preview/zh/commands/build) |
+| Harness Infra | 支持按配置创建资源并调用会话。 | [harness-infra](/productions/agentkit-cli/preview/zh/commands/harness-infra) |
+| 认证 | 完善设备登录和超时处理，支持分步授权。 | [auth](/productions/agentkit-cli/preview/zh/commands/auth) |
+
+## 0.54.5 - 2026-10-16
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 项目 | 支持初始化、构建和部署 VeADK Java 项目。 | [init](/productions/agentkit-cli/preview/zh/commands/init) |
+
+## 0.54.4 - 2026-10-14
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 定时任务 | 任务完成后可向 HTTPS 接收方发送回调。 | [harness-cronjob](/productions/agentkit-cli/preview/zh/commands/harness-cronjob) |
+| 身份提供方 | 支持配置用户池 OAuth 身份提供方。 | [identity-provider](/productions/agentkit-cli/preview/zh/commands/identity-provider) |
+
+## 0.54.3 - 2026-10-10
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 环境 | 支持独立环境资源的创建、查询、更新与删除。 | [environment-resource](/productions/agentkit-cli/preview/zh/commands/environment-resource) |
+| 环境 | 项目中的 env 命令可管理托管环境资源。 | [env](/productions/agentkit-cli/preview/zh/commands/env) |
+| 用户池 | 用户、部门和用户组操作可使用账号默认用户池。创建用户需要同时提供用户名和显示名称。 | [user](/productions/agentkit-cli/preview/zh/commands/user) |
+
+## 0.54.2 - 2026-09-30
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| Harness | 可编辑初始化生成的项目后部署，并支持 OpenViking 和专属网关。 | [harness](/productions/agentkit-cli/preview/zh/commands/harness) |
+
+## 0.54.1 - 2026-09-23
+
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| Harness | 支持模型凭据和逐次调用覆盖。 | [harness](/productions/agentkit-cli/preview/zh/commands/harness) |
+| 定时任务 | 支持指定任务的用户 ID。 | [harness-cronjob](/productions/agentkit-cli/preview/zh/commands/harness-cronjob) |
+| 用户 | 支持批量调整用户组成员和输出标准 CSV 导入模板。 | [user](/productions/agentkit-cli/preview/zh/commands/user) |
+| 运行时 | 部署保留未显式指定的容量，可通过配置命令调整。 | [config](/productions/agentkit-cli/preview/zh/commands/config) |
+| 迁移 | 迁移应用可用 App ID 启用 LLM Shield。 | [migrate](/productions/agentkit-cli/preview/zh/commands/migrate) |
+| 模板 | Go 模板升级至 Go 1.25。 | [init](/productions/agentkit-cli/preview/zh/commands/init) |
+
 ## 0.54.0 - 2026-09-17
 
 | 模块 | 变更细节 | 链接 |
@@ -147,9 +371,9 @@ en_link: "/productions/agentkit-cli/preview/en/changelog"
 ## 0.52.2 - 2026-08-14
 
 - [chat 命令] [`chat`](/productions/agentkit-cli/preview/zh/commands/chat) 可通过租户登录发现文档中的共享 Harness 别名发起 OAuth 绑定聊天，并按已验证用户身份隔离会话。
-- [eval 命令] [eval backend](/productions/agentkit-cli/preview/zh/commands/eval/backend) 默认使用 AgentKit 评测网关解析 Coze 或 TEA 后端，并提供 `--cache-refresh` 与 `--verbose`，便于查看后端坐标和排查 TEA 请求。
-- [eval 命令] [dataset、evaluator 与 target 命令](/productions/agentkit-cli/preview/zh/commands/eval/dataset) 补充 TEA 评测能力：支持评测集更新与版本管理、评估器模板查看、草稿更新与版本提交，以及源评测目标列表和版本列表。
-- [eval 命令] [`eval run`](/productions/agentkit-cli/preview/zh/commands/eval/run) 支持指定 TEA 评测集版本、评估器版本、源评测目标类型和目标版本，并在结果中返回 TEA run ID。
+- [eval 命令] [eval backend](/productions/agentkit-cli/preview/zh/commands/eval-legacy/backend) 默认使用 AgentKit 评测网关解析 Coze 或 TEA 后端，并提供 `--cache-refresh` 与 `--verbose`，便于查看后端坐标和排查 TEA 请求。
+- [eval 命令] [dataset、evaluator 与 target 命令](/productions/agentkit-cli/preview/zh/commands/eval-legacy/dataset) 补充 TEA 评测能力：支持评测集更新与版本管理、评估器模板查看、草稿更新与版本提交，以及源评测目标列表和版本列表。
+- [eval 命令] [`eval run`](/productions/agentkit-cli/preview/zh/commands/eval-legacy/run) 支持指定 TEA 评测集版本、评估器版本、源评测目标类型和目标版本，并在结果中返回 TEA run ID。
 - [Harness] [Harness 配置](/productions/agentkit-cli/preview/zh/commands/harness) 支持共享 OAuth Harness 的私有网络、容量、共享数据库会话和托管模型出口，并在部署后校验身份、镜像与扩缩容绑定。
 - [invoke 命令] [`invoke run`](/productions/agentkit-cli/preview/zh/commands/invoke#custom_jwt-鉴权) 调用 `custom_jwt` Runtime 时不再自动复用登录会话中的 `id_token`；通用调用需要通过 `--headers` 显式传入 OAuth token，共享 OAuth Harness 的受控聊天入口改用 `chat`。
 - [沙箱命令] [`sandbox create`](/productions/agentkit-cli/preview/zh/commands/sandbox#sandbox-create) 提供 `--llm-shield-app-id`，可为 `Skill` 沙箱工具启用 LLM Shield。

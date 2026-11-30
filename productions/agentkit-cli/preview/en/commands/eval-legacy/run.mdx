@@ -1,9 +1,11 @@
 ---
-title: "Run an experiment"
-zh_link: "/productions/agentkit-cli/preview/zh/commands/eval/run"
+title: "Run an experiment (legacy)"
+zh_link: "/productions/agentkit-cli/preview/zh/commands/eval-legacy/run"
 ---
 
-`eval run` is the core command that ties the evaluation loop together: it takes an evaluation dataset and one or more evaluators, then submits an experiment against a deployed Runtime or TEA source evaluation target. The dataset, evaluators, and target can all be specified by ID or name, and field mapping is automatic by default.
+These commands use the legacy TEA/Coze backend. For the current API, see [Evaluation connections and workspaces](/productions/agentkit-cli/preview/en/commands/eval/workspace).
+
+`eval-legacy run` is the core command that ties the evaluation loop together: it takes an evaluation dataset and one or more evaluators, then submits an experiment against a deployed Runtime or TEA source evaluation target. The dataset, evaluators, and target can all be specified by ID or name, and field mapping is automatic by default.
 
 Prepare a dataset, evaluators, and an available target on the same backend; submit evaluator versions first on TEA. The first example previews the request. `--dry-run` still resolves resources over the network, but does not submit an experiment or auto-publish a dataset draft
 
@@ -12,7 +14,7 @@ Removing `--dry-run` invokes the target and judge models, may incur usage charge
 </Warning>
 
 ```bash lines
-agentkit eval run \
+agentkit eval-legacy run \
   --dataset qa-set \
   --evaluator relevance \
   --evaluator-version 0.0.1 \
@@ -21,10 +23,10 @@ agentkit eval run \
 ```
 
 <Note>
-The CLI first resolves the evaluation backend for the current account. On TEA, every `--evaluator` must have a corresponding `--evaluator-version`; on Coze, the command continues to use the evaluator's current version. To inspect the current backend, run [`eval backend`](/productions/agentkit-cli/preview/en/commands/eval/backend).
+The CLI first resolves the evaluation backend for the current account. On TEA, every `--evaluator` must have a corresponding `--evaluator-version`; on Coze, the command continues to use the evaluator's current version. To inspect the current backend, run [`eval-legacy backend`](/productions/agentkit-cli/preview/en/commands/eval-legacy/backend).
 </Note>
 
-## eval run
+## eval-legacy run
 
 | Flag / Argument | Description | Default |
 | --- | --- | --- |
@@ -44,7 +46,7 @@ The CLI first resolves the evaluation backend for the current account. On TEA, e
 | `--json` | Output raw JSON. | `false` |
 
 ```bash lines
-agentkit eval run \
+agentkit eval-legacy run \
   --dataset qa-set \
   --dataset-version 0.0.1 \
   --evaluator relevance \
@@ -56,7 +58,7 @@ agentkit eval run \
 
 ## Automatic Field Mapping
 
-An experiment has three layers of data to align: dataset fields, target input and output, and evaluator inputs. `eval run` connects them automatically by convention:
+An experiment has three layers of data to align: dataset fields, target input and output, and evaluator inputs. `eval-legacy run` connects them automatically by convention:
 
 - The target Runtime typically uses `user_input` as its input field and `actual_output` as its output field; the dataset's primary input field, such as `input`, is passed to the target's `user_input`.
 - The evaluator field that represents the model answer, such as `output`, is supplied by the target output `actual_output`; the remaining fields, such as `input` and `reference_output`, are taken from the dataset by matching name.
@@ -72,7 +74,7 @@ The TEA backend uses prefixed arrow syntax:
 | `target.<field> <- dataset.<field>` | Target input comes from a dataset field. |
 
 ```bash lines
-agentkit eval run --dataset qa-set --evaluator relevance --evaluator-version 0.0.1 --target my-agent \
+agentkit eval-legacy run --dataset qa-set --evaluator relevance --evaluator-version 0.0.1 --target my-agent \
   --map "evaluator.output <- target.actual_output" \
   --map "target.user_input <- dataset.question"
 ```
@@ -90,7 +92,7 @@ The Coze backend uses equals syntax:
 It is recommended to add `--dry-run` before your first run, to confirm the resolved dataset version, evaluator versions, target version, and field mapping:
 
 ```bash lines
-agentkit eval run \
+agentkit eval-legacy run \
   --dataset qa-set \
   --evaluator relevance \
   --evaluator-version 0.0.1 \
@@ -99,12 +101,12 @@ agentkit eval run \
 ```
 
 <Note>
-An experiment requires a committed dataset version. When `--dataset-version` is omitted and the dataset only has an uncommitted draft, `eval run` auto-publishes a version before submitting. When `--dataset-version` is provided, that version is used.
+An experiment requires a committed dataset version. When `--dataset-version` is omitted and the dataset only has an uncommitted draft, `eval-legacy run` auto-publishes a version before submitting. When `--dataset-version` is provided, that version is used.
 </Note>
 
-Once submitted successfully it returns an experiment ID; on TEA it also returns a run ID. Track it with [`eval experiment show`](/productions/agentkit-cli/preview/en/commands/eval/experiment#eval-experiment-show):
+Once submitted successfully it returns an experiment ID; on TEA it also returns a run ID. Track it with [`eval-legacy experiment show`](/productions/agentkit-cli/preview/en/commands/eval-legacy/experiment#eval-legacy-experiment-show):
 
 ```bash lines
-agentkit eval run --dataset qa-set --evaluator relevance --evaluator-version 0.0.1 --target my-agent --json
+agentkit eval-legacy run --dataset qa-set --evaluator relevance --evaluator-version 0.0.1 --target my-agent --json
 # → { "experimentId": "75901...", "runId": "75902...", "name": "qa-set-<timestamp>" }
 ```

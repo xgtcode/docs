@@ -17,10 +17,14 @@ After browser authorization, run `agentkit whoami` to confirm the active identit
 
 ## auth login
 
-Authenticate through the selected cloud console or a supplied SSO address. SSO exchanges the OIDC login result for short-lived STS credentials. `--identity-only` stores only the user's OIDC session, allowing `harness invoke` to automatically forward the user `id_token` to a matching `custom_jwt` Runtime, but it does not create AgentKit management credentials. Generic `invoke run` calls to a `custom_jwt` Runtime still need an explicit `Authorization` header through `--headers`.
+Authenticate through the selected cloud console or a supplied SSO address. SSO exchanges the OIDC login result for short-lived STS credentials. `--identity-only` stores only the user's OIDC session, allowing `harness invoke` to automatically forward the user `id_token` to a matching `custom_jwt` Runtime, but it does not create AgentKit management credentials. Generic `invoke run` calls can select a saved OIDC session with `--use-login` for a compatible `custom_jwt` runtime.
 
 | Flag / Argument | Description | Default |
 | --- | --- | --- |
+| `--pkce` | use the original PKCE client explicitly | Off |
+| `--json` | output one JSON result (still waits unless --no-wait) | Off |
+| `--no-wait` | return a pending authorization URL and resume on the next login | — |
+| `--timeout <seconds>` | local device authorization wait limit | 300 |
 | `[address]` | Login address | None |
 | `-p, --profile <name>` | Use a named, pre-seeded profile instead of an address | None |
 | `--duration <seconds>` | Requested STS credential lifetime (seconds) | `3600` |
@@ -82,6 +86,7 @@ Show the identity behind the current credentials.
 
 | Flag / Argument | Description | Default |
 | --- | --- | --- |
+| `--json` | print identity or error as JSON. never print credentials | Off |
 | `-p, --profile <name>` | SSO profile name | Active profile |
 
 ```bash lines
@@ -94,6 +99,10 @@ Create or update a profile's login coordinates (non-secret).
 
 | Flag / Argument | Description | Default |
 | --- | --- | --- |
+| `--device-client-id <id>` | default device client (keeps original PKCE client) | — |
+| `--device-issuer <url>` | device issuer (defaults to --issuer) | — |
+| `--device-scope <scope>` | device scope | openid profile email
+                           offline_access |
 | `<name>` | Profile name (required) | None |
 | `--issuer <url>` | OIDC issuer URL | None |
 | `--client-id <id>` | Public OAuth client id | None |
@@ -282,3 +291,9 @@ Volcengine and BytePlus console sessions are stored separately. `whoami` and `lo
 Commands that require cloud credentials can start browser login when credentials are missing in an interactive terminal. Global `--no-auto-login` disables it. CI, `--json`, `--raw`, `--yes`, and non-interactive terminals require credentials in advance. Local-only operations and `--dry-run` do not trigger automatic login
 
 Logout clears CLI-stored sessions; it does not revoke access keys in environment variables or sign the browser out of the cloud console. If commands still access resources after logout, check whether the terminal still exports valid cloud credentials
+
+For an SSO profile supporting device authorization, --no-wait prints a pending authorization URL. Complete authorization and run login again to resume. Use whoami --json to check the active identity. Browser login on Windows preserves the complete authorization URL.
+
+```bash
+agentkit whoami --json
+```

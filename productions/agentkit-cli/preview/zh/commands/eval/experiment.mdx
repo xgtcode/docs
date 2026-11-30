@@ -1,93 +1,222 @@
 ---
-title: "查看实验与结果"
+title: "实验、执行与报告"
 en_link: "/productions/agentkit-cli/preview/en/commands/eval/experiment"
 ---
 
-`eval experiment` 命令组（别名 `exp`）用于查看由 [`eval run`](/productions/agentkit-cli/preview/zh/commands/eval/run) 提交的实验：列出实验、查看某个实验的状态与汇总分数、拉取逐条结果。TEA 后端会在详情中展示目标、评估器版本、聚合分数和字段映射；Coze 后端继续按项目查询实验。
+同一实验可执行多次。每次执行有独立的 Run ID，用于查询样例结果、停止执行和导出报告。
 
-<Note>
-`--project` 只用于 Coze 评测后端；TEA 后端会忽略该参数。
-</Note>
+先选择[评测工作空间](/productions/agentkit-cli/preview/zh/commands/eval/workspace)，将其 ID 赋给 `WORKSPACE_ID`。示例中的资源 ID 和修订使用同一空间返回的实际值。 完整的示例文件和变量赋值见[运行评测并导出报告](/productions/agentkit-cli/preview/zh/workflows/evaluation)。
+
+## eval experiment create
+
+将数据集和评估器的固定版本绑定到实验。Data 模式评测已有答案，Inference 模式先调用已验证的目标。
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--dataset-id <value>` | 工作空间中的数据集 ID | — |
+| `--dataset-version-id <value>` | 固定数据集 Release 的 VersionId | — |
+| `--description <value>` | 资源或版本的说明 | — |
+| `--evaluation-mode <value>` | Data 评测已有答案。Inference 调用目标后评分 `Data`, `Inference` | — |
+| `--evaluators <json\|@file\|->` | 已发布的评估器绑定数组，逐项提供 EvaluatorId、VersionId、FieldMappings。推理输出可用 $.experiment_output | — |
+| `--input-path <value>` | 将输入放入 HTTP 请求体的位置，根路径为 $ | — |
+| `--max-concurrency <number>` | 仅 Inference 可用，允许 1 至 20 | 5 |
+| `--name <value>` | 资源名称 | — |
+| `--space-id <value>` | 仅 A2AAgent 必填，使用来源平台的空间 ID | — |
+| `--target-agent-id <value>` | Inference 的已验证来源 ID，自定义 HTTP 使用已保存目标 ID | — |
+| `--target-type <value>` | Inference 的目标类型 `A2AAgent`, `RuntimeAgent`, `CustomHttpAgent` | — |
+| `--target-version <value>` | 平台资源的精确版本。运行时使用规范十进制 i32 字符串，可为 0。CustomHttpAgent 省略版本 | — |
+| `--target-input-field <value>` | 仅 Inference 可用。作为目标输入的数据集字段名，区分大小写 | input |
+| `--run-now <boolean>` | true 在创建时启动执行，false 仅创建实验。必填。 | — |
+| `--workspace-id <value>` | 获授权的评测工作空间 ID。必填。 | — |
+
+```bash
+agentkit eval experiment create --json --workspace-id "$WORKSPACE_ID" --name answer-quality \
+  --evaluation-mode Data --dataset-id "$DATASET_ID" \
+  --dataset-version-id "$DATASET_RELEASE_ID" --evaluators @evaluators.json --run-now false
+```
+
+## eval experiment delete
+
+删除指定实验。
+
+<Warning>
+实际删除会移除指定工作空间内的资源或样例。执行前核对 ID 和修订。
+</Warning>
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--experiment-id <value>` | 实验 ID。必填。 | — |
+| `--workspace-id <value>` | 获授权的评测工作空间 ID。必填。 | — |
+| `-y, --yes` | 跳过删除确认。非交互删除时必填，支持预检的操作在预检时免确认 | false |
+
+```bash
+agentkit eval experiment delete --json --workspace-id "$WORKSPACE_ID" \
+  --experiment-id "$EXPERIMENT_ID" --yes
+```
+
+## eval experiment get
+
+读取实验配置和资源引用。
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--experiment-id <value>` | 实验 ID。必填。 | — |
+| `--workspace-id <value>` | 获授权的评测工作空间 ID。必填。 | — |
+
+```bash
+agentkit eval experiment get --json --workspace-id "$WORKSPACE_ID" \
+  --experiment-id "$EXPERIMENT_ID"
+```
 
 ## eval experiment list
 
-列出项目或工作区下的实验：ID、名称、状态、开始时间、创建人和汇总分数。
+按状态或关键字分页查询实验。
 
-| 标志/参数 | 说明 | 默认值 |
+| 选项 | 说明 | 默认值 |
 | --- | --- | --- |
-| `-p, --project <name>` | Coze 项目名称；TEA 后端忽略。 | `default` |
-| `--json` | 输出原始 JSON。 | `false` |
+| `--experiment-ids <value...>` | 按实验 ID 精确匹配 | — |
+| `--keyword <value>` | 关键字筛选 | — |
+| `--status <value>` | 按状态精确筛选 `Pending`, `Collecting`, `Running`, `Stopping`, `Succeeded`, `Failed`, `Stopped` | — |
+| `--page-number <number>` | 页码，从 1 开始 | 1 |
+| `--page-size <number>` | 每页条数，范围 1–100 | 10 |
+| `--workspace-id <value>` | 获授权的评测工作空间 ID。必填。 | — |
 
-```bash lines
-agentkit eval experiment list
-
-agentkit eval exp list --json
+```bash
+agentkit eval experiment list --json --workspace-id "$WORKSPACE_ID" --page-number 1
 ```
 
-## eval experiment show
+## eval experiment run start
 
-查看某个实验的详情：状态、评测集、目标、评估器、汇总分数和字段映射。`get` 是 `show` 的别名。
+异步启动一次执行。用 `Result.Run.RunId` 查询本次执行。
 
-| 标志/参数 | 说明 | 默认值 |
+<Warning>
+此操作可能调用目标服务或消耗评测资源，产生相应费用。
+</Warning>
+
+| 选项 | 说明 | 默认值 |
 | --- | --- | --- |
-| `<id>` | 实验 ID。 | 必填 |
-| `-p, --project <name>` | Coze 项目名称；TEA 后端忽略。 | `default` |
-| `--json` | 输出原始 JSON。 | `false` |
+| `--experiment-id <value>` | 实验 ID。必填。 | — |
+| `--workspace-id <value>` | 获授权的评测工作空间 ID。必填。 | — |
 
-```bash lines
-agentkit eval experiment show 75901xxxxxxxxxxxxx
-agentkit eval experiment get 75901xxxxxxxxxxxxx
+```bash
+agentkit eval experiment run start --json --workspace-id "$WORKSPACE_ID" \
+  --experiment-id "$EXPERIMENT_ID"
 ```
 
-```text lines
-ID              75901xxxxxxxxxxxxx
-Name            qa-set-<timestamp>
-Status          Success
-Dataset         qa-set (75900xxxxxxxxxxxxx)
-Target          my-agent
-Overall score   1.00
+## eval experiment run stop
 
-Evaluators:
-  相关性 @0.0.1  avg 1.00
-    1.00: 2 (100%)
+请求停止一次执行。如返回 Stopping，继续查询报告直至终态。
 
-Field mappings:
-  target: user_input <- dataset.input
-  相关性: output <- target.actual_output, reference_output <- dataset.reference_output
-```
-
-## eval experiment results
-
-拉取逐条结果：每条评测集用例、目标输出、以及各评估器的分数与理由。
-
-| 标志/参数 | 说明 | 默认值 |
+| 选项 | 说明 | 默认值 |
 | --- | --- | --- |
-| `<id>` | 实验 ID。 | 必填 |
-| `-p, --project <name>` | Coze 项目名称；TEA 后端忽略。 | `default` |
-| `--limit <n>` | 每页条数；上限为 20。 | `20` |
-| `--page <n>` | 页码。 | `1` |
-| `--json` | 输出原始 JSON。 | `false` |
+| `--experiment-id <value>` | 实验 ID。必填。 | — |
+| `--run-id <value>` | 执行 ID，取自启动响应的 Result.Run.RunId。必填。 | — |
+| `--workspace-id <value>` | 获授权的评测工作空间 ID。必填。 | — |
 
-```bash lines
-agentkit eval experiment results 75901xxxxxxxxxxxxx --json
+```bash
+agentkit eval experiment run stop --json --workspace-id "$WORKSPACE_ID" \
+  --experiment-id "$EXPERIMENT_ID" --run-id "$RUN_ID"
 ```
 
-## 实验状态
+## eval experiment run list
 
-| 状态 | 含义 |
-| --- | --- |
-| `Success` | 所有用例执行完成。 |
-| `Failed` | 有用例执行失败，例如目标未响应。 |
-| `Draining` / `Processing` | 仍在执行中。 |
+列出实验的历次执行。
 
-<Tip>
-用例失败时，先读取逐条结果中的错误，再检查目标就绪状态、鉴权、字段映射与评判模型。实验汇总未提供错误原因，不代表评测配置已正确。
-</Tip>
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--experiment-id <value>` | 实验 ID。必填。 | — |
+| `--page-number <number>` | 页码，从 1 开始 | 1 |
+| `--page-size <number>` | 每页条数，范围 1–100 | 10 |
+| `--workspace-id <value>` | 获授权的评测工作空间 ID。必填。 | — |
 
-实验 ID 来自 `eval run` 或 `experiment list`。`show` 不会持续等待实验结束，`Processing` 时应稍后再次查询；`results` 默认只返回第一页，完整分析时需按 `--page` 逐页读取
-
-```bash lines
-agentkit eval experiment results <experiment-id> --page 2 --limit 20 --json
+```bash
+agentkit eval experiment run list --json --workspace-id "$WORKSPACE_ID" \
+  --experiment-id "$EXPERIMENT_ID"
 ```
 
-逐条结果可能包含用例原文、目标输出和评分理由，应按评测数据的访问范围保存和共享。`Success` 表示执行结束，不表示所有分数都达到业务要求
+## eval experiment run case get
+
+查看一个样例的输入、实际输出和各评估器的结果。
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--case-id <value>` | 从同一执行的样例列表读取 CaseId。必填。 | — |
+| `--experiment-id <value>` | 实验 ID。必填。 | — |
+| `--run-id <value>` | 执行 ID，取自启动响应的 Result.Run.RunId。必填。 | — |
+| `--workspace-id <value>` | 获授权的评测工作空间 ID。必填。 | — |
+
+```bash
+agentkit eval experiment run case get --json --workspace-id "$WORKSPACE_ID" \
+  --experiment-id "$EXPERIMENT_ID" --run-id "$RUN_ID" --case-id "$CASE_ID"
+```
+
+## eval experiment run case list
+
+分页查询一次执行中的样例，可筛选失败样例。
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--experiment-id <value>` | 实验 ID。必填。 | — |
+| `--status <value>` | 按状态精确筛选 `NotStarted`, `Pending`, `Running`, `Succeeded`, `Failed`, `Stopped` | — |
+| `--page-number <number>` | 页码，从 1 开始 | 1 |
+| `--page-size <number>` | 每页条数，范围 1–100 | 10 |
+| `--run-id <value>` | 执行 ID，取自启动响应的 Result.Run.RunId。必填。 | — |
+| `--workspace-id <value>` | 获授权的评测工作空间 ID。必填。 | — |
+
+```bash
+agentkit eval experiment run case list --json --workspace-id "$WORKSPACE_ID" \
+  --experiment-id "$EXPERIMENT_ID" --run-id "$RUN_ID" --status Failed
+```
+
+## eval experiment run report
+
+读取执行状态和汇总。终态为 Succeeded、Failed 或 Stopped，最终报告还须确认 `Result.IsPartial=false`。
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--experiment-id <value>` | 实验 ID。必填。 | — |
+| `--run-id <value>` | 执行 ID，取自启动响应的 Result.Run.RunId。必填。 | — |
+| `--workspace-id <value>` | 获授权的评测工作空间 ID。必填。 | — |
+
+```bash
+agentkit eval experiment run report --json --workspace-id "$WORKSPACE_ID" \
+  --experiment-id "$EXPERIMENT_ID" --run-id "$RUN_ID"
+```
+
+## eval experiment run export-report
+
+生成新的 CSV 快照。省略筛选可导出整次执行。检查 `Result.IsPartial`，在 `ExpiresAt` 前下载并核对文件大小和 SHA256。
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--client-token <value>` | 导出的必填标识，1 至 64 个无空格可打印 ASCII 字符。同一标识重复请求仍会生成新文件。必填。 | — |
+| `--experiment-id <value>` | 实验 ID。必填。 | — |
+| `--case-duration-gt-seconds <number>` | 耗时下界，不包含端点，最多三位小数 | — |
+| `--case-duration-lt-seconds <number>` | 耗时上界，不包含端点，最多三位小数 | — |
+| `--case-statuses <value...>` | 按样例执行状态筛选，可保留没有评分的失败样例 `NotStarted`, `Pending`, `Running`, `Succeeded`, `Failed`, `Stopped` | — |
+| `--conditions <json\|@file\|->` | 按评估器组合筛选条件，与简写分数、标签和评估器 ID 筛选互斥 | — |
+| `--detail-mode <value>` | 导出的评估器明细范围 `SelectedEvaluators`, `MatchedOnly` | SelectedEvaluators |
+| `--evaluator-ids <value...>` | 评估器 ID 列表 | — |
+| `--labels <value...>` | 精确匹配已输出的标签 | — |
+| `--match <value>` | 指定多个条件满足任一个或全部 `Any`, `All` | All |
+| `--score-gte <number>` | 包含端点的分数下界，多评估器执行须选择一个评估器 | — |
+| `--score-lte <number>` | 包含端点的分数上界，多评估器执行须选择一个评估器 | — |
+| `--run-id <value>` | 执行 ID，取自启动响应的 Result.Run.RunId。必填。 | — |
+| `--workspace-id <value>` | 获授权的评测工作空间 ID。必填。 | — |
+
+```bash
+agentkit eval experiment run export-report --json --workspace-id "$WORKSPACE_ID" \
+  --experiment-id "$EXPERIMENT_ID" --run-id "$RUN_ID" --client-token export-answers \
+  --case-statuses Failed
+```
+
+## 评测在线目标
+
+先在同一工作空间验证目标，确认 `Result.Validation.Status` 为 `Passed`。使用返回的 `SourceReference.Id` 与 `SourceReference.Version` 作为运行时目标引用。将前述 evaluators.json 中答案的 SourceField 改为 `$.experiment_output`，保存为 inference-evaluators.json。数据集 Release 须包含推理输入字段，默认名为 `input`。
+
+```bash
+agentkit eval experiment create --workspace-id "$WORKSPACE_ID" --name live-answers \
+  --evaluation-mode Inference --target-type RuntimeAgent --target-agent-id "$RUNTIME_ID" \
+  --target-version "$RUNTIME_VERSION" --target-input-field input --dataset-id "$DATASET_ID" \
+  --dataset-version-id "$DATASET_RELEASE_ID" --evaluators @inference-evaluators.json --run-now false --json
+```

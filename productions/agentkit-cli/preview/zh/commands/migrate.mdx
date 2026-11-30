@@ -10,7 +10,7 @@ en_link: "/productions/agentkit-cli/preview/en/commands/migrate"
 
 ```text
 agentkit migrate [project-dir] --framework langchain|langgraph|adk|strands|agentcore --entry <file.py:object> [options]
-agentkit migrate [project-dir] --framework dify|any create|list|status [job-id] [options]
+agentkit migrate [project-dir] --framework dify|any|coze create|list|status [job-id] [options]
 ```
 
 ## Dify 迁移范围
@@ -101,7 +101,7 @@ agentkit migrate . --framework strands --entry agent.py:build_agent
 | 标志/参数 | 说明 | 默认值 |
 | --- | --- | --- |
 | `[project-dir]` | 要上传的 Dify 导出目录或其他智能体项目目录（必填） | — |
-| `--framework <name>` | 远程迁移类型：`dify` \| `any`（必填） | — |
+| `--framework <name>` | 远程迁移类型：`dify` \| `any` \| `coze`（必填） | — |
 | `[migrate-action]` | 远程操作，创建任务时为 `create`（必填） | — |
 | `-n, --name <name>` | 生成的 AgentKit 应用名称 | 源项目目录名 |
 | `-o, --output <dir>` | 下载结果的专用目录，必须与源目录同级 | 以任务 ID 命名的同级目录 |
@@ -144,7 +144,7 @@ agentkit migrate ./source-agent --framework any create \
 | 标志/参数 | 说明 | 默认值 |
 | --- | --- | --- |
 | `[project-dir]` | 保存迁移任务元数据的工作区 | 当前目录 |
-| `--framework <name>` | 要列出的迁移类型：`dify` \| `any`（必填） | — |
+| `--framework <name>` | 要列出的迁移类型：`dify` \| `any` \| `coze`（必填） | — |
 | `[migrate-action]` | 远程操作，列出任务时为 `list`（必填） | — |
 | `--json` | 输出原始 JSON | `false` |
 
@@ -164,7 +164,7 @@ agentkit migrate ./source-agent --framework any list --json
 | 标志/参数 | 说明 | 默认值 |
 | --- | --- | --- |
 | `[project-dir]` | 保存迁移任务元数据的工作区 | 当前目录 |
-| `--framework <name>` | 任务的迁移类型：`dify` \| `any`（必填） | — |
+| `--framework <name>` | 任务的迁移类型：`dify` \| `any` \| `coze`（必填） | — |
 | `[migrate-action]` | 远程操作，查询任务时为 `status`（必填） | — |
 | `[job-id]` | 任务 ID；也可以使用 `--job-id`（必填） | — |
 | `--job-id <id>` | 任务 ID；也可以作为 `status` 后的位置参数传入 | — |
@@ -181,3 +181,25 @@ agentkit migrate ./source-agent --framework any status --job-id <job-id> --json
 迁移结果的启动入口以交付目录中 `agentkit.yaml` 的 `common.entry_point` 为准，支持入口位于子目录，不要求固定为 `main.py`。已通过交付校验的生命周期项目不会因模板文件布局不同而被重复判为失败
 
 配置无效或入口缺失时，如存在可保留的旧入口，结果会标记为部分交付并附带警告，不能直接视为可部署成功。按报告修复入口后再构建和部署。迁移生成的项目使用 `agentkit-sdk-python>=0.8.6`，以满足运行所需的 SDK 兼容性
+
+## 迁移 Coze 导出项目
+
+指定 Coze 工作流或对话流的导出目录。迁移会解析节点、工具和插件映射。检查迁移报告中标记的降级项，特别是缺少外部端点或凭据的插件。若存在 knowledge-info.yaml 及对应知识库节点，CLI 会在启动沙箱前创建或复用 AgentKit 知识库。生成的 VeADK 项目使用 Viking 提供方知识库 ID 和集合名检索。
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--skip-knowledge` | 跳过知识库配置 | false |
+| `--knowledge-bind <nodeId=knowledgeId\|name>` | 按节点选择已有 AgentKit 知识库，可重复指定 | — |
+
+<Warning>
+创建迁移任务会上传源目录并使用云沙箱，自动配置知识库可能产生存储和索引费用。
+</Warning>
+
+```bash
+agentkit migrate ./coze-export --framework coze create --name support-agent
+agentkit migrate ./coze-export --framework coze status --job-id "$JOB_ID"
+```
+
+结构化 Python 项目支持 src 布局。生成应用的模型请求通过 X-Client-Request-Id 标记来源，可用 MODEL_AGENT_CLIENT_REQ_ID 覆盖默认值。迁移后的应用可使用 TOOL_LLM_SHIELD_APP_ID 启用 LLM Shield，也可显式设置 ENABLE_LLM_SHIELD。
+
+远端校验成功的交付结果会保留。使用 status 下载结果后，还应按迁移报告检查源项目依赖、入口和未恢复的外部服务。

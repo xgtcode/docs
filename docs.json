@@ -5198,12 +5198,22 @@
                       {
                         "group": "评测",
                         "pages": [
-                          "productions/agentkit-cli/preview/zh/commands/eval/backend",
+                          "productions/agentkit-cli/preview/zh/commands/eval/workspace",
                           "productions/agentkit-cli/preview/zh/commands/eval/dataset",
                           "productions/agentkit-cli/preview/zh/commands/eval/evaluator",
                           "productions/agentkit-cli/preview/zh/commands/eval/target",
-                          "productions/agentkit-cli/preview/zh/commands/eval/run",
                           "productions/agentkit-cli/preview/zh/commands/eval/experiment"
+                        ]
+                      },
+                      {
+                        "group": "旧版评测",
+                        "pages": [
+                          "productions/agentkit-cli/preview/zh/commands/eval-legacy/backend",
+                          "productions/agentkit-cli/preview/zh/commands/eval-legacy/dataset",
+                          "productions/agentkit-cli/preview/zh/commands/eval-legacy/evaluator",
+                          "productions/agentkit-cli/preview/zh/commands/eval-legacy/target",
+                          "productions/agentkit-cli/preview/zh/commands/eval-legacy/run",
+                          "productions/agentkit-cli/preview/zh/commands/eval-legacy/experiment"
                         ]
                       },
                       "productions/agentkit-cli/preview/zh/commands/runtime",
@@ -5220,7 +5230,26 @@
                       "productions/agentkit-cli/preview/zh/commands/user",
                       "productions/agentkit-cli/preview/zh/commands/department",
                       "productions/agentkit-cli/preview/zh/commands/group",
-                      "productions/agentkit-cli/preview/zh/commands/harness-cronjob"
+                      "productions/agentkit-cli/preview/zh/commands/harness-cronjob",
+                      "productions/agentkit-cli/preview/zh/commands/local",
+                      "productions/agentkit-cli/preview/zh/commands/loadtest",
+                      "productions/agentkit-cli/preview/zh/commands/harness-infra",
+                      "productions/agentkit-cli/preview/zh/commands/harness-infra-devbox",
+                      "productions/agentkit-cli/preview/zh/commands/harness-infra-sessions",
+                      "productions/agentkit-cli/preview/zh/commands/cli",
+                      "productions/agentkit-cli/preview/zh/commands/identity-provider",
+                      "productions/agentkit-cli/preview/zh/commands/environment-resource"
+                    ]
+                  },
+                  {
+                    "group": "工作流",
+                    "pages": [
+                      "productions/agentkit-cli/preview/zh/workflows/evaluation",
+                      "productions/agentkit-cli/preview/zh/workflows/high-code",
+                      "productions/agentkit-cli/preview/zh/workflows/harness",
+                      "productions/agentkit-cli/preview/zh/workflows/frontend-sso",
+                      "productions/agentkit-cli/preview/zh/workflows/feishu",
+                      "productions/agentkit-cli/preview/zh/workflows/codex-sandbox"
                     ]
                   }
                 ]
@@ -11954,12 +11983,22 @@
                       {
                         "group": "Evaluation",
                         "pages": [
-                          "productions/agentkit-cli/preview/en/commands/eval/backend",
+                          "productions/agentkit-cli/preview/en/commands/eval/workspace",
                           "productions/agentkit-cli/preview/en/commands/eval/dataset",
                           "productions/agentkit-cli/preview/en/commands/eval/evaluator",
                           "productions/agentkit-cli/preview/en/commands/eval/target",
-                          "productions/agentkit-cli/preview/en/commands/eval/run",
                           "productions/agentkit-cli/preview/en/commands/eval/experiment"
+                        ]
+                      },
+                      {
+                        "group": "Legacy evaluation",
+                        "pages": [
+                          "productions/agentkit-cli/preview/en/commands/eval-legacy/backend",
+                          "productions/agentkit-cli/preview/en/commands/eval-legacy/dataset",
+                          "productions/agentkit-cli/preview/en/commands/eval-legacy/evaluator",
+                          "productions/agentkit-cli/preview/en/commands/eval-legacy/target",
+                          "productions/agentkit-cli/preview/en/commands/eval-legacy/run",
+                          "productions/agentkit-cli/preview/en/commands/eval-legacy/experiment"
                         ]
                       },
                       "productions/agentkit-cli/preview/en/commands/runtime",
@@ -11976,7 +12015,26 @@
                       "productions/agentkit-cli/preview/en/commands/user",
                       "productions/agentkit-cli/preview/en/commands/department",
                       "productions/agentkit-cli/preview/en/commands/group",
-                      "productions/agentkit-cli/preview/en/commands/harness-cronjob"
+                      "productions/agentkit-cli/preview/en/commands/harness-cronjob",
+                      "productions/agentkit-cli/preview/en/commands/local",
+                      "productions/agentkit-cli/preview/en/commands/loadtest",
+                      "productions/agentkit-cli/preview/en/commands/harness-infra",
+                      "productions/agentkit-cli/preview/en/commands/harness-infra-devbox",
+                      "productions/agentkit-cli/preview/en/commands/harness-infra-sessions",
+                      "productions/agentkit-cli/preview/en/commands/cli",
+                      "productions/agentkit-cli/preview/en/commands/identity-provider",
+                      "productions/agentkit-cli/preview/en/commands/environment-resource"
+                    ]
+                  },
+                  {
+                    "group": "Workflows",
+                    "pages": [
+                      "productions/agentkit-cli/preview/en/workflows/evaluation",
+                      "productions/agentkit-cli/preview/en/workflows/high-code",
+                      "productions/agentkit-cli/preview/en/workflows/harness",
+                      "productions/agentkit-cli/preview/en/workflows/frontend-sso",
+                      "productions/agentkit-cli/preview/en/workflows/feishu",
+                      "productions/agentkit-cli/preview/en/workflows/codex-sandbox"
                     ]
                   }
                 ]
@@ -13541,6 +13599,22 @@
     ]
   },
   "redirects": [
+    {
+      "source": "/productions/agentkit-cli/preview/en/commands/eval/run",
+      "destination": "/productions/agentkit-cli/preview/en/commands/eval-legacy/run"
+    },
+    {
+      "source": "/productions/agentkit-cli/preview/en/commands/eval/backend",
+      "destination": "/productions/agentkit-cli/preview/en/commands/eval-legacy/backend"
+    },
+    {
+      "source": "/productions/agentkit-cli/preview/zh/commands/eval/run",
+      "destination": "/productions/agentkit-cli/preview/zh/commands/eval-legacy/run"
+    },
+    {
+      "source": "/productions/agentkit-cli/preview/zh/commands/eval/backend",
+      "destination": "/productions/agentkit-cli/preview/zh/commands/eval-legacy/backend"
+    },
     {
       "source": "/productions/veadk/preview/zh/components/frontend/studio",
       "destination": "/productions/agentkit-studio/preview/zh/index"

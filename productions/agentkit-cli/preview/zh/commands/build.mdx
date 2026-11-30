@@ -26,3 +26,5 @@ agentkit build --config-file agentkit.yaml --platform linux/amd64
 构建成功后，CLI 会把镜像 ID、镜像地址、构建时间或云端构建产物写回 `agentkit.yaml`。若 Dockerfile 不存在，CLI 会根据语言、入口文件、依赖文件和云厂商生成默认 Dockerfile。
 
 构建成功表示镜像可供部署，不表示运行时已更新。继续使用同一配置执行 `agentkit deploy`；构建失败时先处理依赖安装、Dockerfile 或镜像仓库权限问题，再重新构建
+
+打包源码时应用项目的 `.dockerignore`，在上传前用它排除不应进入构建上下文的本地文件。

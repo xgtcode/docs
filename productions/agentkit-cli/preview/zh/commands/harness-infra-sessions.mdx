@@ -1,0 +1,289 @@
+---
+title: "会话与事件"
+en_link: "/productions/agentkit-cli/preview/en/commands/harness-infra-sessions"
+---
+
+使用火山引擎账号凭据管理控制面资源，会话和事件请求使用 Endpoint 和 Environment Key。使用 --workspace-id 指定工作空间，--config 选择项目配置。
+
+创建会话时使用已配置的运行时和方舟 API Key 名称。记录会话 ID 后可继续发送消息、读取事件或连接查看器。保存历史记录后再归档或删除会话。
+
+```bash
+agentkit harness-infra sessions create
+agentkit harness-infra invoke --message "Hello"
+agentkit harness-infra sessions:events list
+```
+
+## harness-infra invoke
+
+向已有会话发送消息并等待完成。
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--message <text>` | 本次发送的消息内容 | — |
+| `--verify` | 对自定义消息也执行配置的回复和工具校验 | 未启用 |
+| `--base-url <url>` | 数据面 Endpoint 的根地址 | — |
+| `--api-key-env <name>` | 存放 Environment Key 的环境变量名 | — |
+| `--timeout <seconds>` | 请求或等待超时秒数 | 900 |
+| `--json` | 输出 JSON | 未启用 |
+| `--workspace-id <id>` | 工作空间 ID，省略时使用服务默认工作空间 | DEFAULT |
+| `--config <path>` | 共享 Harness Infra YAML 配置文件 | `.agentkit/harness-infra/config.yaml` |
+
+```bash
+agentkit harness-infra invoke --message "Hello"
+```
+
+## harness-infra sessions create
+
+使用当前配置或请求文件创建资源。
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--file <path>` | JSON 或 YAML 请求文件 | — |
+| `--runtime-id <id>` | 运行时 ID | — |
+| `--rt-id <id>` | 运行时 ID，等效于 --runtime-id | — |
+| `--ark-key-name <name>` | 方舟 API Key 的名称 | — |
+| `--idempotency-key <key>` | 创建请求的幂等标识 | — |
+| `--base-url <url>` | 数据面 Endpoint 的根地址 | — |
+| `--api-key-env <name>` | 存放 Environment Key 的环境变量名 | — |
+| `--timeout <seconds>` | 请求或等待超时秒数 | 900 |
+| `--json` | 输出 JSON | 未启用 |
+| `--workspace-id <id>` | 工作空间 ID，省略时使用服务默认工作空间 | DEFAULT |
+| `--config <path>` | 共享 Harness Infra YAML 配置文件 | `.agentkit/harness-infra/config.yaml` |
+
+```bash
+agentkit harness-infra sessions create
+```
+
+## harness-infra sessions show
+
+读取指定资源的配置和状态。
+
+`agentkit harness-infra sessions show [session-id]`
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--base-url <url>` | 数据面 Endpoint 的根地址 | — |
+| `--api-key-env <name>` | 存放 Environment Key 的环境变量名 | — |
+| `--timeout <seconds>` | 请求或等待超时秒数 | 900 |
+| `--json` | 输出 JSON | 未启用 |
+| `--workspace-id <id>` | 工作空间 ID，省略时使用服务默认工作空间 | DEFAULT |
+| `--config <path>` | 共享 Harness Infra YAML 配置文件 | `.agentkit/harness-infra/config.yaml` |
+
+```bash
+agentkit harness-infra sessions show
+```
+
+## harness-infra sessions list
+
+分页列出符合筛选条件的资源。
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--agent-id <id>` | 按智能体 ID 筛选 | — |
+| `--agent-version <number>` | 按智能体版本筛选 | — |
+| `--environment-id <id>` | 环境 ID | — |
+| `--runtime-type <type>` | 按运行时类型筛选 | — |
+| `--statuses <values>` | 以逗号分隔的状态列表 | — |
+| `--include-archived` | 包含已归档资源 | 未启用 |
+| `--order <order>` | 排序方向，asc 或 desc | desc |
+| `--limit <number>` | 每页条数 | 100 |
+| `--page <token>` | 下一页游标 | — |
+| `--base-url <url>` | 数据面 Endpoint 的根地址 | — |
+| `--api-key-env <name>` | 存放 Environment Key 的环境变量名 | — |
+| `--timeout <seconds>` | 请求或等待超时秒数 | 900 |
+| `--json` | 输出 JSON | 未启用 |
+| `--workspace-id <id>` | 工作空间 ID，省略时使用服务默认工作空间 | DEFAULT |
+| `--config <path>` | 共享 Harness Infra YAML 配置文件 | `.agentkit/harness-infra/config.yaml` |
+
+```bash
+agentkit harness-infra sessions list
+```
+
+## harness-infra sessions update
+
+将文件中指定的变更应用到资源。
+
+`agentkit harness-infra sessions update [session-id]`
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--file <path>` | JSON 或 YAML 请求文件 | — |
+| `--base-url <url>` | 数据面 Endpoint 的根地址 | — |
+| `--api-key-env <name>` | 存放 Environment Key 的环境变量名 | — |
+| `--timeout <seconds>` | 请求或等待超时秒数 | 900 |
+| `--json` | 输出 JSON | 未启用 |
+| `--workspace-id <id>` | 工作空间 ID，省略时使用服务默认工作空间 | DEFAULT |
+| `--config <path>` | 共享 Harness Infra YAML 配置文件 | `.agentkit/harness-infra/config.yaml` |
+
+```bash
+agentkit harness-infra sessions update "$SESSION_ID" --file patch.yaml
+```
+
+## harness-infra sessions archive
+
+将指定资源归档。
+
+`agentkit harness-infra sessions archive [session-id]`
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `-y, --yes` | 跳过交互确认 | 未启用 |
+| `--base-url <url>` | 数据面 Endpoint 的根地址 | — |
+| `--api-key-env <name>` | 存放 Environment Key 的环境变量名 | — |
+| `--timeout <seconds>` | 请求或等待超时秒数 | 900 |
+| `--json` | 输出 JSON | 未启用 |
+| `--workspace-id <id>` | 工作空间 ID，省略时使用服务默认工作空间 | DEFAULT |
+| `--config <path>` | 共享 Harness Infra YAML 配置文件 | `.agentkit/harness-infra/config.yaml` |
+
+```bash
+agentkit harness-infra sessions archive
+```
+
+## harness-infra sessions delete
+
+删除指定资源。
+
+`agentkit harness-infra sessions delete [session-id]`
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--workspace-id <id>` | 工作空间 ID，省略时使用服务默认工作空间 | DEFAULT |
+| `-y, --yes` | 跳过交互确认 | 未启用 |
+| `--base-url <url>` | 数据面 Endpoint 的根地址 | — |
+| `--api-key-env <name>` | 存放 Environment Key 的环境变量名 | — |
+| `--timeout <seconds>` | 请求或等待超时秒数 | 900 |
+| `--json` | 输出 JSON | 未启用 |
+| `--config <path>` | 共享 Harness Infra YAML 配置文件 | `.agentkit/harness-infra/config.yaml` |
+
+```bash
+agentkit harness-infra sessions delete
+```
+
+## harness-infra sessions resources
+
+查看分配给会话的资源。
+
+`agentkit harness-infra sessions resources [session-id]`
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--base-url <url>` | 数据面 Endpoint 的根地址 | — |
+| `--api-key-env <name>` | 存放 Environment Key 的环境变量名 | — |
+| `--timeout <seconds>` | 请求或等待超时秒数 | 900 |
+| `--json` | 输出 JSON | 未启用 |
+| `--workspace-id <id>` | 工作空间 ID，省略时使用服务默认工作空间 | DEFAULT |
+| `--config <path>` | 共享 Harness Infra YAML 配置文件 | `.agentkit/harness-infra/config.yaml` |
+
+```bash
+agentkit harness-infra sessions resources
+```
+
+## harness-infra sessions connect
+
+连接当前会话的交互终端或网页查看器。
+
+`agentkit harness-infra sessions connect [session-id]`
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--web` | 打开本地查看页面 | 未启用 |
+| `--no-browser` | 禁止自动打开浏览器 | — |
+| `--port <number>` | 本地查看页面端口，0 表示自动选择 | — |
+| `--base-url <url>` | 数据面 Endpoint 的根地址 | — |
+| `--api-key-env <name>` | 存放 Environment Key 的环境变量名 | — |
+| `--timeout <seconds>` | 请求或等待超时秒数 | 900 |
+| `--json` | 输出 JSON | 未启用 |
+| `--verbose` | 显示更多执行细节 | 未启用 |
+| `--workspace-id <id>` | 工作空间 ID，省略时使用服务默认工作空间 | DEFAULT |
+| `--config <path>` | 共享 Harness Infra YAML 配置文件 | `.agentkit/harness-infra/config.yaml` |
+
+```bash
+agentkit harness-infra sessions connect "$SESSION_ID" --web
+```
+
+## harness-infra sessions chat
+
+向同一会话连续发送一条或多条消息。
+
+`agentkit harness-infra sessions chat [session-id]`
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `-m, --message <text...>` | 本次发送的消息内容 | — |
+| `--base-url <url>` | 数据面 Endpoint 的根地址 | — |
+| `--api-key-env <name>` | 存放 Environment Key 的环境变量名 | — |
+| `--timeout <seconds>` | 请求或等待超时秒数 | 900 |
+| `--json` | 输出 JSON | 未启用 |
+| `--workspace-id <id>` | 工作空间 ID，省略时使用服务默认工作空间 | DEFAULT |
+| `--config <path>` | 共享 Harness Infra YAML 配置文件 | `.agentkit/harness-infra/config.yaml` |
+
+```bash
+agentkit harness-infra sessions chat "$SESSION_ID" --message "Hello"
+```
+
+## harness-infra sessions:events send
+
+向会话写入一条用户消息或指定事件。
+
+`agentkit harness-infra sessions:events send [session-id]`
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--file <path>` | JSON 或 YAML 请求文件 | — |
+| `--message <text>` | 本次发送的消息内容 | — |
+| `--base-url <url>` | 数据面 Endpoint 的根地址 | — |
+| `--api-key-env <name>` | 存放 Environment Key 的环境变量名 | — |
+| `--timeout <seconds>` | 请求或等待超时秒数 | 900 |
+| `--json` | 输出 JSON | 未启用 |
+| `--workspace-id <id>` | 工作空间 ID，省略时使用服务默认工作空间 | DEFAULT |
+| `--config <path>` | 共享 Harness Infra YAML 配置文件 | `.agentkit/harness-infra/config.yaml` |
+
+```bash
+agentkit harness-infra sessions:events send "$SESSION_ID" --message "Hello"
+```
+
+## harness-infra sessions:events list
+
+分页列出符合筛选条件的资源。
+
+`agentkit harness-infra sessions:events list [session-id]`
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--after-sequence <number>` | 读取指定序号之后的事件 | — |
+| `--limit <number>` | 每页条数 | 100 |
+| `--order <order>` | 排序方向，asc 或 desc | asc |
+| `--types <values>` | 以逗号分隔的事件类型 | — |
+| `--page <token>` | 下一页游标 | — |
+| `--base-url <url>` | 数据面 Endpoint 的根地址 | — |
+| `--api-key-env <name>` | 存放 Environment Key 的环境变量名 | — |
+| `--timeout <seconds>` | 请求或等待超时秒数 | 900 |
+| `--json` | 输出 JSON | 未启用 |
+| `--workspace-id <id>` | 工作空间 ID，省略时使用服务默认工作空间 | DEFAULT |
+| `--config <path>` | 共享 Harness Infra YAML 配置文件 | `.agentkit/harness-infra/config.yaml` |
+
+```bash
+agentkit harness-infra sessions:events list
+```
+
+## harness-infra sessions:events stream
+
+持续读取会话的 SSE 事件。
+
+`agentkit harness-infra sessions:events stream [session-id]`
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--after-sequence <number>` | 读取指定序号之后的事件 | — |
+| `--event-deltas <types>` | 以逗号分隔的增量事件类型，可取 agent.message、agent.thinking | — |
+| `--no-reconnect` | 断流后停止重连 | — |
+| `--base-url <url>` | 数据面 Endpoint 的根地址 | — |
+| `--api-key-env <name>` | 存放 Environment Key 的环境变量名 | — |
+| `--timeout <seconds>` | 请求或等待超时秒数 | 900 |
+| `--json` | 输出 JSON | 未启用 |
+| `--workspace-id <id>` | 工作空间 ID，省略时使用服务默认工作空间 | DEFAULT |
+| `--config <path>` | 共享 Harness Infra YAML 配置文件 | `.agentkit/harness-infra/config.yaml` |
+
+```bash
+agentkit harness-infra sessions:events stream "$SESSION_ID"
+```

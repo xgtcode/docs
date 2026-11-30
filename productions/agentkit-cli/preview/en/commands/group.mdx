@@ -6,7 +6,7 @@ zh_link: "/productions/agentkit-cli/preview/zh/commands/group"
 Create, list, update descriptions for, and delete groups in an existing user pool
 
 <Note>
-Create the user pool first and sign in with permission to manage it. Every operation requires `--user-pool-id`. Use global `--provider` to select Volcengine or BytePlus and the matching account and region
+Sign in with user-pool management permissions. Omitting `--user-pool-id` selects the account default pool. Use global `--provider` to select Volcengine or BytePlus and the matching account and region
 </Note>
 
 ## Commands
@@ -24,7 +24,7 @@ Create a group in a user pool
 
 | Flag / argument | Description | Default |
 | --- | --- | --- |
-| `--user-pool-id <uid>` | user pool UID | Required |
+| `--user-pool-id <uid>` | User pool ID | Account default pool |
 | `--name <name>` | group name | Required |
 | `--description <text>` | group description | — |
 | `-r, --region <region>` | cloud region (default: from provider/env) | Provider / environment |
@@ -41,7 +41,7 @@ Update a group's description in a user pool (the group name is immutable; descri
 
 | Flag / argument | Description | Default |
 | --- | --- | --- |
-| `--user-pool-id <uid>` | user pool UID | Required |
+| `--user-pool-id <uid>` | User pool ID | Account default pool |
 | `--group-id <uid>` | group UID to update | Required |
 | `--description <text>` | new group description (required; cannot be empty) | Required |
 | `-r, --region <region>` | cloud region (default: from provider/env) | Provider / environment |
@@ -58,7 +58,7 @@ List groups in a user pool (exact-match filters; token-based pagination)
 
 | Flag / argument | Description | Default |
 | --- | --- | --- |
-| `--user-pool-id <uid>` | user pool UID to list groups from | Required |
+| `--user-pool-id <uid>` | User pool ID | Account default pool |
 | `--group-id <uid>` | filter by exact group UID | — |
 | `--name <name>` | filter by exact group name | — |
 | `--max-results <count>` | maximum groups to return in this page (0-100; 0 uses the server default) | Server default |
@@ -83,7 +83,7 @@ Deletion is irreversible. Check the user pool and resource IDs. Interactive term
 
 | Flag / argument | Description | Default |
 | --- | --- | --- |
-| `--user-pool-id <uid>` | user pool UID | Required |
+| `--user-pool-id <uid>` | User pool ID | Account default pool |
 | `--group-id <uid>` | group UID to delete | Required |
 | `-r, --region <region>` | cloud region (default: from provider/env) | Provider / environment |
 | `-y, --yes` | skip the confirmation prompt | `false` |

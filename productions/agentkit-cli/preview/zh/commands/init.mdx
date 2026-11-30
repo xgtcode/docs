@@ -12,7 +12,7 @@ en_link: "/productions/agentkit-cli/preview/en/commands/init"
 | 标志/参数 | 说明 | 默认值 |
 | --- | --- | --- |
 | `[project_name]` | 项目名称。 | `simple_agent` |
-| `-t, --template <template>` | 模板 ID、Key 或名称。可用 Key：`basic`、`basic_stream`、`a2a`、`eino_a2a`、`agent_server`、`langchain_basic_stream`、`basic_go`、`a2a_go`。 | 交互选择 |
+| `-t, --template <template>` | 模板 ID、Key 或名称。可用 Key：`basic`、`basic_stream`、`a2a`、`eino_a2a`、`agent_server`、`langchain_basic_stream`、`basic_go`、`a2a_go`、`basic_java`、`basic_stream_java`、`agent_server_java`。 | 交互选择 |
 | `--directory <path>` | 文件写入目录；相对路径以当前目录为基准，不会再追加项目名称 | `.` |
 | `--agent-name <name>` | 智能体名称。 | `Agent` |
 | `--description <text>` | 智能体描述。 | 模板默认值 |
@@ -57,4 +57,12 @@ agentkit init wrapped-server --from-agent ./agent.py --template agent_server --d
 ```bash lines
 cd wrapped-agent
 agentkit launch
+```
+
+## Java 与 Go 项目
+
+Java 模板使用 Maven 和 pom.xml。使用 --from-agent 包装已有 Java 项目时，选择 Java 模板并指定包含 ROOT_AGENT 的 Java 类。Go 模板使用 Go 1.25。
+
+```bash
+agentkit init support-agent --template basic_java --directory ./support-agent
 ```

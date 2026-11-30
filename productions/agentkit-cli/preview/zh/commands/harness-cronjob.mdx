@@ -61,6 +61,14 @@ BytePlus 使用 `cloud.provider: byteplus`、对应运行时区域和 TOS 桶；
 
 | 标志/参数 | 说明 | 默认值 |
 | --- | --- | --- |
+| `--webhook-url <url>` | 接收定时任务结果的 HTTPS 地址 | — |
+| `--webhook-timeout <seconds>` | 每次回调的超时秒数 | 10 |
+| `--webhook-max-retries <count>` | 回调额外重试次数，范围 0–3 | — |
+| `--webhook-bearer-token-env <name>` | 保存回调 Bearer 令牌的运行时环境变量名 | — |
+| `--webhook-include-artifacts` | 回调包含生成文件 | 未启用 |
+| `--no-webhook-include-artifacts` | 回调排除生成文件 | — |
+| `--user-id <id>` | 任务所属用户的上下文标识 | — |
+| `--model-api-key <key>` | 模型密钥或环境变量引用 | — |
 | `<harness>` | Harness 名称或运行时 ID | 必填 |
 | `-r, --region <region>` | 运行时区域 | — |
 | `--apikey <key>` | 显式运行时 API Key | — |
@@ -97,6 +105,7 @@ export CRONJOB_ID="<cronjob_id from create>"
 
 | 标志/参数 | 说明 | 默认值 |
 | --- | --- | --- |
+| `--user-id <id>` | 任务所属用户的上下文标识 | — |
 | `<harness>` | Harness 名称或运行时 ID | 必填 |
 | `-r, --region <region>` | 运行时区域 | — |
 | `--apikey <key>` | 显式运行时 API Key | — |
@@ -270,3 +279,98 @@ agentkit harness cronjob cancel my-harness "$CRONJOB_ID" "$RUN_ID"
 外部操作不保证只发生一次，例如工具完成外部写入后实例立即中断。恢复前应核对已发生的操作，避免重复执行。调度会扫描保留的任务，任务量增加时应结合 TOS 请求量调整轮询间隔
 
 暂停任务用于停止后续调度；取消针对某一个 `run_id`，不改变周期计划。取消请求返回后应重新查询执行状态，不能假定已完成的外部操作被撤销。当前 CLI 没有删除任务定义的子命令；停止后续执行使用 `pause`
+
+<Warning>
+删除任务会终止后续调度。完成回调将结果发送到指定的 HTTPS 接收地址，启用文件后还会包含文件信息。回调默认超时 10 秒，最多额外重试 3 次。
+</Warning>
+
+## harness cronjob update
+
+`agentkit harness cronjob update <harness> <cronjob_id>`
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `-r, --region <region>` | API 调用地域 | — |
+| `--apikey <key>` | 调用 API Key | — |
+| `--token <token>` | 运行时的 Bearer 令牌 | — |
+| `--endpoint <url>` | 调用目标的地址 | — |
+| `--json` | 输出 JSON | 未启用 |
+| `--name <name>` | 资源名称 | — |
+| `--prompt <text>` | 发送给智能体的提示词 | — |
+| `--user-id <id>` | 任务所属用户的上下文标识 | — |
+| `--cron <expression>` | 五字段 cron 表达式 | — |
+| `--at <datetime>` | 含时区偏移的一次性执行时间 | — |
+| `--timezone <zone>` | IANA 时区名称 | — |
+| `-c, --config <path>` | 配置文件路径 | — |
+| `--model-api-key <key>` | 模型密钥或环境变量引用 | — |
+| `--timeout <seconds>` | 请求或等待超时秒数 | — |
+| `--misfire <policy>` | 错过执行时间时的策略，latest 或 skip | — |
+| `--grace <seconds>` | 采用 skip 策略时的宽限秒数 | — |
+| `--enable` | 启用后续调度 | 未启用 |
+| `--disable` | 禁用后续调度 | 未启用 |
+
+```bash
+agentkit harness cronjob update "$HARNESS" "$TASK_ID" --name report --user-id "$USER_ID"
+```
+
+## harness cronjob delete
+
+`agentkit harness cronjob delete <harness> <cronjob_id>`
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `-r, --region <region>` | API 调用地域 | — |
+| `--apikey <key>` | 调用 API Key | — |
+| `--token <token>` | 运行时的 Bearer 令牌 | — |
+| `--endpoint <url>` | 调用目标的地址 | — |
+| `--json` | 输出 JSON | 未启用 |
+
+```bash
+agentkit harness cronjob delete "$HARNESS" "$TASK_ID"
+```
+
+## harness cronjob webhook set
+
+`agentkit harness cronjob webhook set <harness> <cronjob_id>`
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `-r, --region <region>` | API 调用地域 | — |
+| `--apikey <key>` | 调用 API Key | — |
+| `--token <token>` | 运行时的 Bearer 令牌 | — |
+| `--endpoint <url>` | 调用目标的地址 | — |
+| `--json` | 输出 JSON | 未启用 |
+| `--url <url>` | 接收回调的 HTTPS 地址 | — |
+| `--timeout <seconds>` | 请求或等待超时秒数 | 10 |
+| `--max-retries <count>` | 回调失败后的额外重试次数，范围 0–3 | 3 |
+| `--bearer-token-env <name>` | 保存回调 Bearer 令牌的运行时环境变量名 | — |
+| `--no-auth` | 清除回调 Bearer 鉴权 | — |
+| `--include-artifacts` | 在回调中包含生成文件 | 未启用 |
+| `--no-include-artifacts` | 从回调中排除生成文件 | — |
+| `-c, --config <path>` | 配置文件路径 | — |
+
+```bash
+agentkit harness cronjob webhook set "$HARNESS" "$TASK_ID" --url "$WEBHOOK_URL" --max-retries 2
+```
+
+## harness cronjob webhook delete
+
+`agentkit harness cronjob webhook delete <harness> <cronjob_id>`
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `-r, --region <region>` | API 调用地域 | — |
+| `--apikey <key>` | 调用 API Key | — |
+| `--token <token>` | 运行时的 Bearer 令牌 | — |
+| `--endpoint <url>` | 调用目标的地址 | — |
+| `--json` | 输出 JSON | 未启用 |
+
+```bash
+agentkit harness cronjob webhook delete "$HARNESS" "$TASK_ID"
+```
+
+为后续任务执行引用模型密钥时，在 shell 中用单引号保留环境变量引用。密钥本身必须已配置在运行时。
+
+```bash
+agentkit harness cronjob update "$HARNESS" "$TASK_ID" --model-api-key '${MODEL_API_KEY}'
+```

@@ -116,3 +116,23 @@ agentkit config --global --set defaults.cloud_provider=byteplus
 ```bash lines
 agentkit config --runtime_gateway_mode Exclusive --runtime_gateway_instance_id gateway-example
 ```
+
+## 运行时容量
+
+部署到已有运行时时，未指定的容量沿用运行时当前值。用下列选项显式设置容量，带 runtime 前缀的旧写法仍可识别。
+
+| 选项及别名 | 含义 |
+| --- | --- |
+| `--cpu_milli`, `--cpu-milli`, `--runtime_cpu_milli`, `--runtime-cpu-milli` | CPU 毫核数 |
+| `--memory_mb`, `--memory-mb`, `--runtime_memory_mb`, `--runtime-memory-mb` | 内存 MB |
+| `--min_instance`, `--min-instance`, `--runtime_min_instance`, `--runtime-min-instance` | 最小实例数 |
+| `--max_instance`, `--max-instance`, `--runtime_max_instance`, `--runtime-max-instance` | 最大实例数 |
+| `--max_concurrency`, `--max-concurrency`, `--runtime_max_concurrency`, `--runtime-max-concurrency` | 每个实例最大并发数 |
+
+```bash
+agentkit config --min-instance 1 --max-instance 3
+```
+
+## IAM 接口协议
+
+访问 IAM 时默认使用 HTTPS。使用自定义 IAM 网关的火山引擎账号可通过 `VOLCENGINE_IAM_HOST` 和 `VOLCENGINE_IAM_SCHEME` 指定地址和协议。用户级配置中的对应字段为 `services.iam.host` 和 `services.iam.scheme`。

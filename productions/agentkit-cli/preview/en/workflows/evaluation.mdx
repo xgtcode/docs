@@ -1,138 +1,98 @@
 ---
-title: "Evaluation loop"
+title: "Run an evaluation and export its report"
 zh_link: "/productions/agentkit-cli/preview/zh/workflows/evaluation"
 ---
 
-Evaluation closes the "develop → deploy → evaluate → tune" loop: use a fixed dataset and one or more evaluators to score a deployed runtime, then iterate on the quantified results. This page walks through the full flow from initializing a project to viewing evaluation results using a question-answering agent as the example. For details on each command, see [View evaluation backend](/productions/agentkit-cli/preview/en/commands/eval/backend), [Manage datasets](/productions/agentkit-cli/preview/en/commands/eval/dataset), [Manage evaluators](/productions/agentkit-cli/preview/en/commands/eval/evaluator), [Manage evaluation targets](/productions/agentkit-cli/preview/en/commands/eval/target), [Run an experiment](/productions/agentkit-cli/preview/en/commands/eval/run), and [View experiments and results](/productions/agentkit-cli/preview/en/commands/eval/experiment).
+Score existing answers with a released dataset and a Python evaluator, then export a verifiable CSV report. This example uses Data mode and requires no deployed runtime.
 
-<Note>
-Before you start, configure Volcengine AK/SK credentials or obtain valid short-lived STS credentials through `agentkit login`. Evaluation is currently in Preview. The CLI first resolves whether the current account uses the Coze or TEA evaluation backend; run `agentkit eval backend` to inspect the resolved backend.
-</Note>
+Use an account with evaluation permissions, Bash and jq. Configure CLI credentials for the account and set `ACCOUNT_ID` to its main account ID. Run these commands in the same Bash session and working directory.
+
+## Choose a workspace
+
+```bash
+agentkit eval workspace list --account-id "$ACCOUNT_ID" --json | jq -r '.Result.EvalWorkspaces[].Id'
+```
+Set `WORKSPACE_ID` to an authorized workspace ID from the results. The remaining steps create resources in this workspace.
+
+## Create and publish a dataset
 
 <Warning>
-Uploading cases stores their inputs and reference answers on the evaluation platform. A submitted experiment calls the target agent and judging model and may incur charges. Use data approved for evaluation. `--dry-run` still contacts the backend to resolve resources, but does not submit an experiment or automatically publish a dataset version
+Uploaded cases are stored in the evaluation workspace. Use data approved for evaluation.
 </Warning>
 
-## End-to-end flow
-
-<Steps>
-  <Step title="Initialize and deploy an agent">
-    Follow [High-code agents](/productions/agentkit-cli/preview/en/workflows/high-code) to initialize a project, configure its model, and deploy it as `qa-agent`, or use an existing callable Runtime. Verify the target and evaluation backend
-
-    ```bash lines
-    agentkit runtime show qa-agent
-    agentkit invoke run "hello" --runtime-id "<qa-agent runtime ID>"
-    agentkit eval backend
-    ```
-
-    Supply the actual Runtime ID. The remaining examples show the TEA backend. Coze and TEA have different templates and version requirements; use the results returned for your account
-  </Step>
-
-  <Step title="Create a dataset and add cases">
-    The dataset is the data source for an experiment. Create it with the `input` and `reference_output` fields, then add cases one at a time or in bulk:
-
-    ```bash lines
-    agentkit eval dataset create --name qa-set --schema "input,reference_output"
-
-    # Add one at a time
-    agentkit eval dataset add qa-set \
-      --field "input=What is the capital of France?" \
-      --field "reference_output=Paris"
-
-    # Or add in bulk from a JSON file
-    agentkit eval dataset add qa-set --file cases.json
-    ```
-
-    `cases.json` is an array of `{field: value}` objects:
-
-    ```json cases.json lines
-    [
-      { "input": "What is the capital of France?", "reference_output": "Paris" },
-      { "input": "What is the chemical formula of water?", "reference_output": "H2O" }
-    ]
-    ```
-
-    After adding, run `agentkit eval dataset show qa-set` to verify the cases.
-  </Step>
-
-  <Step title="Create an evaluator">
-    An evaluator is the judging model that assigns scores. Derive one from a built-in template and point it at your own Ark model endpoint:
-
-    ```bash lines
-    # Browse built-in templates
-    agentkit eval evaluator template list
-
-    # Derive from the "relevance" template and swap in your own endpoint
-    agentkit eval evaluator create \
-      --name relevance \
-      --from-template "<template name from list>" \
-      --model ep-xxxxxxxx
-    ```
-
-    The TEA backend requires an evaluator version. Replace the template placeholder with a name returned by the list command, then submit a version after creating or updating the draft. Coze users skip this step and omit `--evaluator-version 0.0.1` from subsequent commands:
-
-    ```bash lines
-    agentkit eval evaluator version submit 0.0.1 --evaluator relevance
-    ```
-  </Step>
-
-  <Step title="Run an experiment">
-    Submit the dataset, evaluator, and target runtime as one experiment. On the first run, add `--dry-run` to confirm the resolved dataset version, evaluator version, target, and field mapping are correct:
-
-    ```bash lines
-    # Check first
-    agentkit eval run --dataset qa-set --evaluator relevance --evaluator-version 0.0.1 --target qa-agent --dry-run
-
-    # Submit
-    agentkit eval run --dataset qa-set --evaluator relevance --evaluator-version 0.0.1 --target qa-agent
-    # → returns an experiment id, e.g. 75901...
-    ```
-
-    <Note>
-      On Coze you may omit `--evaluator-version`; on TEA you must pass one `--evaluator-version` for each `--evaluator`. To confirm available target versions, first run `agentkit eval target version-list --source-target-id <source-target-id>`.
-    </Note>
-  </Step>
-
-  <Step title="View results">
-    Use the returned experiment id to view the aggregate scores and per-case results:
-
-    ```bash lines
-    # Status, weighted overall score, and per-evaluator averages
-    agentkit eval experiment show 75901xxxxxxxxxxxxx
-
-    # Per-case results: each case, the target output, and each evaluator's score and rationale
-    agentkit eval experiment results 75901xxxxxxxxxxxxx
-    ```
-  </Step>
-
-  <Step title="Iterate">
-    Improve the agent's prompt, tools, or model based on the results, redeploy, then run the experiment again with the same dataset and evaluator. Compare the aggregate scores and per-case results of the two runs to judge whether the change is an improvement or a regression:
-
-    ```bash lines
-    agentkit launch
-    agentkit eval run --dataset qa-set --evaluator relevance --evaluator-version 0.0.1 --target qa-agent
-    ```
-  </Step>
-</Steps>
-
-## Wire it into CI
-
-The evaluation commands need no browser login and all support `--json`, so they can be orchestrated directly in a CI pipeline: the `experimentId` returned by `eval run` feeds into `eval experiment show` or `results`.
-
-```bash lines
-# A minimal loop you can drop into CI
+```bash
 set -euo pipefail
-experiment_id=$(agentkit eval run --dataset qa-set --evaluator relevance --evaluator-version 0.0.1 --target qa-agent --json | jq -er .experimentId)
-agentkit eval experiment show "$experiment_id" --json
+created=$(agentkit eval dataset create --workspace-id "$WORKSPACE_ID" --name answer-samples \
+  --fields '[{"Name":"answer","Type":"String","Required":true}]' --json)
+DATASET_ID=$(jq -er '.Result.DatasetId' <<< "$created")
+schema_rev=$(jq -er '.Result.Version.Schema.Revision' <<< "$created")
+
+agentkit eval dataset item batch-create --workspace-id "$WORKSPACE_ID" --dataset-id "$DATASET_ID" \
+  --expected-schema-revision "$schema_rev" --items '[{"Data":[{"Key":"answer","Type":"String","Value":"Paris"}]}]'
+latest=$(agentkit eval dataset get --workspace-id "$WORKSPACE_ID" --dataset-id "$DATASET_ID" --version-type Latest --json)
+jq -e '.Result.Dataset.CanPublish' <<< "$latest"
+data_rev=$(jq -er '.Result.Dataset.Version.Revision' <<< "$latest")
+DATASET_RELEASE_ID=$(agentkit eval dataset version publish --workspace-id "$WORKSPACE_ID" \
+  --dataset-id "$DATASET_ID" --expected-revision "$data_rev" --version-name answers-v1 --json | jq -er '.Result.Version.VersionId')
+```
+Writing cases requires the schema revision. Publishing requires the content revision read after the write. The experiment uses the resulting fixed version ID.
+
+## Publish a Python evaluator
+
+Save the following evaluator as `judge.py`. It checks whether an answer is nonempty and returns a score, a label and a reason.
+
+```python
+def evaluate(answer):
+    if answer.strip():
+        return {"score": 1, "label": "present", "reason": "Answer contains text."}
+    return {"score": 0, "label": "empty", "reason": "Answer contains no text."}
 ```
 
-The CI example submits an experiment and reads its status once; it does not wait for all cases or enforce a quality threshold. To gate a release, poll until a terminal state and decide the pipeline outcome from actual scores and failed cases. Receiving an experiment ID does not mean the evaluation passed
+```bash
+judge=$(agentkit eval evaluator create --workspace-id "$WORKSPACE_ID" --name answer-check \
+  --evaluator-type Code --evaluation-type ScoreEvaluation --code "$(cat judge.py)" \
+  --input-variables '[{"name":"answer","property":{"type":"string"},"required":true}]' --json)
+EVALUATOR_ID=$(jq -er '.Result.EvaluatorVersion.EvaluatorId' <<< "$judge")
+judge_rev=$(jq -er '.Result.EvaluatorVersion.Revision' <<< "$judge")
+EVALUATOR_RELEASE_ID=$(agentkit eval evaluator version publish --workspace-id "$WORKSPACE_ID" \
+  --evaluator-id "$EVALUATOR_ID" --expected-revision "$judge_rev" --version-name judge-v1 --json | jq -er '.Result.EvaluatorVersion.VersionId')
+```
 
-## Practical guidance
+## Create and start an experiment
 
-- **Fix the dataset**: use the same dataset across iterations so results can be compared side by side. Stabilize it before changing the agent.
-- **Keep only stable inputs and reference answers**: a dataset typically needs only `input` and `reference_output`. The model's actual output is produced by the evaluated target during the experiment and should not be written into the dataset.
-- **Prefer deriving evaluators from built-in templates**: `evaluator template list` provides mature scoring rubrics; clone one and swap in your own judge model rather than writing one from scratch.
-- **Use a strong judging model**: point `--model` at a capable Ark endpoint; weaker models produce noisier scores.
-- **Weight multiple evaluators**: a single `eval run` can take several `--evaluator` flags to score across dimensions such as relevance and completeness.
-- **Confirm the target runtime is online**: `--target` must point to a deployed, responsive runtime, or cases will fail. When cases fail without an experiment-level error, the target runtime usually did not respond correctly — it is not an evaluation-config problem.
+Map the dataset field `answer` to the evaluator parameter with the same name. Pin both releases so future runs use the same inputs and scoring rule.
+
+<Warning>
+Starting a run consumes evaluation resources. Agent evaluators and inference mode also call the model or target service and may incur charges.
+</Warning>
+
+```bash
+jq -n --arg eid "$EVALUATOR_ID" --arg vid "$EVALUATOR_RELEASE_ID" \
+  '[{EvaluatorId:$eid,VersionId:$vid,FieldMappings:[{SourceField:"answer",TargetFieldName:"answer"}]}]' > evaluators.json
+EXPERIMENT_ID=$(agentkit eval experiment create --workspace-id "$WORKSPACE_ID" --name answer-quality \
+  --evaluation-mode Data --dataset-id "$DATASET_ID" --dataset-version-id "$DATASET_RELEASE_ID" \
+  --evaluators @evaluators.json --run-now false --json | jq -er '.Result.ExperimentId')
+RUN_ID=$(agentkit eval experiment run start --workspace-id "$WORKSPACE_ID" \
+  --experiment-id "$EXPERIMENT_ID" --json | jq -er '.Result.Run.RunId')
+run_args=(--workspace-id "$WORKSPACE_ID" --experiment-id "$EXPERIMENT_ID" --run-id "$RUN_ID")
+```
+
+## Check results and export CSV
+
+```bash
+report=$(agentkit eval experiment run report "${run_args[@]}" --json)
+jq '.Result | {status: .Run.Status, partial: .IsPartial}' <<< "$report"
+agentkit eval experiment run case list "${run_args[@]}" --json
+```
+Repeat the report query at intervals until the status is `Succeeded`, `Failed` or `Stopped` and `IsPartial` is `false`. Inspect individual scores with a case ID and `experiment run case get`. Failed runs can also be exported.
+
+```bash
+jq -e '.Result | (.IsPartial == false) and (.Run.Status | IN("Succeeded", "Failed", "Stopped"))' <<< "$report" > /dev/null
+export_dir=$(mktemp -d)
+agentkit eval experiment run export-report "${run_args[@]}" --client-token answer-report --json > "$export_dir/export.json"
+jq -e '.Result.IsPartial == false' "$export_dir/export.json" > /dev/null
+curl --fail --silent --show-error --location "$(jq -er '.Result.DownloadUrl' "$export_dir/export.json")" -o "$export_dir/report.csv"
+test "$(wc -c < "$export_dir/report.csv" | tr -d ' ')" = "$(jq -er '.Result.FileSize' "$export_dir/export.json")"
+(cd "$export_dir" && printf '%s  report.csv\n' "$(jq -er '.Result.SHA256' export.json)" | shasum -a 256 -c -)
+```
+The download and verification use curl and shasum. Download before `ExpiresAt` and protect the response containing the signed URL. After verification, `report.csv` holds the snapshot for that run.

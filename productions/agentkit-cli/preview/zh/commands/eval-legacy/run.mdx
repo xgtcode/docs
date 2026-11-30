@@ -1,9 +1,11 @@
 ---
-title: "运行评测实验"
-en_link: "/productions/agentkit-cli/preview/en/commands/eval/run"
+title: "运行评测实验 · 旧版命令"
+en_link: "/productions/agentkit-cli/preview/en/commands/eval-legacy/run"
 ---
 
-`eval run` 是串联评测闭环的核心命令：它以一个评测集、一个或多个评估器，对一个已部署的运行时或 TEA 源评测目标提交一次实验。评测集、评估器与目标均可用 ID 或名称指定，字段映射默认自动完成。
+本页面适用于 TEA/Coze 旧版命令。当前评测服务的连接与命令见[评测工作空间](/productions/agentkit-cli/preview/zh/commands/eval/workspace)。
+
+`eval-legacy run` 是串联评测闭环的核心命令：它以一个评测集、一个或多个评估器，对一个已部署的运行时或 TEA 源评测目标提交一次实验。评测集、评估器与目标均可用 ID 或名称指定，字段映射默认自动完成。
 
 先准备当前后端中的评测集、评估器和可用目标；TEA 还需先提交评估器版本。下方先预览请求，`--dry-run` 仍需要联网解析资源，但不会提交实验，也不会自动发布评测集草稿
 
@@ -12,7 +14,7 @@ en_link: "/productions/agentkit-cli/preview/en/commands/eval/run"
 </Warning>
 
 ```bash lines
-agentkit eval run \
+agentkit eval-legacy run \
   --dataset qa-set \
   --evaluator 相关性 \
   --evaluator-version 0.0.1 \
@@ -21,10 +23,10 @@ agentkit eval run \
 ```
 
 <Note>
-CLI 会先解析当前账号使用的评测后端。TEA 后端要求每个 `--evaluator` 都对应一个 `--evaluator-version`；Coze 后端继续使用评估器当前版本。需要查看当前后端时，运行 [`eval backend`](/productions/agentkit-cli/preview/zh/commands/eval/backend)。
+CLI 会先解析当前账号使用的评测后端。TEA 后端要求每个 `--evaluator` 都对应一个 `--evaluator-version`；Coze 后端继续使用评估器当前版本。需要查看当前后端时，运行 [`eval-legacy backend`](/productions/agentkit-cli/preview/zh/commands/eval-legacy/backend)。
 </Note>
 
-## eval run
+## eval-legacy run
 
 | 标志/参数 | 说明 | 默认值 |
 | --- | --- | --- |
@@ -44,7 +46,7 @@ CLI 会先解析当前账号使用的评测后端。TEA 后端要求每个 `--ev
 | `--json` | 输出原始 JSON。 | `false` |
 
 ```bash lines
-agentkit eval run \
+agentkit eval-legacy run \
   --dataset qa-set \
   --dataset-version 0.0.1 \
   --evaluator 相关性 \
@@ -56,7 +58,7 @@ agentkit eval run \
 
 ## 自动字段映射
 
-一次实验中有三层数据需要对齐：评测集字段、目标输入与输出、评估器输入。`eval run` 会按约定自动连接：
+一次实验中有三层数据需要对齐：评测集字段、目标输入与输出、评估器输入。`eval-legacy run` 会按约定自动连接：
 
 - 目标运行时通常以 `user_input` 为输入字段、`actual_output` 为输出字段；评测集的主输入字段（如 `input`）会传入目标的 `user_input`。
 - 评估器中表示模型答案的字段（如 `output`）取自目标输出 `actual_output`；其余字段（如 `input`、`reference_output`）按同名从评测集取值。
@@ -72,7 +74,7 @@ TEA 后端使用带前缀的箭头语法：
 | `target.<字段> <- dataset.<字段>` | 目标输入取自评测集字段。 |
 
 ```bash lines
-agentkit eval run --dataset qa-set --evaluator 相关性 --evaluator-version 0.0.1 --target my-agent \
+agentkit eval-legacy run --dataset qa-set --evaluator 相关性 --evaluator-version 0.0.1 --target my-agent \
   --map "evaluator.output <- target.actual_output" \
   --map "target.user_input <- dataset.question"
 ```
@@ -90,7 +92,7 @@ Coze 后端使用等号语法：
 建议首次运行前加 `--dry-run`，确认解析出的评测集版本、评估器版本、目标版本与字段映射无误：
 
 ```bash lines
-agentkit eval run \
+agentkit eval-legacy run \
   --dataset qa-set \
   --evaluator 相关性 \
   --evaluator-version 0.0.1 \
@@ -99,12 +101,12 @@ agentkit eval run \
 ```
 
 <Note>
-实验要求评测集有一个已提交的版本。未指定 `--dataset-version` 且评测集只有未提交草稿时，`eval run` 会在提交前自动发布一个版本；指定 `--dataset-version` 时会使用该版本。
+实验要求评测集有一个已提交的版本。未指定 `--dataset-version` 且评测集只有未提交草稿时，`eval-legacy run` 会在提交前自动发布一个版本；指定 `--dataset-version` 时会使用该版本。
 </Note>
 
-提交成功后返回实验 ID；TEA 后端还会返回 run ID。可用 [`eval experiment show`](/productions/agentkit-cli/preview/zh/commands/eval/experiment#eval-experiment-show) 跟踪：
+提交成功后返回实验 ID；TEA 后端还会返回 run ID。可用 [`eval-legacy experiment show`](/productions/agentkit-cli/preview/zh/commands/eval-legacy/experiment#eval-legacy-experiment-show) 跟踪：
 
 ```bash lines
-agentkit eval run --dataset qa-set --evaluator 相关性 --evaluator-version 0.0.1 --target my-agent --json
+agentkit eval-legacy run --dataset qa-set --evaluator 相关性 --evaluator-version 0.0.1 --target my-agent --json
 # → { "experimentId": "75901...", "runId": "75902...", "name": "qa-set-<timestamp>" }
 ```

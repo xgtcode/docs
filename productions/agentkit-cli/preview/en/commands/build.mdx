@@ -26,3 +26,5 @@ agentkit build --config-file agentkit.yaml --platform linux/amd64
 After a successful build, the CLI writes image id, image URL, build timestamp, or cloud build artifact state back to `agentkit.yaml`. If no Dockerfile exists, the CLI generates a default Dockerfile from the language, entry point, dependency file, and cloud provider.
 
 A successful build makes an image available for deployment; it does not update the runtime. Run `agentkit deploy` with the same configuration. Resolve dependency, Dockerfile, or registry-permission errors before rebuilding
+
+Source archives respect the project’s `.dockerignore`. Exclude local files that should stay outside the cloud build context before uploading.

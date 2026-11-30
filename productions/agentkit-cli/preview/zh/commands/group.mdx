@@ -6,7 +6,7 @@ en_link: "/productions/agentkit-cli/preview/en/commands/group"
 管理已有用户池中的用户组，支持创建、查询、修改描述和删除
 
 <Note>
-请先创建用户池并登录具有相应用户池管理权限的账号，所有操作均需指定 `--user-pool-id`。火山引擎与 BytePlus 使用各自的账号和区域，可通过全局 `--provider` 选择云厂商
+登录具有用户池管理权限的账号。省略 `--user-pool-id` 时使用账号默认用户池。火山引擎与 BytePlus 使用各自的账号和区域，可通过全局 `--provider` 选择云厂商
 </Note>
 
 ## 命令总览
@@ -24,7 +24,7 @@ en_link: "/productions/agentkit-cli/preview/en/commands/group"
 
 | 标志/参数 | 说明 | 默认值 |
 | --- | --- | --- |
-| `--user-pool-id <uid>` | 用户池 ID，必填 | 必填 |
+| `--user-pool-id <uid>` | 用户池 ID | 账号默认池 |
 | `--name <name>` | 名称，必填 | 必填 |
 | `--description <text>` | 描述 | — |
 | `-r, --region <region>` | 云区域，按云厂商与环境配置解析 | 云厂商与环境配置 |
@@ -41,7 +41,7 @@ agentkit group create --user-pool-id pool-example --name reviewers --description
 
 | 标志/参数 | 说明 | 默认值 |
 | --- | --- | --- |
-| `--user-pool-id <uid>` | 用户池 ID，必填 | 必填 |
+| `--user-pool-id <uid>` | 用户池 ID | 账号默认池 |
 | `--group-id <uid>` | 用户组 ID，必填 | 必填 |
 | `--description <text>` | 描述，必填 | 必填 |
 | `-r, --region <region>` | 云区域，按云厂商与环境配置解析 | 云厂商与环境配置 |
@@ -58,7 +58,7 @@ agentkit group update --user-pool-id pool-example --group-id group-example --des
 
 | 标志/参数 | 说明 | 默认值 |
 | --- | --- | --- |
-| `--user-pool-id <uid>` | 用户池 ID，必填 | 必填 |
+| `--user-pool-id <uid>` | 用户池 ID | 账号默认池 |
 | `--group-id <uid>` | 用户组 ID | — |
 | `--name <name>` | 名称 | — |
 | `--max-results <count>` | 每页数量，范围 `0`–`100`；`0` 使用服务端默认值 | 服务端默认值 |
@@ -83,7 +83,7 @@ agentkit group list --user-pool-id pool-example --max-results 20 --json
 
 | 标志/参数 | 说明 | 默认值 |
 | --- | --- | --- |
-| `--user-pool-id <uid>` | 用户池 ID，必填 | 必填 |
+| `--user-pool-id <uid>` | 用户池 ID | 账号默认池 |
 | `--group-id <uid>` | 用户组 ID，必填 | 必填 |
 | `-r, --region <region>` | 云区域，按云厂商与环境配置解析 | 云厂商与环境配置 |
 | `-y, --yes` | 跳过确认；非交互删除时必须指定 | `false` |

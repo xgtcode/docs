@@ -7,6 +7,230 @@ zh_link: "/productions/agentkit-cli/preview/zh/changelog"
 
 There are currently no unreleased public changes.
 
+## 0.57.4 - 2026-11-27
+
+
+| Module | Change | Reference |
+| --- | --- | --- |
+| Evaluation | The Eval API provides 36 operations. Existing TEA/Coze commands move to eval-legacy. The top-level dataset command retains its legacy behavior. | [eval workspace](/productions/agentkit-cli/preview/en/commands/eval/workspace) |
+| Datasets | Build datasets manually, from CSV or from trace and trajectory data. Publish fixed dataset revisions. | [eval dataset](/productions/agentkit-cli/preview/en/commands/eval/dataset) |
+| Evaluators | Create agent or Python evaluators for scoring and classification and save and publish evaluator versions. | [eval evaluator](/productions/agentkit-cli/preview/en/commands/eval/evaluator) |
+| Evaluation targets | Look up and validate runtimes, A2A Center registrations and custom HTTP targets. | [eval evaluation-target](/productions/agentkit-cli/preview/en/commands/eval/target) |
+| Experiments | Run Data or Inference experiments against fixed versions, inspect cases and export verifiable CSV snapshots. | [eval experiment](/productions/agentkit-cli/preview/en/commands/eval/experiment) |
+| IAM | IAM requests honor the configured endpoint scheme. HTTPS remains the default. | [config](/productions/agentkit-cli/preview/en/commands/config) |
+
+## 0.57.3 - 2026-11-24
+
+
+| Module | Change | Reference |
+| --- | --- | --- |
+| Migration | Coze imports can provision, reuse, override or skip knowledge bindings. Generated projects retrieve with the provider knowledge ID and Viking collection name. | [migrate](/productions/agentkit-cli/preview/en/commands/migrate) |
+
+## 0.57.2 - 2026-11-24
+
+
+| Module | Change | Reference |
+| --- | --- | --- |
+| Build and deployment | Registry instance lookup during launch uses the configured project filter. | [launch](/productions/agentkit-cli/preview/en/commands/launch) |
+
+## 0.57.1 - 2026-11-24
+
+
+| Module | Change | Reference |
+| --- | --- | --- |
+| Studio | Studio can open Devboxes and sandbox previews on the connected Mac and display its hostname and architecture. A rejected handshake stops reconnection. | [local](/productions/agentkit-cli/preview/en/commands/local) |
+
+## 0.57.0 - 2026-11-23
+
+
+| Module | Change | Reference |
+| --- | --- | --- |
+| Harness Infra | Manage Cloud-ECS environments, asynchronous image builds, Devbox lifecycles and command results. | [harness-infra-devbox](/productions/agentkit-cli/preview/en/commands/harness-infra-devbox) |
+| Harness Infra | The runtime command group creates, reads and deletes resources by runtime ID. | [harness-infra](/productions/agentkit-cli/preview/en/commands/harness-infra) |
+| Studio | On macOS, open the installed Orca app using a one-time launch URL. | [local](/productions/agentkit-cli/preview/en/commands/local) |
+
+## 0.56.9 - 2026-11-19
+
+
+| Module | Change | Reference |
+| --- | --- | --- |
+| Migration | Model requests from migrated apps carry a source identifier overridable with MODEL_AGENT_CLIENT_REQ_ID. | [migrate](/productions/agentkit-cli/preview/en/commands/migrate) |
+
+## 0.56.8 - 2026-11-17
+
+
+| Module | Change | Reference |
+| --- | --- | --- |
+| Migration | Coze migration expands plugin and tool mapping and records degraded capabilities in the delivery report. | [migrate](/productions/agentkit-cli/preview/en/commands/migrate) |
+| Skills | Recovery guidance includes the full command for overwriting locally modified skills. | [onboard](/productions/agentkit-cli/preview/en/commands/onboard) |
+
+## 0.56.7 - 2026-11-13
+
+
+| Module | Change | Reference |
+| --- | --- | --- |
+| Skills | List, read or selectively install bundled skills, including documentation, dependency and troubleshooting guides. | [onboard](/productions/agentkit-cli/preview/en/commands/onboard) |
+
+## 0.56.6 - 2026-11-11
+
+
+| Module | Change | Reference |
+| --- | --- | --- |
+| Product CLIs | Skill bundles omit manifest.json by default. Use --manifest to add integrity metadata. | [cli](/productions/agentkit-cli/preview/en/commands/cli) |
+
+## 0.56.5 - 2026-11-11
+
+
+| Module | Change | Reference |
+| --- | --- | --- |
+| Product CLIs | Generated skills call the installed CLI by default. Use --bundle-cli to ship a private copy. | [cli](/productions/agentkit-cli/preview/en/commands/cli) |
+
+## 0.56.4 - 2026-11-10
+
+
+| Module | Change | Reference |
+| --- | --- | --- |
+| Product CLIs | Scaffolded projects include instructions for building, invoking and packaging the generated CLI. | [cli](/productions/agentkit-cli/preview/en/commands/cli) |
+
+## 0.56.3 - 2026-11-10
+
+
+| Module | Change | Reference |
+| --- | --- | --- |
+| Product CLIs | Declare product commands, validate contracts, build, package and publish an npm distribution. | [cli](/productions/agentkit-cli/preview/en/commands/cli) |
+| Harness | APMPlus tracing on BytePlus uses the regional endpoint. | [harness](/productions/agentkit-cli/preview/en/commands/harness) |
+| Migration | Preserve migration artifacts that have passed remote validation. | [migrate](/productions/agentkit-cli/preview/en/commands/migrate) |
+
+## 0.56.2 - 2026-11-08
+
+
+| Module | Change | Reference |
+| --- | --- | --- |
+| Migration | Start remote migration jobs from exported Coze workflows and chatflows. | [migrate](/productions/agentkit-cli/preview/en/commands/migrate) |
+| Harness Infra | Scope infrastructure and session commands to a workspace. | [harness-infra](/productions/agentkit-cli/preview/en/commands/harness-infra) |
+
+## 0.56.1 - 2026-11-03
+
+
+| Module | Change | Reference |
+| --- | --- | --- |
+| Studio | Stop the local connection after the device binding is revoked. | [local](/productions/agentkit-cli/preview/en/commands/local) |
+| Migration | Resolve imports from Python projects with a src layout. | [migrate](/productions/agentkit-cli/preview/en/commands/migrate) |
+
+## 0.56.0 - 2026-11-02
+
+
+| Module | Change | Reference |
+| --- | --- | --- |
+| Studio | Connect a Mac to Studio and authorize Bash execution under the local user account. | [local](/productions/agentkit-cli/preview/en/commands/local) |
+| Harness | Override knowledge and sandbox settings for individual requests and scheduled tasks. | [harness](/productions/agentkit-cli/preview/en/commands/harness) |
+| Users | Look up an individual user by ID. | [user](/productions/agentkit-cli/preview/en/commands/user) |
+
+## 0.55.4 - 2026-10-30
+
+
+| Module | Change | Reference |
+| --- | --- | --- |
+| Harness | Capture generated artifacts in TOS and return expiring download links. | [harness](/productions/agentkit-cli/preview/en/commands/harness) |
+
+## 0.55.3 - 2026-10-28
+
+
+| Module | Change | Reference |
+| --- | --- | --- |
+| Harness Infra | Validate and apply declarative resources and create or reuse PG session stores. | [harness-infra](/productions/agentkit-cli/preview/en/commands/harness-infra) |
+| Load testing | Load-test Harness Infra targets through session events and SSE. | [loadtest](/productions/agentkit-cli/preview/en/commands/loadtest) |
+
+## 0.55.2 - 2026-10-26
+
+
+| Module | Change | Reference |
+| --- | --- | --- |
+| Load testing | Run Locust against a deployed runtime and export CSV, HTML and JSON reports. | [loadtest](/productions/agentkit-cli/preview/en/commands/loadtest) |
+
+## 0.55.1 - 2026-10-26
+
+
+| Module | Change | Reference |
+| --- | --- | --- |
+| Studio | Open sandbox previews with a local helper that handles occupied ports. | [local](/productions/agentkit-cli/preview/en/commands/local) |
+| Installation | Linux x64 uses a baseline-compatible binary and improved installation diagnostics. | [upgrade](/productions/agentkit-cli/preview/en/commands/upgrade) |
+| Authentication | Preserve the complete authorization URL when opening a browser on Windows. | [auth](/productions/agentkit-cli/preview/en/commands/auth) |
+
+## 0.54.9 - 2026-10-22
+
+
+| Module | Change | Reference |
+| --- | --- | --- |
+| Scheduled tasks | Clarify how to reference a model key from the environment in a scheduled task. | [harness-cronjob](/productions/agentkit-cli/preview/en/commands/harness-cronjob) |
+
+## 0.54.8 - 2026-10-21
+
+
+| Module | Change | Reference |
+| --- | --- | --- |
+| Harness Infra | Select dsh as the Harness execution loop. | [harness-infra](/productions/agentkit-cli/preview/en/commands/harness-infra) |
+
+## 0.54.7 - 2026-10-21
+
+
+| Module | Change | Reference |
+| --- | --- | --- |
+| Installation | Standalone releases bundle the executable with its required assets. | [upgrade](/productions/agentkit-cli/preview/en/commands/upgrade) |
+
+## 0.54.6 - 2026-10-21
+
+
+| Module | Change | Reference |
+| --- | --- | --- |
+| Release | Control whether recovery may delete and recreate a runtime. | [release](/productions/agentkit-cli/preview/en/commands/release) |
+| Build | Source archives honor project .dockerignore rules. | [build](/productions/agentkit-cli/preview/en/commands/build) |
+| Harness Infra | Create infrastructure and invoke sessions using shared configuration. | [harness-infra](/productions/agentkit-cli/preview/en/commands/harness-infra) |
+| Authentication | Device login supports a pending authorization step and handles polling timeouts. | [auth](/productions/agentkit-cli/preview/en/commands/auth) |
+
+## 0.54.5 - 2026-10-16
+
+
+| Module | Change | Reference |
+| --- | --- | --- |
+| Projects | Initialize, build and deploy VeADK Java projects. | [init](/productions/agentkit-cli/preview/en/commands/init) |
+
+## 0.54.4 - 2026-10-14
+
+
+| Module | Change | Reference |
+| --- | --- | --- |
+| Scheduled tasks | Deliver completion events to an HTTPS webhook. | [harness-cronjob](/productions/agentkit-cli/preview/en/commands/harness-cronjob) |
+| Identity providers | Configure OAuth identity providers for a user pool. | [identity-provider](/productions/agentkit-cli/preview/en/commands/identity-provider) |
+
+## 0.54.3 - 2026-10-10
+
+
+| Module | Change | Reference |
+| --- | --- | --- |
+| Environments | Create, inspect, update and delete standalone environment resources. | [environment-resource](/productions/agentkit-cli/preview/en/commands/environment-resource) |
+| Environments | Project-scoped env commands manage a provisioned EnvironmentResource. | [env](/productions/agentkit-cli/preview/en/commands/env) |
+| User pools | User, department and group operations can select the account default pool. Creating a user requires both a username and a display name. | [user](/productions/agentkit-cli/preview/en/commands/user) |
+
+## 0.54.2 - 2026-09-30
+
+
+| Module | Change | Reference |
+| --- | --- | --- |
+| Harness | Deploy an edited scaffolded project and configure OpenViking or a dedicated gateway. | [harness](/productions/agentkit-cli/preview/en/commands/harness) |
+
+## 0.54.1 - 2026-09-23
+
+
+| Module | Change | Reference |
+| --- | --- | --- |
+| Harness | Configure model credentials and override model settings per request. | [harness](/productions/agentkit-cli/preview/en/commands/harness) |
+| Scheduled tasks | Specify the user ID for scheduled tasks. | [harness-cronjob](/productions/agentkit-cli/preview/en/commands/harness-cronjob) |
+| Users | Manage group membership in batches and export a standard CSV import template. | [user](/productions/agentkit-cli/preview/en/commands/user) |
+| Runtime | Deployment preserves capacity values that were not explicitly set. Adjust capacity through config. | [config](/productions/agentkit-cli/preview/en/commands/config) |
+| Migration | Enable LLM Shield in migrated apps by supplying an App ID. | [migrate](/productions/agentkit-cli/preview/en/commands/migrate) |
+| Templates | Go templates now use Go 1.25. | [init](/productions/agentkit-cli/preview/en/commands/init) |
+
 ## 0.54.0 - 2026-09-17
 
 | Module | Changes | Link |
@@ -147,9 +371,9 @@ There are currently no unreleased public changes.
 ## 0.52.2 - 2026-08-14
 
 - [chat commands] [`chat`](/productions/agentkit-cli/preview/en/commands/chat) starts OAuth-bound conversations with shared Harnesses published through tenant login discovery aliases, with sessions isolated by verified user identity.
-- [eval commands] [eval backend](/productions/agentkit-cli/preview/en/commands/eval/backend) resolves Coze or TEA through the AgentKit evaluation gateway by default and provides `--cache-refresh` and `--verbose` for inspecting backend coordinates and troubleshooting TEA requests.
-- [eval commands] [dataset, evaluator, and target commands](/productions/agentkit-cli/preview/en/commands/eval/dataset) expand TEA evaluation support with dataset updates and versions, evaluator template details, draft updates and version submission, plus source evaluation target and target-version listing.
-- [eval commands] [`eval run`](/productions/agentkit-cli/preview/en/commands/eval/run) supports explicit TEA dataset versions, evaluator versions, source target types, and target versions, and returns the TEA run ID with the experiment ID.
+- [eval commands] [eval backend](/productions/agentkit-cli/preview/en/commands/eval-legacy/backend) resolves Coze or TEA through the AgentKit evaluation gateway by default and provides `--cache-refresh` and `--verbose` for inspecting backend coordinates and troubleshooting TEA requests.
+- [eval commands] [dataset, evaluator, and target commands](/productions/agentkit-cli/preview/en/commands/eval-legacy/dataset) expand TEA evaluation support with dataset updates and versions, evaluator template details, draft updates and version submission, plus source evaluation target and target-version listing.
+- [eval commands] [`eval run`](/productions/agentkit-cli/preview/en/commands/eval-legacy/run) supports explicit TEA dataset versions, evaluator versions, source target types, and target versions, and returns the TEA run ID with the experiment ID.
 - [Harness] [Harness configuration](/productions/agentkit-cli/preview/en/commands/harness) supports private networking, capacity, shared database sessions, and managed model egress for shared OAuth Harnesses, and verifies identity, image, and scaling bindings after deployment.
 - [invoke commands] [`invoke run`](/productions/agentkit-cli/preview/en/commands/invoke#custom_jwt-authentication) no longer reuses the login session `id_token` automatically for `custom_jwt` Runtimes; generic invocation now requires an explicit OAuth token through `--headers`, while shared OAuth Harness chat uses `chat`.
 - [Sandbox commands] [`sandbox create`](/productions/agentkit-cli/preview/en/commands/sandbox#sandbox-create) provides `--llm-shield-app-id` for enabling LLM Shield on `Skill` sandbox tools.

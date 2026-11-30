@@ -23,6 +23,8 @@ Every request includes default `user_id: agentkit_user` and `session_id: agentki
 
 | Flag / Argument | Description | Default |
 | --- | --- | --- |
+| `--use-login` | use a saved OIDC session for a compatible custom_jwt Runtime | Off |
+| `--profile <name>` | OIDC profile to use with --use-login (default: active profile) | — |
 | `[message]` | User message to send; mutually exclusive with `--payload`. | — |
 | `--config-file <path>` | Read a specific lifecycle config file; mutually exclusive with `--runtime-id` and `--endpoint`. | `agentkit.yaml` in the current directory |
 | `-p, --payload <json>` | JSON payload to send; use it for fields such as `state_delta` or JSON-RPC requests. | — |
@@ -92,7 +94,7 @@ agentkit invoke run --payload '{"jsonrpc":"2.0","method":"message/stream","param
 
 ## custom_jwt Authentication
 
-A `custom_jwt` Runtime requires the request to carry a user OAuth token. For Runtime access resolved through `--runtime-id` or the config file, the CLI does not automatically inject the login session's `id_token` into generic `invoke run` requests; pass `Authorization` explicitly through `--headers`.
+For a compatible `custom_jwt` runtime, select a saved OIDC session with `--use-login` or pass the token with `--headers`.
 
 ```bash lines
 agentkit login --identity-only <sso-address>
@@ -114,3 +116,7 @@ Identity-only login saves the OIDC session without creating AgentKit management 
 | Help flag reports an error | Use `agentkit invoke run --help`; `-h` means `--headers` for this command |
 
 `--show-reasoning` only displays reasoning fields present in the response; it does not make a model generate or disclose additional information
+
+```bash
+agentkit invoke run "Hello" --runtime-id "$RUNTIME_ID" --use-login
+```

@@ -6,7 +6,7 @@ en_link: "/productions/agentkit-cli/preview/en/commands/user"
 管理已有用户池中的用户，支持批量创建、精确查询、更新和删除
 
 <Note>
-请先创建用户池并登录具有相应用户池管理权限的账号，所有操作均需指定 `--user-pool-id`。火山引擎与 BytePlus 使用各自的账号和区域，可通过全局 `--provider` 选择云厂商
+登录具有用户池管理权限的账号。省略 `--user-pool-id` 时使用账号默认用户池。火山引擎与 BytePlus 使用各自的账号和区域，可通过全局 `--provider` 选择云厂商
 </Note>
 
 ## 命令总览
@@ -28,10 +28,10 @@ en_link: "/productions/agentkit-cli/preview/en/commands/user"
 
 | 标志/参数 | 说明 | 默认值 |
 | --- | --- | --- |
-| `--user-pool-id <uid>` | 用户池 ID，必填 | 必填 |
+| `--user-pool-id <uid>` | 用户池 ID | 账号默认池 |
 | `--file <path>` | JSON 用户文件，不能与逐用户参数同时使用 | — |
 | `--preferred-username <username>` | 用户名；创建时可重复传入，更新时不能为空 | — |
-| `--name <name>` | 名称 | — |
+| `--name <name>` | 每位用户必填一个显示名称 | — |
 | `--email <email>` | 邮箱地址 | — |
 | `--phone <phone>` | E.164 格式的电话号码 | — |
 | `--external-provider-id <id>` | 外部身份提供方 ID，创建时按用户顺序重复传入 | — |
@@ -49,10 +49,10 @@ agentkit user create --user-pool-id pool-example --preferred-username alice --na
 
 | 标志/参数 | 说明 | 默认值 |
 | --- | --- | --- |
-| `--user-pool-id <uid>` | 用户池 ID，必填 | 必填 |
+| `--user-pool-id <uid>` | 用户池 ID | 账号默认池 |
 | `--user-id <uid>` | 用户 ID，必填 | 必填 |
 | `--preferred-username <username>` | 新的用户名，不能为空 | — |
-| `--name <name>` | 名称 | — |
+| `--name <name>` | 显示名称，每位用户必填一个 | — |
 | `--email <email>` | 邮箱地址 | — |
 | `--phone <phone>` | E.164 格式的电话号码 | — |
 | `-r, --region <region>` | 云区域，按云厂商与环境配置解析 | 云厂商与环境配置 |
@@ -73,7 +73,7 @@ agentkit user update --user-pool-id pool-example --user-id user-example --name "
 
 | 标志/参数 | 说明 | 默认值 |
 | --- | --- | --- |
-| `--user-pool-id <uid>` | 用户池 ID，必填 | 必填 |
+| `--user-pool-id <uid>` | 用户池 ID | 账号默认池 |
 | `--user-id <uid>` | 用户 ID，必填 | 必填 |
 | `-r, --region <region>` | 云区域，按云厂商与环境配置解析 | 云厂商与环境配置 |
 | `-y, --yes` | 跳过确认；非交互删除时必须指定 | `false` |
@@ -90,10 +90,10 @@ agentkit user delete --user-pool-id pool-example --user-id user-example --yes
 
 | 标志/参数 | 说明 | 默认值 |
 | --- | --- | --- |
-| `--user-pool-id <uid>` | 用户池 ID，必填 | 必填 |
+| `--user-pool-id <uid>` | 用户池 ID | 账号默认池 |
 | `--email <email>` | 邮箱地址 | — |
 | `--preferred-username <username>` | 按用户名精确筛选 | — |
-| `--name <name>` | 名称 | — |
+| `--name <name>` | 显示名称，每位用户必填一个 | — |
 | `--max-results <count>` | 每页数量，范围 `0`–`100`；`0` 使用服务端默认值 | 服务端默认值 |
 | `--next-token <token>` | 上一页返回的分页令牌 | — |
 | `-r, --region <region>` | 云区域，按云厂商与环境配置解析 | 云厂商与环境配置 |
@@ -108,7 +108,7 @@ agentkit user list --user-pool-id pool-example --max-results 20 --json
 
 ## 批量创建文件
 
-创建 `users.json`，可使用数组或包含 `users` 数组的对象。每个用户必须有 `preferredUsername`，其余字段可省略
+创建 `users.json`，可使用数组或包含 `users` 数组的对象。每个用户必须填写 `preferredUsername` 和 `name`
 
 ```json title="users.json" lines
 {
@@ -134,3 +134,78 @@ agentkit user list --user-pool-id pool-example --preferred-username alice --json
 ```
 
 用户名用于查询与登录标识；后续更新、删除和部门成员操作应使用返回的用户 ID。列表为空时先核对用户池、区域与筛选字段，分页令牌只能用于继续相应列表查询
+
+批量成员操作每次可处理 1–100 人，按用户返回结果。CSV 导入可先导出模板，填写后执行 `agentkit user import --file users.csv`。
+
+## user get
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--user-pool-id <uid>` | 用户池 ID，省略时使用当前账号的默认用户池 | 账号默认池 |
+| `--user-id <uid>` | 用户 ID，批量成员操作可重复指定 | — |
+| `-r, --region <region>` | API 调用地域 | — |
+| `--json` | 输出 JSON | 未启用 |
+
+```bash
+agentkit user get --user-id "$USER_ID" --json
+```
+
+## user import
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--user-pool-id <uid>` | 用户池 ID，省略时使用当前账号的默认用户池 | 账号默认池 |
+| `--file <path>` | 待导入的 CSV 文件，与 --users-base64 互斥 | — |
+| `--users-base64 <b64>` | Base64 编码的 CSV 内容，与文件互斥 | — |
+| `--content-type <type>` | 导入格式，仅支持 CSV | — |
+| `--show-template` | 输出标准 CSV 表头和示例行 | 未启用 |
+| `--output <path>` | 将模板写入指定路径 | — |
+| `-r, --region <region>` | API 调用地域 | — |
+| `--json` | 输出 JSON | 未启用 |
+
+```bash
+agentkit user import --show-template --output users.csv
+```
+
+## user add-to-group
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--user-pool-id <uid>` | 用户池 ID，省略时使用当前账号的默认用户池 | 账号默认池 |
+| `--group-id <uid>` | 用户组 ID | — |
+| `--user-id <uid>` | 用户 ID，批量成员操作可重复指定 | — |
+| `-r, --region <region>` | API 调用地域 | — |
+| `--json` | 输出 JSON | 未启用 |
+
+```bash
+agentkit user add-to-group --group-id "$GROUP_ID" --user-id "$USER_ID"
+```
+
+## user remove-from-group
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--user-pool-id <uid>` | 用户池 ID，省略时使用当前账号的默认用户池 | 账号默认池 |
+| `--group-id <uid>` | 用户组 ID | — |
+| `--user-id <uid>` | 用户 ID，批量成员操作可重复指定 | — |
+| `-r, --region <region>` | API 调用地域 | — |
+| `--json` | 输出 JSON | 未启用 |
+
+```bash
+agentkit user remove-from-group --group-id "$GROUP_ID" --user-id "$USER_ID"
+```
+
+## user change-group
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--user-pool-id <uid>` | 用户池 ID，省略时使用当前账号的默认用户池 | 账号默认池 |
+| `--origin-group-id <uid>` | 用户当前所属的组 ID | — |
+| `--target-group-id <uid>` | 目标用户组 ID | — |
+| `--user-id <uid>` | 用户 ID，批量成员操作可重复指定 | — |
+| `-r, --region <region>` | API 调用地域 | — |
+| `--json` | 输出 JSON | 未启用 |
+
+```bash
+agentkit user change-group --origin-group-id "$OLD_GROUP_ID" --target-group-id "$NEW_GROUP_ID" --user-id "$USER_ID"
+```

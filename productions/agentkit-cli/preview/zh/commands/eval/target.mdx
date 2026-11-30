@@ -1,49 +1,120 @@
 ---
-title: "管理评测目标"
+title: "评测目标"
 en_link: "/productions/agentkit-cli/preview/en/commands/eval/target"
 ---
 
-`eval target` 命令组用于查看 TEA 评测平台中的源评测目标及其版本。评测目标通常对应已部署的 Runtime；`eval run` 会用目标 ID 或名称解析该对象，并可按版本提交实验。
+推理实验可调用运行时、A2A Center 注册资源或自定义 HTTP 服务。选择目标时按资源来源填写类型，使用 A2A 传输的运行时仍使用 Runtime 来源。
 
-<Note>
-`eval target` 仅支持 TEA 评测后端。当前默认目标类型为 `101`，即标准的 Volcengine 源评测目标类型。
-</Note>
+先选择[评测工作空间](/productions/agentkit-cli/preview/zh/commands/eval/workspace)，将其 ID 赋给 `WORKSPACE_ID`。示例中的资源 ID 和修订使用同一空间返回的实际值。
 
-## eval target list
-
-列出源评测目标，可按名称片段筛选。
-
-| 标志/参数 | 说明 | 默认值 |
+| 资源 | 查询来源 | 实验引用 |
 | --- | --- | --- |
-| `--target-type <n>` | 目标类型。 | `101` |
-| `--name <name>` | 按名称片段筛选。 | — |
-| `-r, --region <region>` | Volcengine 区域。 | 环境变量 |
-| `--json` | 输出原始 JSON。 | `false` |
+| Runtime | Runtime | RuntimeAgent |
+| A2A Center | A2ACenter | A2AAgent |
+| Custom HTTP | Custom | CustomHttpAgent |
 
-```bash lines
-agentkit eval target list --name my-agent
-```
+## eval evaluation-target create
 
-## eval target version-list
+保存自定义 HTTP 目标的 POST 连接。
 
-列出某个源评测目标的版本。未在 `eval run` 中指定 `--target-version` 时，CLI 会从该版本列表中选择最新版本。
-
-| 标志/参数 | 说明 | 默认值 |
+| 选项 | 说明 | 默认值 |
 | --- | --- | --- |
-| `--source-target-id <id>` | 源评测目标 ID（必填）。 | — |
-| `--target-type <n>` | 目标类型。 | `101` |
-| `-r, --region <region>` | Volcengine 区域。 | 环境变量 |
-| `--json` | 输出原始 JSON。 | `false` |
+| `--connection-endpoint <value>` | 自定义目标的 HTTP(S) 调用地址 | — |
+| `--header <value>` | 自定义 HTTP 目标必填。用 Base64 编码 UTF-8 JSON 请求头对象，空对象为 e30= | — |
+| `--input-path <value>` | 将输入放入 HTTP 请求体的位置，根路径为 $ | $ |
+| `--input-schema <value>` | 请求体的 JSON Schema 文本，使用 Draft 2020-12 | — |
+| `--response-mode <value>` | HTTP 目标的响应模式 `NonStreaming`, `Sse` | — |
+| `--rpm <number>` | 每分钟最大请求数，正整数 | — |
+| `--timeout-seconds <number>` | 目标调用超时秒数 | — |
+| `--description <value>` | 资源或版本的说明 | — |
+| `--dry-run [boolean]` | 向服务端预检，成功时不写入资源 | false |
+| `--name <value>` | 资源名称 | 自动生成 |
+| `--workspace-id <value>` | 获授权的评测工作空间 ID。必填。 | — |
 
-```bash lines
-agentkit eval target version-list --source-target-id <source-target-id>
+```bash
+agentkit eval evaluation-target create --json --workspace-id "$WORKSPACE_ID" \
+  --name answers-http --connection-endpoint "$TARGET_ENDPOINT" --header e30= \
+  --response-mode NonStreaming
 ```
 
-开始前运行 `agentkit eval backend` 确认当前账号使用 TEA，并确保目标已在该工作区中可见。`version-list` 的源目标 ID 来自 `target list`，不是评测实验 ID
+## eval evaluation-target delete
 
-```bash lines
-agentkit eval target list --name my-agent --json
-agentkit eval target version-list --source-target-id <source-target-id> --json
+删除已保存的自定义 HTTP 目标。
+
+<Warning>
+实际删除会移除指定工作空间内的资源或样例。执行前核对 ID 和修订。
+</Warning>
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--dry-run [boolean]` | 向服务端预检，成功时不写入资源 | false |
+| `--evaluation-target-id <value>` | 已保存的自定义 HTTP 目标 ID。必填。 | — |
+| `--workspace-id <value>` | 获授权的评测工作空间 ID。必填。 | — |
+| `-y, --yes` | 跳过删除确认。非交互删除时必填，支持预检的操作在预检时免确认 | false |
+
+```bash
+agentkit eval evaluation-target delete --json --workspace-id "$WORKSPACE_ID" \
+  --evaluation-target-id "$EVALUATION_TARGET_ID" --dry-run
 ```
 
-记录返回的目标版本，提交实验时通过 `--target-version` 固定版本，避免“最新版本”随部署变化。列表无匹配时先检查后端、工作区和目标名称，不应改用其他资源的 ID
+## eval evaluation-target get
+
+查询指定版本的运行时、A2A Center 资源或已保存的自定义 HTTP 目标。运行时缺少适用配置时，查询会实际调用目标，并保存成功探测的配置。
+
+<Warning>
+此操作可能调用目标服务或消耗评测资源，产生相应费用。
+</Warning>
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--evaluation-target-id <value>` | 已保存的自定义 HTTP 目标 ID | — |
+| `--target-id <value>` | 运行时或 A2A Center 的来源资源 ID | — |
+| `--source-type <value>` | 数据或目标的来源类型 `Runtime`, `A2ACenter`, `Custom` | — |
+| `--target-version <value>` | 平台资源的精确版本。运行时使用规范十进制 i32 字符串，可为 0 | — |
+| `--workspace-id <value>` | 获授权的评测工作空间 ID。必填。 | — |
+
+```bash
+agentkit eval evaluation-target get --json --workspace-id "$WORKSPACE_ID" \
+  --source-type Runtime --target-id "$RUNTIME_ID" --target-version 0
+```
+
+## eval evaluation-target list
+
+列出已保存的自定义 HTTP 目标。
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--names <value...>` | 按资源名称筛选 | — |
+| `--evaluation-target-ids <value...>` | 按自定义目标 ID 筛选 | — |
+| `--page-number <number>` | 页码，从 1 开始 | 1 |
+| `--page-size <number>` | 每页条数，范围 1–100 | 10 |
+| `--workspace-id <value>` | 获授权的评测工作空间 ID。必填。 | — |
+
+```bash
+agentkit eval evaluation-target list --json --workspace-id "$WORKSPACE_ID" --page-number 1
+```
+
+## eval evaluation-target validate
+
+验证目标连通性。退出码为零时仍需检查 `Result.Validation.Status`，通过为 `Passed`，失败时查看 `Failure.Code`。
+
+<Warning>
+此操作可能调用目标服务或消耗评测资源，产生相应费用。
+</Warning>
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--evaluation-target-id <value>` | 已保存的自定义 HTTP 目标 ID | — |
+| `--target-revision <value>` | 验证自定义目标时必填。从查询结果的 CustomTargetReference.Revision 读取 | — |
+| `--target-id <value>` | 运行时或 A2A Center 的来源资源 ID | — |
+| `--input-path <value>` | 将输入放入 HTTP 请求体的位置，根路径为 $ | — |
+| `--response-mode <value>` | HTTP 目标的响应模式 `NonStreaming`, `Sse` | — |
+| `--source-type <value>` | 数据或目标的来源类型 `Runtime`, `A2ACenter`, `Custom` | — |
+| `--timeout-seconds <number>` | 目标调用超时秒数 | — |
+| `--target-version <value>` | 平台资源的精确版本。运行时使用规范十进制 i32 字符串，可为 0 | — |
+| `--workspace-id <value>` | 获授权的评测工作空间 ID。必填。 | — |
+
+```bash
+agentkit eval evaluation-target validate --json --workspace-id "$WORKSPACE_ID" \
+  --source-type Runtime --target-id "$RUNTIME_ID" --target-version 0
+```

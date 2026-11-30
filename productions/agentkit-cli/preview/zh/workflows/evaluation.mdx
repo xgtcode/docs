@@ -1,138 +1,98 @@
 ---
-title: "评测闭环"
+title: "运行评测并导出报告"
 en_link: "/productions/agentkit-cli/preview/en/workflows/evaluation"
 ---
 
-评测把「开发 → 部署 → 评测 → 调优」的闭环补齐：用一份固定的评测集与一个或多个评估器，对已部署的运行时打分，再依据量化结果迭代。本页以一个问答智能体为例，走通从初始化项目到看到评测结果的完整流程。各命令的详细用法见[查看评测后端](/productions/agentkit-cli/preview/zh/commands/eval/backend)、[管理评测集](/productions/agentkit-cli/preview/zh/commands/eval/dataset)、[管理评估器](/productions/agentkit-cli/preview/zh/commands/eval/evaluator)、[管理评测目标](/productions/agentkit-cli/preview/zh/commands/eval/target)、[运行评测实验](/productions/agentkit-cli/preview/zh/commands/eval/run)与[查看实验与结果](/productions/agentkit-cli/preview/zh/commands/eval/experiment)。
+用已发布的数据集和 Python 评估器，对一组已有答案评分，并导出可核验的 CSV 报告。这个例子使用 Data 模式，无需部署运行时。
 
-<Note>
-开始前请确认已配置火山引擎 AK/SK，或已通过 `agentkit login` 获取有效的短期 STS 凭证。评测能力当前处于 Preview 阶段，CLI 会先解析当前账号使用的 Coze 或 TEA 评测后端；可用 `agentkit eval backend` 查看解析结果。
-</Note>
+准备有评测权限的账号、Bash 和 jq。使用能够访问目标账号的 CLI 凭据，将主账号 ID 赋给 `ACCOUNT_ID`。在同一个 Bash 会话和工作目录中依次执行示例。
+
+## 选择工作空间
+
+```bash
+agentkit eval workspace list --account-id "$ACCOUNT_ID" --json | jq -r '.Result.EvalWorkspaces[].Id'
+```
+从结果中选择获授权的工作空间，将其 ID 赋给 `WORKSPACE_ID`。以下资源在该空间创建。
+
+## 创建并发布数据集
 
 <Warning>
-上传用例会将输入与参考答案存入评测平台，正式实验会调用目标智能体和评判模型，并可能产生费用。使用允许上传的评测数据；`--dry-run` 只核对配置，仍会连接后端解析资源，但不会提交实验或自动发布评测集版本
+上传的样例会保存在评测工作空间。请使用已获准用于评测的数据。
 </Warning>
 
-## 端到端流程
-
-<Steps>
-  <Step title="初始化并部署智能体">
-    按[高代码智能体](/productions/agentkit-cli/preview/zh/workflows/high-code)完成项目初始化、模型配置和部署，并将应用命名为 `qa-agent`；也可使用已有的可调用 Runtime。以下命令确认目标和评测后端
-
-    ```bash lines
-    agentkit runtime show qa-agent
-    agentkit invoke run "你好" --runtime-id "<qa-agent runtime ID>"
-    agentkit eval backend
-    ```
-
-    替换实际 Runtime ID。本文后续示例按 TEA 后端展示；Coze 与 TEA 的可用模板和版本要求不同，应以当前账号返回结果为准
-  </Step>
-
-  <Step title="创建评测集并添加用例">
-    评测集是实验的数据来源。先用 `input` 与 `reference_output` 两个字段创建评测集，再逐条或批量添加用例：
-
-    ```bash lines
-    agentkit eval dataset create --name qa-set --schema "input,reference_output"
-
-    # 逐条添加
-    agentkit eval dataset add qa-set \
-      --field "input=法国的首都是？" \
-      --field "reference_output=巴黎"
-
-    # 或从 JSON 文件批量添加
-    agentkit eval dataset add qa-set --file cases.json
-    ```
-
-    `cases.json` 为一个由 `{字段: 值}` 组成的数组：
-
-    ```json cases.json lines
-    [
-      { "input": "法国的首都是？", "reference_output": "巴黎" },
-      { "input": "水的化学式是？", "reference_output": "H2O" }
-    ]
-    ```
-
-    添加后用 `agentkit eval dataset show qa-set` 核对用例。
-  </Step>
-
-  <Step title="创建评估器">
-    评估器是负责打分的评判模型。从预置模板派生，并指定自己的方舟模型端点：
-
-    ```bash lines
-    # 查看预置模板
-    agentkit eval evaluator template list
-
-    # 从「相关性」模板派生，换成自己的模型端点
-    agentkit eval evaluator create \
-      --name 相关性 \
-      --from-template "<template name from list>" \
-      --model ep-xxxxxxxx
-    ```
-
-    TEA 后端提交实验时需要指定评估器版本。将模板占位符替换为列表返回的实际名称；创建或更新草稿后，提交版本。Coze 用户跳过此步骤，并从后续命令中移除 `--evaluator-version 0.0.1`：
-
-    ```bash lines
-    agentkit eval evaluator version submit 0.0.1 --evaluator 相关性
-    ```
-  </Step>
-
-  <Step title="运行实验">
-    将评测集、评估器与目标运行时提交为一次实验。首次运行建议先加 `--dry-run`，确认解析出的评测集版本、评估器版本、目标与字段映射无误：
-
-    ```bash lines
-    # 先核对
-    agentkit eval run --dataset qa-set --evaluator 相关性 --evaluator-version 0.0.1 --target qa-agent --dry-run
-
-    # 正式提交
-    agentkit eval run --dataset qa-set --evaluator 相关性 --evaluator-version 0.0.1 --target qa-agent
-    # → 返回实验 ID，例如 75901...
-    ```
-
-    <Note>
-      在 Coze 后端上可以省略 `--evaluator-version`；在 TEA 后端上必须为每个 `--evaluator` 传入一个对应的 `--evaluator-version`。如需确认可用目标版本，先运行 `agentkit eval target version-list --source-target-id <source-target-id>`。
-    </Note>
-  </Step>
-
-  <Step title="查看结果">
-    用返回的实验 ID 查看汇总分数与逐条结果：
-
-    ```bash lines
-    # 状态与加权总分、各评估器平均分
-    agentkit eval experiment show 75901xxxxxxxxxxxxx
-
-    # 逐条结果：每条用例、目标输出与各评估器的分数和理由
-    agentkit eval experiment results 75901xxxxxxxxxxxxx
-    ```
-  </Step>
-
-  <Step title="迭代">
-    根据结果改进智能体的提示词、工具或模型，重新部署后，以相同的评测集与评估器再次运行实验，对比两次的汇总分与逐条结果，判断改动是提升还是回退：
-
-    ```bash lines
-    agentkit launch
-    agentkit eval run --dataset qa-set --evaluator 相关性 --evaluator-version 0.0.1 --target qa-agent
-    ```
-  </Step>
-</Steps>
-
-## 纳入持续集成
-
-评测命令无需浏览器登录，且均支持 `--json`，可直接编排进 CI 流水线：`eval run` 返回的 `experimentId` 可传给 `eval experiment show` 或 `results`。
-
-```bash lines
-# 一个可放入 CI 的最小闭环示例
+```bash
 set -euo pipefail
-experiment_id=$(agentkit eval run --dataset qa-set --evaluator 相关性 --evaluator-version 0.0.1 --target qa-agent --json | jq -er .experimentId)
-agentkit eval experiment show "$experiment_id" --json
+created=$(agentkit eval dataset create --workspace-id "$WORKSPACE_ID" --name answer-samples \
+  --fields '[{"Name":"answer","Type":"String","Required":true}]' --json)
+DATASET_ID=$(jq -er '.Result.DatasetId' <<< "$created")
+schema_rev=$(jq -er '.Result.Version.Schema.Revision' <<< "$created")
+
+agentkit eval dataset item batch-create --workspace-id "$WORKSPACE_ID" --dataset-id "$DATASET_ID" \
+  --expected-schema-revision "$schema_rev" --items '[{"Data":[{"Key":"answer","Type":"String","Value":"Paris"}]}]'
+latest=$(agentkit eval dataset get --workspace-id "$WORKSPACE_ID" --dataset-id "$DATASET_ID" --version-type Latest --json)
+jq -e '.Result.Dataset.CanPublish' <<< "$latest"
+data_rev=$(jq -er '.Result.Dataset.Version.Revision' <<< "$latest")
+DATASET_RELEASE_ID=$(agentkit eval dataset version publish --workspace-id "$WORKSPACE_ID" \
+  --dataset-id "$DATASET_ID" --expected-revision "$data_rev" --version-name answers-v1 --json | jq -er '.Result.Version.VersionId')
+```
+写入样例使用结构修订。发布使用写入后重新读取的内容修订，实验使用发布返回的固定版本 ID。
+
+## 发布 Python 评估器
+
+将以下代码保存为 `judge.py`。该评估器检查答案是否非空，输出分数、标签和判定理由。
+
+```python
+def evaluate(answer):
+    if answer.strip():
+        return {"score": 1, "label": "present", "reason": "Answer contains text."}
+    return {"score": 0, "label": "empty", "reason": "Answer contains no text."}
 ```
 
-上面的 CI 示例只提交实验并读取一次状态，不等待所有用例完成，也没有设置质量门槛。需要阻断发布时，应继续查询至终态，再依据实际分数和用例失败情况决定流水线结果；不要将拿到实验 ID 当作评测通过
+```bash
+judge=$(agentkit eval evaluator create --workspace-id "$WORKSPACE_ID" --name answer-check \
+  --evaluator-type Code --evaluation-type ScoreEvaluation --code "$(cat judge.py)" \
+  --input-variables '[{"name":"answer","property":{"type":"string"},"required":true}]' --json)
+EVALUATOR_ID=$(jq -er '.Result.EvaluatorVersion.EvaluatorId' <<< "$judge")
+judge_rev=$(jq -er '.Result.EvaluatorVersion.Revision' <<< "$judge")
+EVALUATOR_RELEASE_ID=$(agentkit eval evaluator version publish --workspace-id "$WORKSPACE_ID" \
+  --evaluator-id "$EVALUATOR_ID" --expected-revision "$judge_rev" --version-name judge-v1 --json | jq -er '.Result.EvaluatorVersion.VersionId')
+```
 
-## 实践建议
+## 创建并启动实验
 
-- **固定评测集**：以同一份评测集贯穿多次迭代，结果才可横向对比。评测集稳定后再改动智能体。
-- **只放稳定的输入与参考答案**：评测集一般只需 `input` 与 `reference_output`。模型的实际输出由被评测的目标在实验中产生，不应写入评测集。
-- **优先从预置模板派生评估器**：`evaluator template list` 提供了成熟的评分标准，克隆后换成自己的评判模型即可，无需从零编写。
-- **评判模型要足够强**：以 `--model` 指定一个能力足够的方舟端点，能力偏弱的模型打分噪声较大。
-- **多评估器加权**：一次 `eval run` 可传入多个 `--evaluator`，从相关性、完整性等多个维度打分。
-- **确认目标运行时在线**：`--target` 必须指向一个已部署且可响应的运行时，否则用例会执行失败。当结果中用例失败却无实验级错误时，通常是目标运行时未正常响应，而非评测配置问题。
+将数据集字段 `answer` 映射到评估器的同名参数。在实验配置中固定两个 Release，以便复用相同输入和评分规则。
+
+<Warning>
+启动实验会消耗评测资源。使用智能体评估器或推理模式时，还会调用模型或目标服务，可能产生费用。
+</Warning>
+
+```bash
+jq -n --arg eid "$EVALUATOR_ID" --arg vid "$EVALUATOR_RELEASE_ID" \
+  '[{EvaluatorId:$eid,VersionId:$vid,FieldMappings:[{SourceField:"answer",TargetFieldName:"answer"}]}]' > evaluators.json
+EXPERIMENT_ID=$(agentkit eval experiment create --workspace-id "$WORKSPACE_ID" --name answer-quality \
+  --evaluation-mode Data --dataset-id "$DATASET_ID" --dataset-version-id "$DATASET_RELEASE_ID" \
+  --evaluators @evaluators.json --run-now false --json | jq -er '.Result.ExperimentId')
+RUN_ID=$(agentkit eval experiment run start --workspace-id "$WORKSPACE_ID" \
+  --experiment-id "$EXPERIMENT_ID" --json | jq -er '.Result.Run.RunId')
+run_args=(--workspace-id "$WORKSPACE_ID" --experiment-id "$EXPERIMENT_ID" --run-id "$RUN_ID")
+```
+
+## 检查结果并导出 CSV
+
+```bash
+report=$(agentkit eval experiment run report "${run_args[@]}" --json)
+jq '.Result | {status: .Run.Status, partial: .IsPartial}' <<< "$report"
+agentkit eval experiment run case list "${run_args[@]}" --json
+```
+按间隔重新查询，直到状态为 `Succeeded`、`Failed` 或 `Stopped`，且 `IsPartial` 为 `false`。使用样例 ID 和 `experiment run case get` 检查各项评分。失败的执行也可以导出报告。
+
+```bash
+jq -e '.Result | (.IsPartial == false) and (.Run.Status | IN("Succeeded", "Failed", "Stopped"))' <<< "$report" > /dev/null
+export_dir=$(mktemp -d)
+agentkit eval experiment run export-report "${run_args[@]}" --client-token answer-report --json > "$export_dir/export.json"
+jq -e '.Result.IsPartial == false' "$export_dir/export.json" > /dev/null
+curl --fail --silent --show-error --location "$(jq -er '.Result.DownloadUrl' "$export_dir/export.json")" -o "$export_dir/report.csv"
+test "$(wc -c < "$export_dir/report.csv" | tr -d ' ')" = "$(jq -er '.Result.FileSize' "$export_dir/export.json")"
+(cd "$export_dir" && printf '%s  report.csv\n' "$(jq -er '.Result.SHA256' export.json)" | shasum -a 256 -c -)
+```
+上述下载和校验需要 curl 和 shasum。请在 `ExpiresAt` 前下载，妥善保管含限时下载链接的响应。校验成功后，`report.csv` 即为此次执行的快照。

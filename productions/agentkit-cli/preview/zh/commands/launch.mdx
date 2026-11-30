@@ -15,6 +15,7 @@ en_link: "/productions/agentkit-cli/preview/en/commands/launch"
 
 | 标志/参数 | 说明 | 默认值 |
 | --- | --- | --- |
+| `--recreate-runtime <yes\|no>` | 需要替换运行时时是否允许删除并重建 | — |
 | `--config-file <path>` | 生命周期配置文件路径。 | `agentkit.yaml` |
 | `--platform <platform>` | 构建平台；传入 `auto` 时由 CLI 自动选择。 | `auto` |
 | `--preflight-mode <mode>` | 预检行为：`prompt`、`fail`、`warn` 或 `skip`。 | 全局配置 `defaults.preflight_mode`，未配置时为 `prompt` |
@@ -33,3 +34,13 @@ agentkit invoke run "hello"
 ```
 
 无人值守发布建议使用 `--preflight-mode fail`；`warn` 和 `skip` 不会补齐缺失的服务授权，后续构建或部署仍可能失败
+
+<Warning>
+恢复发布需要替换运行时时，`--recreate-runtime yes` 允许删除并重建运行时。交互确认默认选择否。自动化中可用 `--recreate-runtime no` 保留现有运行时。
+</Warning>
+
+```bash
+agentkit launch --recreate-runtime no
+```
+
+云构建在配置的项目范围内查找容器镜像仓库实例。若查不到已有实例，请先检查 `project_name` 与仓库所属项目是否一致。

@@ -32,3 +32,5 @@ agentkit update --json
 <Note>
 The upgrade runs the install script from the official release channel (equivalent to `wget -qO- <release>/install.sh | sh`). If the release channel is unreachable, the check fails. Restore connectivity, rerun `--check`, and then follow the printed installation command.
 </Note>
+
+Standalone distributions include their runtime dependencies and templates. Linux x64 uses a baseline-compatible build. Installation failures report the platform, architecture and recovery command.

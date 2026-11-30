@@ -15,6 +15,7 @@ Without a subcommand, `release` runs the full pipeline. If `.agentkit/agentkit.y
 
 | Flag / Argument | Description | Default |
 | --- | --- | --- |
+| `--recreate-runtime <yes\|no>` | whether to delete and recreate the Runtime when recovery needs replacement (default: ask, No) | — |
 | `-n, --name <name>` | Runtime or app name used during config. | Current directory name |
 | `-r, --region <region>` | Cloud region used during config. | Provider default region |
 | `-p, --project <name>` | AgentKit project. | `default` |
@@ -30,8 +31,6 @@ Without a subcommand, `release` runs the full pipeline. If `.agentkit/agentkit.y
 ```bash lines
 agentkit release --name my-agent --region cn-beijing --project default
 ```
-
-
 
 `--json` is only for managed Sidecar releases where `.agentkit/agentkit.yaml` resolves a `harness_sidecar` configuration. Using this flag with a standard release configuration returns a failure result. Output is newline-delimited JSON with `progress`, `runtime`, and terminal `result` events, so Studio or CI can render build, deploy, and publish status by phase.
 
@@ -105,3 +104,11 @@ Managed Sidecar supports Beijing deployments, private-only gateway bindings, and
 Scaffolding writes local files only. A successful `release build` produces an artifact; a successful `release apply` completes publication. Finally, inspect `agentkit runtime show <name>` and verify a real call. If a messaging proxy or frontend step fails, inspect runtimes and functions already created rather than assuming the entire flow left no resources
 
 `release config --force` overwrites generated release configuration and the applicable Dockerfile. Save custom fields and changes before regenerating
+
+<Warning>
+When recovery requires a replacement, `--recreate-runtime yes` allows deletion and recreation of the runtime. The prompt defaults to No. Use `--recreate-runtime no` to retain the existing runtime in automation.
+</Warning>
+
+```bash
+agentkit release --recreate-runtime no
+```

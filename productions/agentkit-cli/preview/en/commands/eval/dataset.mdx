@@ -1,222 +1,264 @@
 ---
-title: "Manage datasets"
+title: "Evaluation datasets"
 zh_link: "/productions/agentkit-cli/preview/zh/commands/eval/dataset"
 ---
 
-The `eval dataset` command group manages evaluation sets: list, show, create, update, and delete datasets, add or remove cases, and manage TEA dataset versions. A dataset is the data source for an experiment; its fields, such as `input` and `reference_output`, are mapped to the evaluation target and evaluator during [`eval run`](/productions/agentkit-cli/preview/en/commands/eval/run).
+Build a dataset from manual cases, a CSV or observability data. Edit items in Latest and publish a fixed release for experiments.
 
-<Note>
-These subcommands are also available as top-level aliases, so the `eval` prefix may be omitted: `agentkit eval dataset list` is equivalent to `agentkit dataset list`. The examples below use the shorter `agentkit dataset ...` form. `--project` applies only to the Coze evaluation backend; the TEA backend ignores it.
-</Note>
+First select [an evaluation workspace](/productions/agentkit-cli/preview/en/commands/eval/workspace) and set `WORKSPACE_ID` to its ID. Use resource IDs and revisions returned in that workspace. For the complete example files and variable assignments, see [Run an evaluation and export its report](/productions/agentkit-cli/preview/en/workflows/evaluation).
 
-Run `agentkit eval backend` first to confirm the backend and workspace. Adding cases writes to a remote dataset; exclude user data that is not approved for evaluation
+The CSV example reads `cases.csv` in the current directory. For batch deletion, save an array of objects with `ItemId` and `ExpectedRevision` in `items-to-delete.json`. Use the current Latest item revision for each entry. The real-time import example requires access to an APMPlus workspace and its agent key.
 
-### Group options
+## eval dataset create
 
-Place these options between `dataset` and its subcommand. They also apply to `eval dataset`:
+Create a manual dataset and define its fields.
 
-| Flag / argument | Description | Default |
+| Option | Description | Default |
 | --- | --- | --- |
-| `--cache-refresh` | Bypass local cache and refresh evaluation backend data | `false` |
-| `--verbose` | Print full TEA requests to stderr with the session cookie masked; business content may remain in logs | `false` |
+| `--description <value>` | Resource or version description | — |
+| `--fields <json\|@file\|->` | Ordered fields with Name, Type, boolean Required and optional Description. The default schema has required input:String, reference_output:String and trajectory:ATIF | — |
+| `--name <value>` | Resource name. Required. | — |
+| `--tags <value...>` | Space-separated tags | — |
+| `--workspace-id <value>` | Authorized evaluation workspace ID. Required. | — |
 
-```bash lines
-agentkit dataset --cache-refresh list
+```bash
+agentkit eval dataset create --json --workspace-id "$WORKSPACE_ID" --name answers \
+  --fields '[{"Name":"answer","Type":"String","Required":true}]'
 ```
 
-## dataset list
+## eval dataset item batch-create
 
-List evaluation datasets.
+Append cases to Latest. Use `Result.Version.Schema.Revision` from creation or `Result.Dataset.Version.Schema.Revision` from `dataset get`.
 
-| Flag / Argument | Description | Default |
+| Option | Description | Default |
 | --- | --- | --- |
-| `-r, --region <region>` | Volcengine region. | Auto-detect |
-| `-p, --project <name>` | Coze project name; ignored on TEA. | `default` |
-| `--json` | Output raw JSON. | `false` |
+| `--dataset-id <value>` | Dataset ID in the workspace. Required. | — |
+| `--expected-schema-revision <value>` | Exact schema revision of Latest. Required. | — |
+| `--items <json\|@file\|->` | Cases with Data arrays. Match each Key and Type to the schema and use native JSON values. Required. | — |
+| `--workspace-id <value>` | Authorized evaluation workspace ID. Required. | — |
 
-```bash lines
-agentkit dataset list
+```bash
+agentkit eval dataset item batch-create --json --workspace-id "$WORKSPACE_ID" \
+  --dataset-id "$DATASET_ID" --expected-schema-revision "$SCHEMA_REVISION" \
+  --items '[{"Data":[{"Key":"answer","Type":"String","Value":"Paris"}]}]'
 ```
 
-## dataset show
+## eval dataset item batch-delete
 
-Show details of an evaluation dataset, including schema, version information, and case items.
-
-| Flag / Argument | Description | Default |
-| --- | --- | --- |
-| `<id\|name>` | Evaluation set ID or exact name. | Required |
-| `--dataset-version <id\|name>` | TEA dataset version ID or version string, such as `0.0.1`. | — |
-| `--items <n>` | List up to N case items; pass `0` to skip the item list. | `20` |
-| `-r, --region <region>` | Volcengine region. | Auto-detect |
-| `-p, --project <name>` | Coze project name; ignored on TEA. | `default` |
-| `--json` | Output raw JSON. | `false` |
-
-```bash lines
-agentkit dataset show qa-set --items 50
-
-agentkit dataset show qa-set --dataset-version 0.0.1 --json
-```
-
-## dataset create
-
-Create an evaluation dataset. The schema is fixed once created, and a case's keys must match it.
-
-| Flag / Argument | Description | Default |
-| --- | --- | --- |
-| `--name <name>` | Dataset name. | Required |
-| `--schema <fields>` | Comma-separated field names. | `input,reference_output,output` |
-| `--description <text>` | Dataset description. | — |
-| `-r, --region <region>` | Volcengine region. | Environment and current cloud context |
-| `-p, --project <name>` | Coze project name; ignored on TEA. | `default` |
-| `--json` | Output raw JSON. | `false` |
-
-```bash lines
-agentkit dataset create --name qa-set --schema "input,reference_output"
-```
-
-<Tip>
-`output` is usually produced by the evaluated target Runtime during the experiment, so it does not need to be part of the dataset schema. A dataset typically only needs `input` and `reference_output`.
-</Tip>
-
-## dataset update
-
-Update the name or description of a TEA evaluation dataset.
-
-<Note>
-`dataset update` is supported only on the TEA evaluation backend.
-</Note>
-
-| Flag / Argument | Description | Default |
-| --- | --- | --- |
-| `<id>` | Evaluation set ID. | Required |
-| `--name <name>` | New dataset name. | — |
-| `--description <text>` | New dataset description. | — |
-| `-r, --region <region>` | Volcengine region. | Environment |
-| `--json` | Output raw JSON. | `false` |
-
-```bash lines
-agentkit dataset update <dataset-id> --name qa-set-v2 --description "Customer-support QA set"
-```
-
-## dataset add
-
-Add one or more cases to an evaluation dataset. The Coze backend accepts flat `{field: value}` objects; the TEA backend accepts full turn-shaped items, and can also build a single-turn text item from `--field`.
-
-| Flag / Argument | Description | Default |
-| --- | --- | --- |
-| `<id\|name>` | Evaluation set ID or exact name. | Required |
-| `--field <key=value>` | Case field, repeatable; on TEA this becomes a single-turn text item. | — |
-| `--file <path>` | JSON file; Coze uses a flat object or object array, TEA uses full item objects or arrays. | — |
-| `--items-json <json>` | Raw TEA item object array; takes precedence over `--file`. | — |
-| `-r, --region <region>` | Volcengine region. | Auto-detect |
-| `-p, --project <name>` | Coze project name; ignored on TEA. | `default` |
-| `--json` | Output raw JSON. | `false` |
-
-```bash lines
-agentkit dataset add qa-set --field "input=What is the capital of France?" --field "reference_output=Paris"
-```
-
-The following `items.json` uses the TEA item format. Coze files use flat objects, such as `[{"input":"Question","reference_output":"Answer"}]`
-
-```json title="items.json" lines
-[
-  {
-    "turns": [
-      {
-        "field_data_list": [
-          {
-            "key": "input",
-            "name": "input",
-            "content": {
-              "content_type": "Text",
-              "format": 1,
-              "text": "What is the capital of France?"
-            }
-          }
-        ]
-      }
-    ]
-  }
-]
-```
-
-```bash lines
-agentkit dataset add qa-set --file ./items.json
-```
-
-## dataset remove
-
-Remove one or more cases from an evaluation dataset.
+Delete items from Latest. Supply each current item revision. A conflict rejects the entire batch.
 
 <Warning>
-This command removes the selected cases from the dataset. Check the dataset and case IDs first; the CLI prompts for confirmation unless you pass `--yes`.
+A live deletion removes the selected resource or cases in the workspace. Verify the IDs and revisions before submitting.
 </Warning>
 
-| Flag / Argument | Description | Default |
+| Option | Description | Default |
 | --- | --- | --- |
-| `<id\|name>` | Evaluation set ID or exact name. | Required |
-| `<itemIds...>` | Case item IDs to remove; accepts one or more. | Required |
-| `-r, --region <region>` | Volcengine region. | Auto-detect |
-| `-p, --project <name>` | Coze project name; ignored on TEA. | `default` |
-| `-y, --yes` | Skip the confirmation prompt. | `false` |
-| `--json` | Output raw JSON. | `false` |
+| `--dataset-id <value>` | Dataset ID in the workspace. Required. | — |
+| `--items <json\|@file\|->` | Objects with ItemId and ExpectedRevision for each item. Required. | — |
+| `--workspace-id <value>` | Authorized evaluation workspace ID. Required. | — |
+| `-y, --yes` | Skip the deletion prompt. Required for unattended deletion, except during a supported dry run | false |
 
-```bash lines
-agentkit dataset remove qa-set item-1 item-2 -y
+```bash
+agentkit eval dataset item batch-delete --json --workspace-id "$WORKSPACE_ID" \
+  --dataset-id "$DATASET_ID" --items @items-to-delete.json --yes
 ```
 
-## dataset delete
+## eval dataset create-from-data-backflow
 
-Delete an evaluation dataset.
+Collect cases from traces or agent trajectories. Supply a UTC window for historical imports. The service manages the window for real-time collection.
 
 <Warning>
-This command deletes the entire dataset. Check the target first; the CLI prompts for confirmation unless you pass `--yes`.
+Case data is transferred to the evaluation workspace. Confirm the data scope and access permissions first.
 </Warning>
 
-| Flag / Argument | Description | Default |
+| Option | Description | Default |
 | --- | --- | --- |
-| `<id\|name>` | Evaluation set ID or exact name. | Required |
-| `-r, --region <region>` | Volcengine region. | Auto-detect |
-| `-p, --project <name>` | Coze project name; ignored on TEA. | `default` |
-| `-y, --yes` | Skip the confirmation prompt. | `false` |
+| `--apm-agent-key <value>` | Agent key at the observability source | — |
+| `--apm-workspace-id <value>` | APMPlus workspace ID | — |
+| `--field-mappings <json\|@file\|->` | Ordered source and destination mappings. Set MaskingEnabled on each entry and use unique destination names | — |
+| `--filter <json\|@file\|->` | Observability filter groups. Groups use OR and matchers within each group use AND | — |
+| `--import-type <value>` | One-time historical import or continuous real-time collection `OneOff`, `Realtime` | — |
+| `--max-item-count <number>` | Dataset capacity, from 1 to 1000 cases | — |
+| `--sampling-rate <number>` | Required for real-time collection. Greater than 0 and at most 100. For historical imports omit or use 100 | — |
+| `--source-type <value>` | Source type for the data or target `Trace`, `AgentTrajectory` | — |
+| `--end-time <value>` | UTC RFC3339 end of a historical window, after the start. Omit for real-time collection | — |
+| `--start-time <value>` | UTC RFC3339 start of a historical window. Omit for real-time collection | — |
+| `--description <value>` | Resource or version description | — |
+| `--name <value>` | Resource name. Required. | — |
+| `--tags <value...>` | Space-separated tags | — |
+| `--workspace-id <value>` | Authorized evaluation workspace ID. Required. | — |
 
-```bash lines
-agentkit dataset delete qa-set -y
+```bash
+agentkit eval dataset create-from-data-backflow --json --workspace-id "$WORKSPACE_ID" \
+  --name trace-samples --source-type Trace --import-type Realtime \
+  --apm-workspace-id "$APM_WORKSPACE_ID" --apm-agent-key "$APM_AGENT_KEY" --sampling-rate 100 \
+  --max-item-count 100 \
+  --field-mappings '[{"SourceField":"span_id","TargetFieldName":"span_id","TargetType":"String","MaskingEnabled":false}]'
 ```
 
-## dataset version list
+## eval dataset create-from-file
 
-List TEA dataset versions.
+Create a dataset from a previously uploaded CSV file.
 
-<Note>
-`dataset version` subcommands are supported only on the TEA evaluation backend.
-</Note>
-
-| Flag / Argument | Description | Default |
+| Option | Description | Default |
 | --- | --- | --- |
-| `--dataset <id\|name>` | Evaluation set ID or exact name. | Required |
-| `-r, --region <region>` | Volcengine region. | Environment |
-| `--json` | Output raw JSON. | `false` |
+| `--description <value>` | Resource or version description | — |
+| `--file-key <value>` | Result.Key from the CSV upload | — |
+| `--max-item-count <number>` | Dataset capacity, from 1 to 1000 cases | 1000 |
+| `--name <value>` | Resource name. Required. | — |
+| `--tags <value...>` | Space-separated tags | — |
+| `--workspace-id <value>` | Authorized evaluation workspace ID. Required. | — |
 
-```bash lines
-agentkit dataset version list --dataset qa-set
+```bash
+agentkit eval dataset create-from-file --json --workspace-id "$WORKSPACE_ID" \
+  --name imported-answers --file-key "$FILE_KEY"
 ```
 
-## dataset version create
+## eval dataset delete
 
-Create a committed version for a TEA evaluation dataset.
+Delete a dataset from the workspace.
 
-| Flag / Argument | Description | Default |
+<Warning>
+A live deletion removes the selected resource or cases in the workspace. Verify the IDs and revisions before submitting.
+</Warning>
+
+| Option | Description | Default |
 | --- | --- | --- |
-| `<version>` | Version string, such as `0.0.2`. | Required |
-| `--dataset <id\|name>` | Evaluation set ID or exact name. | Required |
-| `--description <text>` | Version description. | — |
-| `--desc <text>` | Alias for `--description`. | — |
-| `-r, --region <region>` | Volcengine region. | Environment |
-| `--json` | Output raw JSON. | `false` |
+| `--dataset-id <value>` | Dataset ID in the workspace. Required. | — |
+| `--workspace-id <value>` | Authorized evaluation workspace ID. Required. | — |
+| `-y, --yes` | Skip the deletion prompt. Required for unattended deletion, except during a supported dry run | false |
 
-```bash lines
-agentkit dataset version create 0.0.2 --dataset qa-set --description "Add edge cases"
+```bash
+agentkit eval dataset delete --json --workspace-id "$WORKSPACE_ID" --dataset-id "$DATASET_ID" \
+  --yes
 ```
 
-After adding cases, inspect fields and items with `agentkit dataset show qa-set --items 20`, then create a version on TEA. Editing cases does not change the version used by an existing experiment. Save and explicitly pass `--dataset-version` for reproducible evaluation
+## eval dataset get
+
+Read the latest dataset or a fixed release, including its schema and revisions.
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--dataset-id <value>` | Dataset ID in the workspace. Required. | — |
+| `--version-id <value>` | Release ID when reading a fixed version | — |
+| `--version-type <value>` | Version type to read `Latest`, `Release` | — |
+| `--workspace-id <value>` | Authorized evaluation workspace ID. Required. | — |
+
+```bash
+agentkit eval dataset get --json --workspace-id "$WORKSPACE_ID" --dataset-id "$DATASET_ID" \
+  --version-type Latest
+```
+
+## eval dataset item get
+
+Read a case and its item revision.
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--dataset-id <value>` | Dataset ID in the workspace. Required. | — |
+| `--expected-revision <value>` | Exact current content revision of Latest | — |
+| `--item-id <value>` | ItemId returned by the case list. Required. | — |
+| `--version-id <value>` | Release ID when reading a fixed version | — |
+| `--version-type <value>` | Version type to read `Latest`, `Release` | — |
+| `--workspace-id <value>` | Authorized evaluation workspace ID. Required. | — |
+
+```bash
+agentkit eval dataset item get --json --workspace-id "$WORKSPACE_ID" \
+  --dataset-id "$DATASET_ID" --item-id "$ITEM_ID" --version-type Latest
+```
+
+## eval dataset item list
+
+Page through cases in a dataset version by keyword or status.
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--dataset-id <value>` | Dataset ID in the workspace. Required. | — |
+| `--expected-revision <value>` | Exact current content revision of Latest | — |
+| `--keyword <value>` | Keyword filter | — |
+| `--page-number <number>` | One-based page number | 1 |
+| `--page-size <number>` | Results per page from 1 to 100 | 10 |
+| `--sort-by <value>` | Sort field. Supply the sort order as well `UpdatedAt`, `ItemId` | UpdatedAt |
+| `--sort-order <value>` | Sort direction. Supply the sort field as well. By default order by UpdatedAt then ItemId, both descending `Asc`, `Desc` | Desc |
+| `--status <value>` | Filter by exact status `Active`, `Reviewing`, `Conflict` | — |
+| `--version-id <value>` | Release ID when reading a fixed version | — |
+| `--version-type <value>` | Version type to read `Latest`, `Release` | — |
+| `--workspace-id <value>` | Authorized evaluation workspace ID. Required. | — |
+
+```bash
+agentkit eval dataset item list --json --workspace-id "$WORKSPACE_ID" \
+  --dataset-id "$DATASET_ID" --version-type Latest
+```
+
+## eval dataset version list
+
+List dataset versions and find release IDs to use in experiments.
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--dataset-id <value>` | Dataset ID in the workspace. Required. | — |
+| `--page-number <number>` | One-based page number | 1 |
+| `--page-size <number>` | Results per page from 1 to 100 | 10 |
+| `--version-type <value>` | Version type to read `Latest`, `Release` | — |
+| `--workspace-id <value>` | Authorized evaluation workspace ID. Required. | — |
+
+```bash
+agentkit eval dataset version list --json --workspace-id "$WORKSPACE_ID" \
+  --dataset-id "$DATASET_ID" --version-type Release
+```
+
+## eval dataset list
+
+List ordinary datasets by name, tags or publication status.
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--has-data <boolean>` | Filter by whether Latest contains cases | — |
+| `--keyword <value>` | Keyword filter | — |
+| `--name <value>` | Case-insensitive name substring | — |
+| `--publish-status <value>` | Publication status filter `Unpublished`, `Published` | — |
+| `--tags <value...>` | Space-separated tags | — |
+| `--page-number <number>` | One-based page number | 1 |
+| `--page-size <number>` | Results per page from 1 to 100 | 10 |
+| `--workspace-id <value>` | Authorized evaluation workspace ID. Required. | — |
+
+```bash
+agentkit eval dataset list --json --workspace-id "$WORKSPACE_ID" --page-number 1
+```
+
+## eval dataset version publish
+
+Check `CanPublish` and the item count on Latest, then publish its content revision. Keep the returned `Result.Version.VersionId`.
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--dataset-id <value>` | Dataset ID in the workspace. Required. | — |
+| `--description <value>` | Resource or version description | — |
+| `--expected-revision <value>` | Exact current content revision of Latest. Required. | — |
+| `--version-name <value>` | Name of the published release. Required. | — |
+| `--workspace-id <value>` | Authorized evaluation workspace ID. Required. | — |
+
+```bash
+agentkit eval dataset version publish --json --workspace-id "$WORKSPACE_ID" \
+  --dataset-id "$DATASET_ID" --expected-revision "$DATASET_REVISION" \
+  --version-name answers-v1
+```
+
+## eval dataset file upload
+
+Upload a local CSV file. Pass `Result.Key` to `dataset create-from-file`.
+
+<Warning>
+Case data is transferred to the evaluation workspace. Confirm the data scope and access permissions first.
+</Warning>
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--file <path>` | Local CSV file, relative to the current directory or absolute. Required. | — |
+| `--workspace-id <value>` | Authorized evaluation workspace ID. Required. | — |
+
+```bash
+agentkit eval dataset file upload --json --workspace-id "$WORKSPACE_ID" --file ./cases.csv
+```
+
+For manual writes, the CLI marks the item source as `Manual` by default. The regular dataset list filters on `DataSet`. A backflow request sets `Mode=Condition` and the service defaults to `PipelineCreateMode=Recommended`.

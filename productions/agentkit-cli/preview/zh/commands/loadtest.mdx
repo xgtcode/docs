@@ -1,0 +1,102 @@
+---
+title: "运行压测"
+en_link: "/productions/agentkit-cli/preview/en/commands/loadtest"
+---
+
+使用 Python 和 Locust 对已部署的运行时或 Harness Infra Harness 执行有界压测。默认启动 10 个虚拟用户，每秒增加 1 个，持续 30 秒。运行时可用名称、ID 或直接地址，自动探测 /invoke 和 /run_sse。Harness 模式使用 Environment Key，通过会话事件和 SSE 测试。输出目录包含吞吐量、延迟、失败率的 CSV、HTML 和 JSON 汇总，逐请求日志可检查首 token 延迟。额外 Locust 参数写在 -- 之后。
+
+<Warning>
+压测会向目标发送真实流量，并可能产生模型和运行时费用。请使用已获准压测的目标。
+</Warning>
+
+## loadtest runtime
+
+`agentkit loadtest runtime [locustArgs...]`
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--runtime <id\|name>` | 运行时名称或 ID | — |
+| `--rev <n>` | 测试指定版本，省略时选已发布版本 | — |
+| `--region <region>` | API 调用地域 | — |
+| `-e, --endpoint <url>` | 调用目标的地址 | — |
+| `--apikey <key>` | 调用 API Key | — |
+| `--api-key-name <name>` | 直接调用时使用的鉴权参数名 | — |
+| `--api-key-location <location>` | API Key 的位置，header 或 query | — |
+| `--use-login` | 使用已保存的 OIDC 会话调用兼容的 custom_jwt 运行时 | 未启用 |
+| `--profile <name>` | 登录配置名称，省略时使用活跃配置 | — |
+| `--headers <json>` | 附加请求头 JSON | — |
+| `-u, --users <n>` | 并发虚拟用户数 | 10 |
+| `-r, --spawn-rate <n>` | 每秒启动的虚拟用户数 | 1 |
+| `-t, --run-time <duration>` | 压测时长，例如 30s、5m | 30s |
+| `--timeout <seconds>` | 请求或等待超时秒数 | 120 |
+| `--prompt <text>` | 发送给智能体的提示词 | — |
+| `--transport <transport>` | 运行时协议，可取 auto、invoke 或 run_sse | auto |
+| `--app-name <name>` | 用于 run_sse 的 ADK 应用名，默认从 /list-apps 读取 | — |
+| `--session-mode <mode>` | 会话模式。per-user 为每个用户复用会话，per-request 为每个请求创建会话 | per-user |
+| `--session-id <id>` | 固定会话 ID | — |
+| `--payload <json>` | 内置场景发送的 JSON 请求体，与自定义提示词互斥 | — |
+| `--path <path>` | 内置 invoke 场景的请求路径 | /invoke |
+| `--method <method>` | 内置 invoke 场景的 HTTP 方法 | POST |
+| `-f, --script <file>` | 自定义 Locust 脚本路径 | — |
+| `--locust <bin>` | 使用已有的 Locust 可执行文件 | — |
+| `--python <bin>` | 用于运行 Locust 或创建虚拟环境的 Python 解释器 | — |
+| `--no-install` | 禁止创建托管 Locust 虚拟环境 | — |
+| `--keep-script` | 在输出目录保留场景脚本及配置 | 未启用 |
+| `--output-dir <dir>` | 结果目录，默认为当前目录的 loadtest-results 下的本次执行目录 | — |
+| `--csv <prefix>` | CSV 文件名前缀，默认使用输出目录中的 run | — |
+| `--html <file>` | HTML 报告路径，默认写入输出目录中的 report.html | — |
+| `--summary <file>` | JSON 汇总路径，默认写入输出目录中的 summary.json | — |
+| `--no-export` | 跳过 CSV、HTML 和 JSON 文件导出 | — |
+| `--max-failure-ratio <ratio>` | 允许的失败比例，范围 0–1，超过时以非零退出 | — |
+| `--request-log` | 将逐请求指标写入 JSONL 文件 | 未启用 |
+| `--ttft-include-thought` | 首个思考 token 也计入首 token 延迟 | 未启用 |
+| `--json` | 输出 JSON | 未启用 |
+| `--quiet` | 减少实时统计输出 | 未启用 |
+| `--dry-run` | 解析目标并打印 Locust 命令，不启动压测 | 未启用 |
+
+```bash
+agentkit loadtest runtime --runtime "$RUNTIME_ID" --users 2 --run-time 30s --max-failure-ratio 0.05
+```
+
+## loadtest harness
+
+`agentkit loadtest harness [locustArgs...]`
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--harness-id <id>` | Harness ID | — |
+| `--environment-id <id>` | 环境 ID | — |
+| `--runtime-id <id>` | 运行时 ID | — |
+| `--config <path>` | 配置文件路径 | — |
+| `--state <path>` | 工作流状态 JSON 路径，默认位于配置文件旁 | — |
+| `--base-url <url>` | 数据面 Endpoint 的根地址 | — |
+| `--api-key-env <name>` | 存放 Environment Key 的环境变量名 | — |
+| `--ark-key-name <name>` | 方舟 API Key 的名称 | — |
+| `--agent-loop <loop>` | 智能体执行模式，支持 adk、codex、dsh 和 piagent | — |
+| `--session-mode <mode>` | 会话模式。per-user 为每个用户复用会话，per-request 为每个请求创建会话 | per-user |
+| `--keep-sessions` | 保留压测期间创建的会话 | 未启用 |
+| `--headers <json>` | 附加请求头 JSON | — |
+| `-u, --users <n>` | 并发虚拟用户数 | 10 |
+| `-r, --spawn-rate <n>` | 每秒启动的虚拟用户数 | 1 |
+| `-t, --run-time <duration>` | 压测时长，例如 30s、5m | 30s |
+| `--timeout <seconds>` | 请求或等待超时秒数 | 120 |
+| `--prompt <text>` | 发送给智能体的提示词 | — |
+| `--locust <bin>` | 使用已有的 Locust 可执行文件 | — |
+| `--python <bin>` | 用于运行 Locust 或创建虚拟环境的 Python 解释器 | — |
+| `--no-install` | 禁止创建托管 Locust 虚拟环境 | — |
+| `--keep-script` | 在输出目录保留场景脚本及配置 | 未启用 |
+| `--output-dir <dir>` | 结果目录，默认为当前目录的 loadtest-results 下的本次执行目录 | — |
+| `--csv <prefix>` | CSV 文件名前缀，默认使用输出目录中的 run | — |
+| `--html <file>` | HTML 报告路径，默认写入输出目录中的 report.html | — |
+| `--summary <file>` | JSON 汇总路径，默认写入输出目录中的 summary.json | — |
+| `--no-export` | 跳过 CSV、HTML 和 JSON 文件导出 | — |
+| `--max-failure-ratio <ratio>` | 允许的失败比例，范围 0–1，超过时以非零退出 | — |
+| `--request-log` | 将逐请求指标写入 JSONL 文件 | 未启用 |
+| `--ttft-include-thought` | 首个思考 token 也计入首 token 延迟 | 未启用 |
+| `--json` | 输出 JSON | 未启用 |
+| `--quiet` | 减少实时统计输出 | 未启用 |
+| `--dry-run` | 解析目标并打印 Locust 命令，不启动压测 | 未启用 |
+
+```bash
+agentkit loadtest harness --harness-id "$HARNESS_ID" --users 2 --run-time 30s
+```

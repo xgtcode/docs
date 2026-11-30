@@ -1,33 +1,44 @@
 ---
-title: "安装内置技能"
+title: "管理随包技能"
 en_link: "/productions/agentkit-cli/preview/en/commands/onboard"
 ---
 
-`onboard` 命令将随 CLI 附带的智能体技能安装到编码智能体中（Claude Code、Codex、Trae）。
+列出当前安装版本所附的技能，读取其说明或安装到项目或用户环境。安装时可以选定单个技能，CLI 会包含它的依赖。默认保护本地修改，升级提示会给出可复制的覆盖命令。
+
+<Warning>
+显式使用 --force 会覆盖已修改的随包文件。执行前保存需要保留的改动。
+</Warning>
 
 ## onboard
 
-将内置智能体技能安装到编码智能体中。
-
-| 标志/参数 | 说明 | 默认值 |
+| 选项 | 说明 | 默认值 |
 | --- | --- | --- |
-| `-a, --agent <ids>` | 逗号分隔的目标：`claude-code`、`codex`、`trae`。 | 无 |
-| `--all` | 安装到所有受支持的智能体。 | `false` |
-| `-s, --scope <scope>` | 安装范围：`project` \| `global`。 | 无 |
-| `-y, --yes` | 非交互模式：使用检测到的智能体与默认范围。 | `false` |
+| `-a, --agent <ids>` | 目标客户端，可用逗号分隔 claude-code、codex、trae、universal | — |
+| `--all` | 安装到所有受支持的客户端 | 未启用 |
+| `-s, --scope <scope>` | 安装范围，project 或 global | — |
+| `-y, --yes` | 使用检测到的客户端和默认范围，跳过交互 | 未启用 |
+| `--if-detected` | 配合 --yes 使用，未检测到目标时正常退出 | 未启用 |
+| `--skill <names>` | 以逗号分隔的随包技能名，安装时包含所需依赖 | — |
+| `--force` | 覆盖本地修改过的随包文件，保留额外文件 | 未启用 |
 
-```bash lines
-agentkit onboard --agent claude-code --scope project
+```bash
+agentkit onboard --agent codex --scope project --skill agentkit-eval --yes
 ```
 
-## 安装范围与结果
+## onboard list
 
-`project` 相对于当前工作目录，`global` 相对于用户主目录。省略 `--scope` 时交互选择；使用 `--yes` 时默认为 `project`。因此在自动化中应明确传入目标与范围：
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--json` | 输出 JSON | 未启用 |
 
-```bash lines
-agentkit onboard --agent claude-code --scope project --yes
+```bash
+agentkit onboard list --json
 ```
 
-命令完成后列出写入的技能目录。再次安装会覆盖同名技能文件，先保存本地修改。未指定 `--agent` 或 `--all` 时，`--yes` 仅选择本机检测到的客户端；没有检测结果会失败，不会自动安装所有客户端
+## onboard read
 
-该命令只复制随 CLI 提供的技能，不安装客户端，也不登录云平台
+`agentkit onboard read <name> [file]`
+
+```bash
+agentkit onboard read agentkit-eval
+```

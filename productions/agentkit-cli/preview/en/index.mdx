@@ -40,13 +40,20 @@ sandboxes, skills, and evaluation it relies on — all from your terminal.
 | `invoke` | call a deployed runtime |
 | `auth` | Console and SSO login, identity, login profiles, and organization SSO setup |
 | `onboard` | install bundled skills into local coding agents |
-| `eval` | evaluation backend, datasets, evaluators, targets, and experiments |
+| `eval` | [Run an evaluation and export its report](/productions/agentkit-cli/preview/en/workflows/evaluation) |
+| `eval-legacy`, `dataset` | Legacy TEA/Coze evaluation |
 | `migrate` | migrate an existing agent application to AgentKit |
 | `mcp service` | create, inspect, and delete MCP services |
 | `sandbox` | run commands and manage sessions in a sandbox |
-| `env` (`environment`) | manage the Runtime for Claude self-host sandbox environments |
+| `env` (`environment`) | manage project-scoped environment resources |
 | `skill` | skills on the AgentKit skill platform |
 | `skills` | Upload, download, generate wrappers, and publish paired skills |
+| [local](/productions/agentkit-cli/preview/en/commands/local) | Connect a computer to Studio |
+| [loadtest](/productions/agentkit-cli/preview/en/commands/loadtest) | Load testing |
+| [harness-infra](/productions/agentkit-cli/preview/en/commands/harness-infra) | Harness Infra resources and configuration |
+| [cli](/productions/agentkit-cli/preview/en/commands/cli) | Build product CLIs |
+| [identity-provider](/productions/agentkit-cli/preview/en/commands/identity-provider) | OAuth identity providers |
+| [environment-resource](/productions/agentkit-cli/preview/en/commands/environment-resource) | Standalone environment resources |
 | `destroy` | delete a deployed runtime |
 | `upgrade` | check for and install AgentKit CLI updates |
 | `tree` | print the command tree |
@@ -58,8 +65,7 @@ sandboxes, skills, and evaluation it relies on — all from your terminal.
 - `login`, `logout`, and `whoami` are available as top-level commands and as
   `auth login`, `auth logout`, and `auth whoami`.
 - `knowledge` has aliases `kb` and `knowledgebase`, `memory` has alias `mem`,
-  `model-gateway` has alias `mgw`, `env` has alias `environment`, `skills secure` converts local skill packages, and the `eval` prefix is optional (`agentkit dataset …` is equivalent to
-  `agentkit eval dataset …`).
+  `model-gateway` has alias `mgw`, `env` has alias `environment`, `skills secure` converts local skill packages. The top-level `agentkit dataset` uses `agentkit eval-legacy dataset`.
 - Most read commands accept `--json`. Regions resolve from the provider and configuration. Check each command before overriding them: short options vary, and `invoke run -r` selects a Runtime ID
 - Every product command accepts global `--provider volcengine|byteplus` to
   override the cloud provider for that command.

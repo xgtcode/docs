@@ -15,6 +15,7 @@ Cloud publication builds an image and creates or updates a runtime, potentially 
 
 | Flag / Argument | Description | Default |
 | --- | --- | --- |
+| `--recreate-runtime <yes\|no>` | whether to delete and recreate the Runtime when recovery needs replacement (default: ask, No) | — |
 | `--config-file <path>` | Lifecycle config file path. | `agentkit.yaml` |
 | `--platform <platform>` | Build platform; `auto` lets the CLI choose. | `auto` |
 | `--preflight-mode <mode>` | Preflight behavior: `prompt`, `fail`, `warn`, or `skip`. | Global `defaults.preflight_mode`, or `prompt` when unset |
@@ -33,3 +34,13 @@ agentkit invoke run "hello"
 ```
 
 Use `--preflight-mode fail` for unattended publication. `warn` and `skip` do not grant missing service permissions, so a later build or deployment can still fail
+
+<Warning>
+When recovery requires a replacement, `--recreate-runtime yes` allows deletion and recreation of the runtime. The prompt defaults to No. Use `--recreate-runtime no` to retain the existing runtime in automation.
+</Warning>
+
+```bash
+agentkit launch --recreate-runtime no
+```
+
+Cloud builds look up registry instances in the configured project. If an existing registry is missing, check that project_name matches the project that owns it.
