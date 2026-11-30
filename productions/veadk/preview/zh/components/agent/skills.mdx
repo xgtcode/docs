@@ -151,8 +151,38 @@ if __name__ == "__main__":
 | :--- | :--- | :--- | :--- |
 | `skill_source_id` | `str` | 必填 | 一个来源 ID；`sp-` 前缀用于 SkillHub 技能空间，其他 ID 按 AgentKit 技能空间处理 |
 | `cache_dir` | `Path \| None` | `None` | 下载缓存目录；未指定时读取 `VEADK_SKILLS_CACHE_DIR`，否则使用系统临时目录下的 `veadk/skills` |
+| `search_mode` | `SkillSearchMode \| str` | `"all"` | AgentKit 技能空间的技能搜索模式，可选 `all`、`exact`、`semantic`、`rrf`；`all` 返回全部技能，其余模式按搜索词过滤。SkillHub 技能空间（`sp-` 前缀）始终返回全部技能，忽略此参数 |
 
-初始化 registry 不会全量下载技能。`search_skills` 拉取来源中的全部技能元信息，目前不按搜索词过滤；`get_skill` 刷新元信息并按名称下载所需技能。相同版本可复用缓存，版本变化后重新下载。缓存目录必须可写
+初始化 registry 不会全量下载技能。`search_skills` 按来源类型和 `search_mode` 拉取技能元信息：SkillHub 技能空间（`sp-` 前缀）始终返回全部技能，忽略搜索词；AgentKit 技能空间在 `search_mode` 为 `all`（默认）时返回全部技能，设为 `exact`、`semantic` 或 `rrf` 时按搜索词过滤返回匹配技能。`get_skill` 刷新元信息并按名称下载所需技能。相同版本可复用缓存，版本变化后重新下载。缓存目录必须可写
+
+例如，对 AgentKit 技能空间启用语义搜索：
+
+```python search_skills.py lines
+import asyncio
+import os
+from google.adk.tools.skill_toolset import SkillToolset
+from veadk import Agent, Runner
+from veadk.skills import VeSkillRegistry
+
+registry = VeSkillRegistry(
+    skill_source_id=os.environ["SKILL_SOURCE_ID"],
+    search_mode="semantic",
+)
+agent = Agent(
+    name="skills_assistant",
+    instruction="Search available skills and load the relevant instructions before answering.",
+    tools=[SkillToolset(registry=registry)],
+)
+
+async def main():
+    print(await Runner(agent=agent).run(
+        messages="Find skills for summarizing incident notes.",
+        session_id="search-demo",
+    ))
+
+if __name__ == "__main__":
+    asyncio.run(main())
+```
 
 云端技能中非标准的 frontmatter 字段，例如 `allowed-tools`、`triggers` 和 `requires`，会保存在 `metadata` 中。保留这些字段不代表自动执行其权限或依赖声明
 
