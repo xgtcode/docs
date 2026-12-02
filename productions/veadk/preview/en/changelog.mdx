@@ -12,6 +12,7 @@ The following changes have not been associated with a released tag yet and will 
 | Module | Change details | Link |
 | --- | --- | --- |
 | Skills | `VeSkillRegistry` adds a `search_mode` parameter to filter skills in AgentKit skill spaces by query: `all` (default, returns all), `exact`, `semantic`, `rrf`. SkillHub spaces (`sp-` prefix) always return all skills regardless of this parameter. | [Skills](/productions/veadk/preview/en/components/agent/skills#cloud-skill-spaces) |
+| Runtime | PiAgent and Codex now support multimodal and video input: Pi and Codex pass inline MP4, MOV, WebM, and animated GIF inputs to vision models as an ordered sample of up to eight frames, including the first and last; audio tracks are not transcribed. With `piagent`, ADK tools retain their full JSON Schema in model requests, and inline user images can be attached with `types.Part.from_bytes` (including image-only messages); if the model provider rejects a request, Pi reports the provider error to the caller after retrying. Codex preserves images returned by MCP tools as image content. Video input with Pi alone requires `veadk-python[piagent]`; the Codex extra already includes the same decoder. | [Runtime](/productions/veadk/preview/en/components/agent/runtime) |
 
 ## 1.1.33
 
