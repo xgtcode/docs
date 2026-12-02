@@ -12,6 +12,7 @@ en_link: "/productions/veadk/preview/en/changelog"
 | 模块 | 变更细节 | 链接 |
 | --- | --- | --- |
 | 技能 | `VeSkillRegistry` 新增 `search_mode` 参数，支持对 AgentKit 技能空间按搜索词过滤技能：可选 `all`（默认，返回全部）、`exact`、`semantic`、`rrf`。SkillHub 技能空间（`sp-` 前缀）始终返回全部技能，不受此参数影响。 | [技能](/productions/veadk/preview/zh/components/agent/skills#云端技能空间) |
+| 运行时 | PiAgent 和 Codex 新增多模态与视频输入支持：Pi 和 Codex 将内联 MP4、MOV、WebM 和动态 GIF 转为按顺序排列的图像输入（最多八帧，包含首尾帧），不转录音轨。使用 `piagent` 时模型会收到 ADK 工具的完整 JSON Schema，可用 `types.Part.from_bytes` 附上图片（包括纯图片消息）；模型服务拒绝请求时，Pi 在重试结束后将错误原因传给调用方。Codex 保留 MCP 工具返回的图片类型。单独使用 Pi 读取视频需安装 `veadk-python[piagent]`，Codex 安装选项已包含同一解码器。 | [运行时](/productions/veadk/preview/zh/components/agent/runtime) |
 
 ## 1.1.33
 

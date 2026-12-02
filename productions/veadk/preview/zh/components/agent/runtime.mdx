@@ -296,6 +296,14 @@ if __name__ == "__main__":
 | `PIAGENT_ENABLE_SKILL_DISCOVERY` | 未设置 | 启用自动发现；存在对应 `DISABLE` 变量时后者优先 |
 | `PIAGENT_PROJECT_TRUST` | `deny` | 项目信任策略：`deny`、`approve` 或 Pi 默认的 `default` |
 
+### PiAgent 工具与多模态输入
+
+使用 `piagent` 时，模型会收到 ADK 工具的完整 JSON Schema。向支持视觉输入的模型发送消息时，可以用 `types.Part.from_bytes` 附上图片，也可以只发图片。如果模型服务拒绝请求，Pi 在重试结束后会把服务返回的错误原因传给调用方
+
+单独使用 Pi 读取视频时，安装 `veadk-python[piagent]`。Codex 安装选项已经包含同一解码器。Pi 的文本、静态图片和 GIF 输入沿用基础安装
+
+Pi 和 Codex 将内联 MP4、MOV、WebM 和动态 GIF 转为按顺序排列的图像输入，最多取八帧，包含首尾帧。该方式用于理解画面，不转录音轨。静态图片沿用原有传递方式，Codex 也会保留 MCP 工具返回的图片类型
+
 ### 使用 DeepSeek Harness 运行时
 
 DeepSeek Harness 运行时将智能体内层循环交给 DeepSeek Harness SDK 执行。安装时通过 Python extra 获取二进制，运行时懒启动子进程，不依赖首次运行下载
