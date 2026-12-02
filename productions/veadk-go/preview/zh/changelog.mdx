@@ -9,6 +9,9 @@ en_link: "/productions/veadk-go/preview/en/changelog"
 
 | 模块 | 变更细节 | 链接 |
 | --- | --- | --- |
+| 可观测 | 新增 LLM 消息正文采集能力：通过 `opentelemetry.trace_content` 或 `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` 控制是否在 trace 中记录请求/响应正文，与 veadk-python 正文格式对齐。 | [可观测](/productions/veadk-go/preview/zh/components/observability) |
+| 可观测 | 新增模型观测 API：`observability.WrapModel`、`ModelTelemetryConfig`、`ModelTracingConfigured` 和 `AgentTelemetryCallback`，用于在模型 span 上记录请求/响应模型、采样参数、用量（含缓存命中 token）和函数声明。 | [可观测](/productions/veadk-go/preview/zh/components/observability) |
+| 可观测 | 用量采集新增 `gen_ai.usage.cache_read_input_tokens` 属性，记录缓存命中 input token 数。 | [可观测](/productions/veadk-go/preview/zh/components/observability) |
 | 会话 | 新增 `Runner.UpdateSession` 和包级 `runner.UpdateSession`，支持在不执行智能体的情况下向已有会话追加状态、消息或 artifact 版本引用。Simple App 同步暴露 `POST /sessions/{session_id}:update` HTTP 接口。 | [短期会话](/productions/veadk-go/preview/zh/components/session) |
 | 应用 | AgentKit Server App 新增 `DELETE .../artifacts/{artifact_name}/versions/{version}` 接口，支持删除单个 artifact 版本。 | [部署到 AgentKit](/productions/veadk-go/preview/zh/deploy/agentkit) |
 
@@ -26,4 +29,3 @@ en_link: "/productions/veadk-go/preview/en/changelog"
 | 模块 | 变更细节 | 链接 |
 | --- | --- | --- |
 | V1 维护线 | 当前可见 V1 发布版本包括 `v1.0.0` 和 `v1.0.1`。存量 V1 项目继续使用不带 `/v2` 的模块路径。 | [安装](/productions/veadk-go/preview/zh/get-started/installation) |
-

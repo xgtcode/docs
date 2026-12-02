@@ -2,11 +2,11 @@
   "docs_project": "veadk-go",
   "source_repo": "https://github.com/volcengine/veadk-go.git",
   "source_branch": "main",
-  "previous_source_head_sha": "8034d8e9680e6ce87500bc1370aadf80deb3645f",
-  "source_head_sha": "ee9c7a2bdc7d4a02ca83077b5b32657e75da2550",
-  "event_base_ref": "db83fb053e79031a3e2bf779d7bec9e11cb8cc9f",
-  "event_head_ref": "ee9c7a2bdc7d4a02ca83077b5b32657e75da2550",
-  "bootstrap_preview_base_ref": "db83fb053e79031a3e2bf779d7bec9e11cb8cc9f",
-  "generated_at": "2026-11-24T03:23:00Z",
+  "previous_source_head_sha": "ee9c7a2bdc7d4a02ca83077b5b32657e75da2550",
+  "source_head_sha": "a2e4d653fe29d5d299b330d4b8d8c2564ce04e86",
+  "event_base_ref": "ee9c7a2bdc7d4a02ca83077b5b32657e75da2550",
+  "event_head_ref": "a2e4d653fe29d5d299b330d4b8d8c2564ce04e86",
+  "bootstrap_preview_base_ref": "ee9c7a2bdc7d4a02ca83077b5b32657e75da2550",
+  "generated_at": "2026-12-02T03:03:45Z",
   "task_type": "preview"
 }

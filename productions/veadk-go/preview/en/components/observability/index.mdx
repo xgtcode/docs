@@ -81,6 +81,143 @@ err := app.Run(context.Background(), &apps.RunConfig{
 
 App servers also install `observability.HTTPMiddleware` around the HTTP API handler so HTTP requests and downstream ADK spans can share one trace path.
 
+## Model Telemetry
+
+By default, configuring an exporter or registering `NewPlugin` does not replace the model or install identity callbacks. To record request/response model, sampling parameters, usage, and function declarations on the model span, you must explicitly wrap the model and attach an identity callback before constructing the Agent.
+
+### Enable Model Telemetry
+
+Use `observability.WrapModel` to wrap the base model, and attach `observability.AgentTelemetryCallback` through `BeforeAgentCallbacks`:
+
+```go
+package main
+
+import (
+	"context"
+	"flag"
+	"os"
+
+	veagent "github.com/volcengine/veadk-go/v2/agent/llmagent"
+	"github.com/volcengine/veadk-go/v2/apps"
+	"github.com/volcengine/veadk-go/v2/apps/simple_app"
+	"github.com/volcengine/veadk-go/v2/observability"
+	"google.golang.org/adk/v2/agent"
+)
+
+func main() {
+	port := flag.Int("port", 8000, "local HTTP port")
+	flag.Parse()
+
+	agentConfig := &veagent.Config{
+		Config:        llmagent.Config{Name: "my_agent", Model: yourModel},
+		ModelProvider: "ark",
+	}
+
+	// Only enable model telemetry when a trace exporter is configured
+	if observability.ModelTracingConfigured() {
+		agentConfig.Model = observability.WrapModel(
+			agentConfig.Model,
+			observability.ModelTelemetryConfig{Provider: "ark"},
+		)
+		agentConfig.BeforeAgentCallbacks = append(
+			[]agent.BeforeAgentCallback{observability.AgentTelemetryCallback("ark")},
+			agentConfig.BeforeAgentCallbacks...,
+		)
+	}
+
+	a, err := veagent.New(agentConfig)
+	if err != nil {
+		panic(err)
+	}
+
+	cfg := apps.DefaultApiConfig().SetHost("127.0.0.1").SetPort(*port)
+	err = apps.Run(context.Background(), &apps.RunConfig{
+		AgentLoader: agent.NewSingleLoader(a),
+	}, simple_app.NewAgentkitSimpleApp(cfg))
+	if err != nil {
+		os.Exit(1)
+	}
+}
+```
+
+### ModelTelemetryConfig
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Provider` | `string` | `unknown` | Model provider identifier, e.g. `ark`, `openai`. ADK's LLM interface does not expose this; the caller must supply it. |
+| `ServerAddress` | `string` | — | Complete model API base address, written to the `server.address` attribute. |
+| `RequestModel` | `string` | — | The actual fixed model sent by adapters that ignore `LLMRequest.Model`. Leave empty for models that honor request overrides. |
+
+`ModelTracingConfigured()` checks trace exporter selection without initializing exporters. It returns false when no exporter is configured, `OTEL_TRACES_EXPORTER=none`, or `OTEL_SDK_DISABLED=true`, and can be used to skip unnecessary model wrapping.
+
+### Collected Attributes
+
+The wrapper records the following attributes before ADK ends its existing model span:
+
+| Attribute | Description |
+| --- | --- |
+| `gen_ai.request.model` / `gen_ai.response.model` | Actual request model. |
+| `gen_ai.request.type` | Always `chat`. |
+| `gen_ai.is_streaming` | Whether the request is streaming. |
+| `gen_ai.request.max_tokens` | Max output tokens (only recorded when greater than 0). |
+| `gen_ai.request.temperature` / `gen_ai.request.top_p` | Sampling parameters (explicit zeros preserved). |
+| `gen_ai.usage.input_tokens` | Input token count. |
+| `gen_ai.usage.output_tokens` | Output token count. |
+| `gen_ai.usage.total_tokens` | Total token count. |
+| `gen_ai.usage.cache_read_input_tokens` | Cached input token count. |
+| `gen_ai.request.functions.N.*` | Function declaration name, description, and parameters. |
+| `server.address` | Model API base address. |
+
+<Note>
+  Usage follows veadk-python: input uses `PromptTokenCount`, output uses `CandidatesTokenCount`, total uses `TotalTokenCount`, and cache reads use `CachedContentTokenCount`. Absent usage remains absent; explicit zero values are preserved. Without an explicit total, one is derived only when both native input and output counts are known. These fields do not depend on message content capture.
+</Note>
+
+## LLM Message Content Capture
+
+LLM message content is not collected by default and must be explicitly enabled. There are two switches:
+
+### Standard ADK capture mode
+
+Set the `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` environment variable:
+
+```bash
+export OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=SPAN_ONLY
+```
+
+| Value | Span content | Log content |
+| --- | --- | --- |
+| `SPAN_ONLY` | Captured | Not captured |
+| `SPAN_AND_EVENT` | Captured | Captured |
+| `EVENT_ONLY` or `true` | Not captured | Captured |
+| Unset | Not captured | Not captured |
+
+The exporter preserves `gen_ai.input.messages` / `gen_ai.output.messages`. ADK omits native JSON content attributes exceeding 60 KiB.
+
+### trace_content unified switch
+
+`observability.opentelemetry.trace_content` provides a Python-compatible unified content switch, mapped to the `OBSERVABILITY_OPENTELEMETRY_TRACE_CONTENT` environment variable.
+
+| `trace_content` | Standard capture mode unset | Standard capture mode set |
+| --- | --- | --- |
+| `false` | Disables span content and ADK message logging at every layer | Disables span content and ADK message logging at every layer |
+| `true` | Defaults to `SPAN_ONLY` | Keeps its span/log destination semantics |
+| Unset | Not captured (Go default is opt-in) | Keeps its span/log destination semantics |
+
+<Warning>
+  This configuration takes effect at startup and does not support changing ADK's cached capture mode at runtime. Set it before the process starts. The policy covers Invocation, Agent, LLM, and tools, including existing tool payload aliases. Model, identity, usage, and function declaration metadata are always retained.
+</Warning>
+
+### Content Format
+
+When content capture is enabled, VeADK Go generates the following compatibility attributes and events on LLM spans:
+
+- Indexed attributes `gen_ai.prompt.N.*` / `gen_ai.completion.N.*`, and role-based system/user/assistant/tool events.
+- The compatibility fields use `model` for the assistant role; the native ADK messages retain `assistant`.
+- Choice events use `message.role`, `message.content`, or `message.parts.*`; tool calls use `tool_calls.0.function.arguments`.
+- LLM and Agent spans do not synthesize `input.value` / `output.value` aliases.
+
+Invocation and Agent span `gen_ai.input` uses the SDK Content JSON object. Text/reasoning output uses `gen_ai.output` with a `messages` array whose parts contain `type` and `content`, following veadk-python. Tool and multimodal output falls back to the SDK Content object. Agent outputs are scoped by invocation, branch, and agent so parallel sub-agents do not overwrite each other's final content.
+
 ## Configure Exporters
 
 VeADK Go supports environment variables and `config.yaml`. Environment variables are usually better for containers, CI, and AgentKit Runtime. `config.yaml` works well for local development or fixed deployment packages.
@@ -159,6 +296,7 @@ export OBSERVABILITY_OPENTELEMETRY_TLS_SECRET_KEY=${VOLCENGINE_SECRET_KEY}
 ```yaml
 observability:
   opentelemetry:
+    trace_content: true
     stdout:
       enable: true
     apmplus:
@@ -176,6 +314,7 @@ Environment variables override matching config values. A running provider is not
 
 | Config | Environment variable | Description |
 | --- | --- | --- |
+| `opentelemetry.trace_content` | `OBSERVABILITY_OPENTELEMETRY_TRACE_CONTENT` | Unified LLM message content switch. `false` disables span content and ADK message logging at every layer; `true` defaults to `SPAN_ONLY` when no standard capture mode is set. |
 | `opentelemetry.stdout.enable` | `OBSERVABILITY_OPENTELEMETRY_STDOUT_ENABLE` | Writes spans to stdout. |
 | `opentelemetry.file.path` | `OBSERVABILITY_OPENTELEMETRY_FILE_PATH` | Writes spans to a file path. |
 | `opentelemetry.otlp.endpoint` | `OTEL_EXPORTER_OTLP_ENDPOINT` / `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` | OTLP endpoint. Trace-specific endpoint is treated as a complete trace URL. |
@@ -194,7 +333,7 @@ Environment variables override matching config values. A running provider is not
 | --- | --- |
 | Invocation | App name, user ID, session ID, invocation ID. |
 | Agent | Agent name, call hierarchy, duration. |
-| Model | Model name, request parameters, input tokens, output tokens, latency, errors. |
+| Model | Model name, request parameters, input tokens, output tokens, cached tokens, latency, errors. |
 | Tool | Tool name, input, output, errors, latency. |
 | HTTP | HTTP request path for app-server APIs. |
 
@@ -213,5 +352,7 @@ Environment variables override matching config values. A running provider is not
 | No trace output | Configure at least one exporter, or set `OTEL_TRACES_EXPORTER=otlp` / `console`. |
 | OTLP endpoint is not what you expected | Generic `OTEL_EXPORTER_OTLP_ENDPOINT` follows OTLP endpoint construction rules; use `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` for a complete trace URL. |
 | App starts but no observability data appears | `NewPlugin` returns a no-op plugin when exporter config fails; check startup logs for exporter initialization messages. |
+| Model span missing usage or model name | Confirm the model is wrapped with `observability.WrapModel` and the identity callback is attached via `AgentTelemetryCallback`. |
+| LLM message content not appearing in traces | Confirm `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` or `OBSERVABILITY_OPENTELEMETRY_TRACE_CONTENT=true` is set, and that it was set before process startup. |
 | Data is incomplete after shutdown | Ensure the service receives SIGTERM with enough shutdown time, or call `observability.Shutdown(ctx)` in custom processes. |
 | You do not want the default plugin | Set `DisableObservability: true` in `apps.RunConfig` and manage provider, plugin, and shutdown yourself. |

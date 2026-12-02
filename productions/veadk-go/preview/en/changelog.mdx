@@ -9,6 +9,9 @@ This changelog records public user-facing changes covered by the VeADK Go Previe
 
 | Module | Change | Link |
 | --- | --- | --- |
+| Observability | Added LLM message content capture: control request/response content recording in traces via `opentelemetry.trace_content` or `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`, aligned with veadk-python content format. | [Observability](/productions/veadk-go/preview/en/components/observability) |
+| Observability | Added model telemetry APIs: `observability.WrapModel`, `ModelTelemetryConfig`, `ModelTracingConfigured`, and `AgentTelemetryCallback` to record request/response model, sampling parameters, usage (including cached tokens), and function declarations on the model span. | [Observability](/productions/veadk-go/preview/en/components/observability) |
+| Observability | Added `gen_ai.usage.cache_read_input_tokens` attribute for cached input token count. | [Observability](/productions/veadk-go/preview/en/components/observability) |
 | Session | Added `Runner.UpdateSession` and package-level `runner.UpdateSession` to append state, content, or artifact-version references to an existing session without executing the agent. Simple App now exposes a `POST /sessions/{session_id}:update` HTTP endpoint. | [Short-Term Sessions](/productions/veadk-go/preview/en/components/session) |
 | App | AgentKit Server App now provides a `DELETE .../artifacts/{artifact_name}/versions/{version}` endpoint to delete a single artifact version. | [Deploy to AgentKit](/productions/veadk-go/preview/en/deploy/agentkit) |
 
@@ -26,4 +29,3 @@ This changelog records public user-facing changes covered by the VeADK Go Previe
 | Module | Change | Link |
 | --- | --- | --- |
 | V1 maintenance line | Visible V1 releases currently include `v1.0.0` and `v1.0.1`. Existing V1 projects continue to use the module path without `/v2`. | [Installation](/productions/veadk-go/preview/en/get-started/installation) |
-
