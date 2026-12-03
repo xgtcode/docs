@@ -5,6 +5,14 @@ zh_link: "/productions/veadk/preview/zh/changelog"
 
 This changelog cumulatively lists all public user-facing changes from VeADK 1.0.0 through the current version. Released versions are ordered newest first.
 
+## 1.1.35
+
+VeADK 1.1.35 was released on December 3, 2026. The following table lists its public user-facing changes. See the [GitHub Release](https://github.com/volcengine/veadk-python/releases/tag/1.1.35) for the complete commit history.
+
+| Module | Change details | Link |
+| --- | --- | --- |
+| Harness | Fixed a file descriptor leak when stopping the Sidecar process: previously, stopping a Sidecar did not close its stdin, stdout, and stderr pipes, and the registered atexit callback kept the binding object alive, leaking file descriptors on each start/stop cycle until the process could hit its open-file limit. Stopping now closes all pipe streams, joins the stderr drain thread with a bounded timeout, unregisters the atexit callback, and clears the process reference. | [Harness deployment](/productions/veadk/preview/en/deploy/harness) · [Harness](/productions/veadk/preview/en/components/extensions/harness) |
+
 ## 1.1.34
 
 VeADK 1.1.34 was released on December 2, 2026. The following table lists its public user-facing changes. See the [GitHub Release](https://github.com/volcengine/veadk-python/releases/tag/1.1.34) for the complete commit history.
