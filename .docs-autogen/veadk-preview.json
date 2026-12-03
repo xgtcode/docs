@@ -2,11 +2,11 @@
   "docs_project": "veadk",
   "source_repo": "https://github.com/volcengine/veadk-python.git",
   "source_branch": "main",
-  "previous_source_head_sha": "3a27410b3e032dcdebed00e1bddb1f4ffb54ec05",
-  "source_head_sha": "ea78f82bab1b9d3b31f252263c456991d71e665f",
-  "event_base_ref": "3a27410b3e032dcdebed00e1bddb1f4ffb54ec05",
-  "event_head_ref": "ea78f82bab1b9d3b31f252263c456991d71e665f",
-  "bootstrap_preview_base_ref": "3a27410b3e032dcdebed00e1bddb1f4ffb54ec05",
-  "generated_at": "2026-12-02T10:22:39Z",
+  "previous_source_head_sha": "ea78f82bab1b9d3b31f252263c456991d71e665f",
+  "source_head_sha": "faaafa08ecf73650b4c76c9fd9fe79c272c65783",
+  "event_base_ref": "ea78f82bab1b9d3b31f252263c456991d71e665f",
+  "event_head_ref": "faaafa08ecf73650b4c76c9fd9fe79c272c65783",
+  "bootstrap_preview_base_ref": "ea78f82bab1b9d3b31f252263c456991d71e665f",
+  "generated_at": "2026-12-03T09:35:16Z",
   "task_type": "preview"
 }
