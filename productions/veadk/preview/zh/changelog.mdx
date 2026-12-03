@@ -5,6 +5,14 @@ en_link: "/productions/veadk/preview/en/changelog"
 
 本更新日志累计记录 VeADK 1.0.0 至当前版本的全部公开用户能力变化，已发布版本按从新到旧排列。
 
+## 1.1.35
+
+VeADK 1.1.35 发布于 2026 年 12 月 3 日。下表列出该版本的公开用户能力变化；完整提交记录见 [GitHub Release](https://github.com/volcengine/veadk-python/releases/tag/1.1.35)。
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| Harness | 修复 Sidecar 停止时管道文件描述符泄漏的问题：此前停止 Sidecar 进程时未关闭其标准输入、标准输出和标准错误管道，且 atexit 回调持续持有绑定对象引用，导致反复启动和停止 Sidecar 时每次泄漏文件描述符，最终可能达到打开文件数上限。现在停止时会关闭全部管道流、在有限超时内等待 stderr 读取线程结束、注销 atexit 回调并清除进程引用。 | [Harness 服务部署](/productions/veadk/preview/zh/deploy/harness) · [Harness](/productions/veadk/preview/zh/components/extensions/harness) |
+
 ## 1.1.34
 
 VeADK 1.1.34 发布于 2026 年 12 月 2 日。下表列出该版本的公开用户能力变化；完整提交记录见 [GitHub Release](https://github.com/volcengine/veadk-python/releases/tag/1.1.34)。
