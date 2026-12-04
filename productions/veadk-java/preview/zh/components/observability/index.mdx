@@ -110,6 +110,24 @@ OpenTelemetry.initOpenTelemetry(List.of(
 
 APMPlus exporter 会额外注册 metric reader；TLS exporter 当前只导出 trace。
 
+## 流式 TPOT 指标
+
+使用 Ark 模型进行流式生成时，VeADK Java 会自动采集流式每输出 Token 耗时（Time Per Output Token，TPOT）指标。该指标以直方图形式通过 OpenTelemetry meter provider 导出，无需额外配置。
+
+| 属性 | 值 |
+| --- | --- |
+| 指标名称 | `gen_ai.chat_completions.streaming_time_per_output_token` |
+| 单位 | 秒 |
+| 指标类型 | 直方图 |
+| `gen_ai.request.model` | 模型名称 |
+| `gen_ai.operation.name` | `chat` |
+
+该指标衡量流式生成中首个输出 Token 到最后一个输出 Token 之间的平均间隔时间。只有当流式请求正常完成且 SDK 解析的 token 数与原始响应一致时才会记录有效值；解析异常或流被中断时不记录。
+
+指标通过 OpenTelemetry meter provider 导出。APMPlus exporter 会注册 metric reader，因此该直方图可以通过 APMPlus 查看；TLS exporter 当前只导出 trace，不导出 metric。
+
+同一指标值也会作为 span 属性写入 `model_request` span，便于在 trace 链路中关联查看。
+
 ## 采集内容与隐私
 
 OpenTelemetry span 可能包含模型、工具、知识库和记忆链路的属性。生产环境接入前，应确认以下内容：

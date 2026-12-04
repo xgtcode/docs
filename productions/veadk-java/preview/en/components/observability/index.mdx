@@ -110,6 +110,24 @@ OpenTelemetry.initOpenTelemetry(List.of(
 
 The APMPlus exporter also registers a metric reader. The TLS exporter currently exports traces only.
 
+## Streaming TPOT Metric
+
+When streaming with Ark models, VeADK Java automatically records a streaming Time Per Output Token (TPOT) metric. The metric is exported as a histogram through the OpenTelemetry meter provider and requires no additional configuration.
+
+| Attribute | Value |
+| --- | --- |
+| Metric name | `gen_ai.chat_completions.streaming_time_per_output_token` |
+| Unit | seconds |
+| Metric type | Histogram |
+| `gen_ai.request.model` | Model name |
+| `gen_ai.operation.name` | `chat` |
+
+The metric measures the average interval between the first and last output tokens during streaming. A valid value is recorded only when the streaming request completes normally and the token count parsed by the SDK matches the raw response. No value is recorded when parsing fails or the stream is interrupted.
+
+The metric is exported through the OpenTelemetry meter provider. The APMPlus exporter registers a metric reader, so the histogram is available in APMPlus. The TLS exporter currently exports traces only and does not export metrics.
+
+The same value is also written as a span attribute on the `model_request` span, making it available in trace views for correlation.
+
 ## Data and Privacy
 
 OpenTelemetry spans may include attributes from model, tool, knowledge-base, and memory paths. Before enabling production export, verify that:
