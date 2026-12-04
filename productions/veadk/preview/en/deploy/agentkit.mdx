@@ -47,7 +47,7 @@ Save as `app.py`, run `python app.py`, and use another terminal to run `curl --f
 `create_agentkit_app` accepts an optional `identity` parameter that passes an AgentKit Runtime identity boundary to the application. When supplied, AgentKit verifies and binds the inbound user identity before VeADK Agent or Tool code runs. Omitting `identity` preserves the previous behavior.
 
 <Warning>
-  Using the `identity` parameter requires `agentkit-sdk-python>=0.8.2`. On older versions, passing `identity` raises an error; upgrade the AgentKit SDK first.
+  Using the `identity` parameter requires `agentkit-sdk-python>=0.9.5`. On older versions, passing `identity` raises an error; upgrade the AgentKit SDK first.
 </Warning>
 
 VeADK excludes the `/ping` health-check endpoint from identity binding; that endpoint always returns `{"status": "ok"}`. All other business and introspection endpoints are identity-bound.

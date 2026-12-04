@@ -6,10 +6,10 @@ en_link: "/productions/veadk/preview/en/components/security/inbound"
 入站认证验证进入智能体的请求方身份。VeADK 支持 API Key 与 OAuth2 两类方式。
 
 <Note>
-本节的 `from_veidentity(client_secret=...)` 直接复用方式、A2A 1.0 AgentCard 和托管 API Key 解析属于未发布的 Preview，按以下源码版本核验；VeADK 1.1.13 不包含这些增量。需要这些能力时，可在独立虚拟环境中安装该版本
+本节的 `from_veidentity(client_secret=...)` 直接复用方式、A2A 1.0 AgentCard、托管 API Key 解析以及 A2A 双栈（JSON-RPC v0.3/v1.0）支持属于未发布的 Preview，按以下源码版本核验；VeADK 1.1.35 不包含这些增量。需要这些能力时，可在独立虚拟环境中安装该版本
 
 ```bash
-pip install "veadk-python @ git+https://github.com/volcengine/veadk-python.git@adcdfdcc6a5a213b249a8caad435b939c01df7f6"
+pip install "veadk-python @ git+https://github.com/volcengine/veadk-python.git@0f942eabc3b4d55b1f72fe2fc84a478bc1a8c04e"
 ```
 </Note>
 

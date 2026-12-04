@@ -5,6 +5,23 @@ en_link: "/productions/veadk/preview/en/changelog"
 
 本更新日志累计记录 VeADK 1.0.0 至当前版本的全部公开用户能力变化，已发布版本按从新到旧排列。
 
+## 未发布
+
+以下变更基于 Preview 源码核验，尚未对应已发布 tag。需要这些能力时，从源码安装对应版本：
+
+```bash
+pip install "veadk-python @ git+https://github.com/volcengine/veadk-python.git@0f942eabc3b4d55b1f72fe2fc84a478bc1a8c04e"
+```
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| A2A | A2A 协议依赖升级至 a2a-sdk 1.4.0，A2A 服务器和客户端同时支持 JSON-RPC v0.3 和 v1.0 双栈。`VeA2AServer` 和 `init_app` 新增可选 `config` 参数（`A2AServerConfig`），默认启用 v0.3 兼容模式与历史 AgentCard 路径，无需修改既有调用方。AgentCard 改用 `supportedInterfaces` 声明双协议版本接口，标准卡片路径 `/.well-known/agent-card.json` 提供 1.x 格式负载。 | [入站认证](/productions/veadk/preview/zh/components/security/inbound) |
+| A2A | `A2AServerConfig` 支持以下可选能力：HTTP+JSON REST 传输（`rest_enabled`）、OpenTelemetry 插件（`otel_enabled`）、Push 通知（`push_webhook_url`）、AgentCard JWS 签名（`signing`，支持本地密钥或火山引擎 KMS）、Bearer JWT 认证中间件（`require_auth`、`oidc_issuer`、`oidc_jwks_uri`、`oidc_audience`）、多副本数据库模式（`database_url`）、租户路由（`tenant_header`）、扩展卡片（`extended_card_skills`）、输入模式校验（`validate_input_modes`）和扩展要求校验（`validate_required_extensions`）。 | [入站认证](/productions/veadk/preview/zh/components/security/inbound) |
+| A2A | `RemoteVeAgent` 新增 `tenant` 参数，将 A2A 租户标识附加到每个请求。AgentCard 解析迁移至 a2a-sdk 1.x 的 `parse_agent_card`，接口 URL 按调用方实际地址重写，不再依赖顶层 `url` 字段。 | [入站认证](/productions/veadk/preview/zh/components/security/inbound) |
+| A2A | `CloudApp` 的 `use_agent_card` 参数改为三态（`bool \| None`）：`None`（默认）自动解析 AgentCard 并回退到 v0.3 历史卡片，`True` 要求必须解析到卡片，`False` 不获取卡片。`CloudApp` 新增 `tenant` 参数，返回值改为 `CloudMessage` 封装，同时支持 `parts[0].root.text` 和 `parts[0].text` 两种访问方式。`CloudApp` 新增 `aclose`/`close` 方法和异步上下文管理器支持。 | [入站认证](/productions/veadk/preview/zh/components/security/inbound) |
+| A2A | 新增 `VEADK_A2A_PUBLIC_URL` 环境变量，用于在部署时注入 AgentCard 的公网 JSON-RPC 地址。`VeA2AServer` 和 `CloudAgentEngine` 在部署时自动将该地址注入函数环境变量；传入 `0.0.0.0` 绑定地址时会输出警告。 | [入站认证](/productions/veadk/preview/zh/components/security/inbound) |
+| 依赖 | `agentkit-sdk-python` 最低版本从 0.8.5 提升至 0.9.5。 | [安装](/productions/veadk/preview/zh/get-started/installation) |
+
 ## 1.1.35
 
 VeADK 1.1.35 发布于 2026 年 12 月 3 日。下表列出该版本的公开用户能力变化；完整提交记录见 [GitHub Release](https://github.com/volcengine/veadk-python/releases/tag/1.1.35)。
