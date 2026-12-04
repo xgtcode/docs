@@ -9,6 +9,7 @@ en_link: "/productions/veadk-go/preview/en/changelog"
 
 | 模块 | 变更细节 | 链接 |
 | --- | --- | --- |
+| 可观测 | 新增 `gen_ai.response.id` trace 属性：在模型 span 结束前自动记录模型服务返回的响应标识，Ark 模型优先记录 `x-request-id` 响应头，使用 ADK OpenAI Responses 适配器时记录 `openai_response_id`。`llmagent.New` 构造智能体时自动启用，无需额外配置。 | [可观测](/productions/veadk-go/preview/zh/components/observability) |
 | 可观测 | 新增 `gen_ai.chat_completions.streaming_time_per_output_token` 指标：流式请求现在会实际记录每输出 token 平均耗时，指标名与标签与已有定义一致。 | [可观测](/productions/veadk-go/preview/zh/components/observability) |
 | 可观测 | 修复 LLM 异常指标漏报：异常计数改用 `OnModelErrorCallback`，`AppendObservability` 默认把可观测插件移到列表首位，确保业务兜底插件不影响异常统计。 | [可观测](/productions/veadk-go/preview/zh/components/observability) |
 | 可观测 | 新增 LLM 消息正文采集能力：通过 `opentelemetry.trace_content` 或 `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` 控制是否在 trace 中记录请求/响应正文，与 veadk-python 正文格式对齐。 | [可观测](/productions/veadk-go/preview/zh/components/observability) |

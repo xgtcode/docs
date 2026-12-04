@@ -9,6 +9,7 @@ This changelog records public user-facing changes covered by the VeADK Go Previe
 
 | Module | Change | Link |
 | --- | --- | --- |
+| Observability | Added `gen_ai.response.id` trace attribute: the model service response identifier is recorded automatically before the model span ends. Ark models record the `x-request-id` response header first; the ADK OpenAI Responses adapter records `openai_response_id`. `llmagent.New` enables this automatically—no extra configuration needed. | [Observability](/productions/veadk-go/preview/en/components/observability) |
 | Observability | The `gen_ai.chat_completions.streaming_time_per_output_token` metric is now actually recorded during streaming requests; the metric name and labels match the existing definition. | [Observability](/productions/veadk-go/preview/en/components/observability) |
 | Observability | Fixed LLM exception metric undercounting: exception counting now uses `OnModelErrorCallback`, and `AppendObservability` moves the observability plugin to the first position so business fallback plugins do not interfere with exception counting. | [Observability](/productions/veadk-go/preview/en/components/observability) |
 | Observability | Added LLM message content capture: control request/response content recording in traces via `opentelemetry.trace_content` or `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`, aligned with veadk-python content format. | [Observability](/productions/veadk-go/preview/en/components/observability) |

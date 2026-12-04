@@ -171,9 +171,14 @@ func main() {
 | `gen_ai.usage.cache_read_input_tokens` | 缓存命中 input token 数。 |
 | `gen_ai.request.functions.N.*` | 函数声明的名称、描述和参数。 |
 | `server.address` | 模型 API base 地址。 |
+| `gen_ai.response.id` | 模型服务返回的响应标识。Ark 模型优先记录 `x-request-id` 响应头，其次记录响应体中的 `id`；使用 ADK OpenAI Responses 适配器时记录 `openai_response_id`。 |
 
 <Note>
   用量与 veadk-python 对齐：input 使用 `PromptTokenCount`，output 使用 `CandidatesTokenCount`，total 使用 `TotalTokenCount`，缓存命中使用 `CachedContentTokenCount`。未知用量不补零，明确返回的零值会保留。缺少显式 total 时，仅在原始 input 和 output 都已知的情况下推导。这些字段不依赖正文采集开关。
+</Note>
+
+<Note>
+  响应 ID（`gen_ai.response.id`）在模型 span 结束前自动记录，无需额外配置。`llmagent.New` 构造智能体时会自动启用响应 ID 追踪：Ark 模型优先记录 `x-request-id` 响应头，其次记录响应体中的 `id`；使用 ADK OpenAI Responses 适配器时记录 `openai_response_id`。仅 span 处于记录状态时才写入该属性。
 </Note>
 
 ## LLM 消息正文采集
@@ -339,7 +344,7 @@ VeADK Go 会围绕以下对象记录 trace 和指标：
 | --- | --- |
 | Invocation | app name、user ID、session ID、invocation ID。 |
 | 智能体 | 智能体名称、调用层级、执行耗时。 |
-| 模型 | 模型名、请求参数、输入 token、输出 token、缓存命中 token、耗时、错误。 |
+| 模型 | 模型名、请求参数、输入 token、输出 token、缓存命中 token、响应 ID、耗时、错误。 |
 | 工具 | 工具名、输入、输出、错误、耗时。 |
 | HTTP | 通过 App 暴露的 HTTP 请求链路。 |
 

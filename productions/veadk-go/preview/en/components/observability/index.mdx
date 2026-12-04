@@ -171,9 +171,14 @@ The wrapper records the following attributes before ADK ends its existing model 
 | `gen_ai.usage.cache_read_input_tokens` | Cached input token count. |
 | `gen_ai.request.functions.N.*` | Function declaration name, description, and parameters. |
 | `server.address` | Model API base address. |
+| `gen_ai.response.id` | Response identifier returned by the model service. For Ark models, the `x-request-id` response header takes precedence, followed by the response body `id`; when using the ADK OpenAI Responses adapter, `openai_response_id` is recorded. |
 
 <Note>
   Usage follows veadk-python: input uses `PromptTokenCount`, output uses `CandidatesTokenCount`, total uses `TotalTokenCount`, and cache reads use `CachedContentTokenCount`. Absent usage remains absent; explicit zero values are preserved. Without an explicit total, one is derived only when both native input and output counts are known. These fields do not depend on message content capture.
+</Note>
+
+<Note>
+  The response ID (`gen_ai.response.id`) is recorded automatically before the model span ends—no extra configuration is needed. `llmagent.New` enables response ID tracing when constructing the agent: Ark models record the `x-request-id` response header first, then the response body `id`; the ADK OpenAI Responses adapter records `openai_response_id`. The attribute is written only when the span is recording.
 </Note>
 
 ## LLM Message Content Capture
@@ -337,7 +342,7 @@ Environment variables override matching config values. A running provider is not
 | --- | --- |
 | Invocation | App name, user ID, session ID, invocation ID. |
 | Agent | Agent name, call hierarchy, duration. |
-| Model | Model name, request parameters, input tokens, output tokens, cached tokens, latency, errors. |
+| Model | Model name, request parameters, input tokens, output tokens, cached tokens, response ID, latency, errors. |
 | Tool | Tool name, input, output, errors, latency. |
 | HTTP | HTTP request path for app-server APIs. |
 
