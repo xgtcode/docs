@@ -10,6 +10,7 @@ This changelog records public user-facing changes covered by the VeADK Java Prev
 | Module | Change | Link |
 | --- | --- | --- |
 | Observability | Ark model streaming now automatically records a streaming time-per-output-token metric `gen_ai.chat_completions.streaming_time_per_output_token`, exported as a histogram through the OpenTelemetry meter provider and also written as a `model_request` span attribute. | [Observability](/productions/veadk-java/preview/en/components/observability) |
+| Observability | Model call spans now record a `gen_ai.response.id` attribute identifying the response ID returned by the model provider. Ark Chat Completions captures it from the `x-request-id` HTTP response header first; Ark Responses API and OpenAI-compatible models capture it from the response body. With model fallback, the attribute reflects the most recent attempt. | [Observability](/productions/veadk-java/preview/en/components/observability) |
 
 ## Current
 

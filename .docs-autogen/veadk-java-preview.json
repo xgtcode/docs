@@ -2,11 +2,11 @@
   "docs_project": "veadk-java",
   "source_repo": "https://github.com/volcengine/veadk-java.git",
   "source_branch": "main",
-  "previous_source_head_sha": "4a5ed7f7f5ebb6d6f475995e3ad0904c5d8d295e",
-  "source_head_sha": "43ebd66a5e2479d90621738bd885d0542f76c2ca",
-  "event_base_ref": "4a5ed7f7f5ebb6d6f475995e3ad0904c5d8d295e",
-  "event_head_ref": "43ebd66a5e2479d90621738bd885d0542f76c2ca",
-  "bootstrap_preview_base_ref": "4a5ed7f7f5ebb6d6f475995e3ad0904c5d8d295e",
-  "generated_at": "2026-12-04T07:03:13Z",
+  "previous_source_head_sha": "43ebd66a5e2479d90621738bd885d0542f76c2ca",
+  "source_head_sha": "e972fcbe0e734c85cb48e921d66e819b5620ceb3",
+  "event_base_ref": "43ebd66a5e2479d90621738bd885d0542f76c2ca",
+  "event_head_ref": "e972fcbe0e734c85cb48e921d66e819b5620ceb3",
+  "bootstrap_preview_base_ref": "43ebd66a5e2479d90621738bd885d0542f76c2ca",
+  "generated_at": "2026-12-04T07:22:32Z",
   "task_type": "preview"
 }

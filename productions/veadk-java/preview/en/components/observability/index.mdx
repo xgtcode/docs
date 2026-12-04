@@ -128,6 +128,14 @@ The metric is exported through the OpenTelemetry meter provider. The APMPlus exp
 
 The same value is also written as a span attribute on the `model_request` span, making it available in trace views for correlation.
 
+## Model Response ID
+
+Model call spans record a `gen_ai.response.id` attribute that identifies the response ID returned by the model provider for each call. The attribute is written for both streaming and non-streaming calls across Ark and OpenAI-compatible models.
+
+Ark Chat Completions calls capture the response ID from the HTTP response header `x-request-id` first, falling back to the `id` field in the response body when the header is unavailable. Ark Responses API and OpenAI-compatible models capture the response ID from the response body. When model fallback is configured, the attribute reflects the response ID of the most recent attempt.
+
+The attribute appears on the `model_request` span, allowing model calls to be searched and correlated by response ID in trace views.
+
 ## Data and Privacy
 
 OpenTelemetry spans may include attributes from model, tool, knowledge-base, and memory paths. Before enabling production export, verify that:
