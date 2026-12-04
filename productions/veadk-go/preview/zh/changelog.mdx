@@ -9,6 +9,8 @@ en_link: "/productions/veadk-go/preview/en/changelog"
 
 | 模块 | 变更细节 | 链接 |
 | --- | --- | --- |
+| 可观测 | 新增 `gen_ai.chat_completions.streaming_time_per_output_token` 指标：流式请求现在会实际记录每输出 token 平均耗时，指标名与标签与已有定义一致。 | [可观测](/productions/veadk-go/preview/zh/components/observability) |
+| 可观测 | 修复 LLM 异常指标漏报：异常计数改用 `OnModelErrorCallback`，`AppendObservability` 默认把可观测插件移到列表首位，确保业务兜底插件不影响异常统计。 | [可观测](/productions/veadk-go/preview/zh/components/observability) |
 | 可观测 | 新增 LLM 消息正文采集能力：通过 `opentelemetry.trace_content` 或 `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` 控制是否在 trace 中记录请求/响应正文，与 veadk-python 正文格式对齐。 | [可观测](/productions/veadk-go/preview/zh/components/observability) |
 | 可观测 | 新增模型观测 API：`observability.WrapModel`、`ModelTelemetryConfig`、`ModelTracingConfigured` 和 `AgentTelemetryCallback`，用于在模型 span 上记录请求/响应模型、采样参数、用量（含缓存命中 token）和函数声明。 | [可观测](/productions/veadk-go/preview/zh/components/observability) |
 | 可观测 | 用量采集新增 `gen_ai.usage.cache_read_input_tokens` 属性，记录缓存命中 input token 数。 | [可观测](/productions/veadk-go/preview/zh/components/observability) |

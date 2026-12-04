@@ -9,6 +9,8 @@ This changelog records public user-facing changes covered by the VeADK Go Previe
 
 | Module | Change | Link |
 | --- | --- | --- |
+| Observability | The `gen_ai.chat_completions.streaming_time_per_output_token` metric is now actually recorded during streaming requests; the metric name and labels match the existing definition. | [Observability](/productions/veadk-go/preview/en/components/observability) |
+| Observability | Fixed LLM exception metric undercounting: exception counting now uses `OnModelErrorCallback`, and `AppendObservability` moves the observability plugin to the first position so business fallback plugins do not interfere with exception counting. | [Observability](/productions/veadk-go/preview/en/components/observability) |
 | Observability | Added LLM message content capture: control request/response content recording in traces via `opentelemetry.trace_content` or `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`, aligned with veadk-python content format. | [Observability](/productions/veadk-go/preview/en/components/observability) |
 | Observability | Added model telemetry APIs: `observability.WrapModel`, `ModelTelemetryConfig`, `ModelTracingConfigured`, and `AgentTelemetryCallback` to record request/response model, sampling parameters, usage (including cached tokens), and function declarations on the model span. | [Observability](/productions/veadk-go/preview/en/components/observability) |
 | Observability | Added `gen_ai.usage.cache_read_input_tokens` attribute for cached input token count. | [Observability](/productions/veadk-go/preview/en/components/observability) |

@@ -62,6 +62,10 @@ func main() {
 
 `observability.NewPlugin()` 会根据全局配置或环境变量初始化 exporter。没有任何 exporter 配置时，它会返回一个空插件，业务调用仍可继续执行。
 
+<Note>
+  可观测插件必须排在会从 `OnModelErrorCallback` 返回兜底响应或错误的业务插件之前。ADK 在遇到返回非空响应或错误的回调时会停止回调链，排在后面的观测插件将漏计模型异常。通过 <code>apps.Run</code> 启动 App 服务时，<code>RunConfig.AppendObservability</code> 会自动把可观测插件移到列表首位并保留业务插件的相对顺序。
+</Note>
+
 ## 在 App 服务中启用
 
 通过 `apps.Run` 启动 Simple App、A2A App 或 AgentKit Server App 时，`RunConfig` 默认会追加可观测插件和 ADK telemetry options。只有在你需要完全自行管理 provider 和插件生命周期时，才设置 `DisableObservability: true`。
@@ -341,6 +345,30 @@ VeADK Go 会围绕以下对象记录 trace 和指标：
 
 <Warning>
   开启 prompt、工具输入、工具输出或模型响应采集前，应确认这些内容是否包含用户数据、文件内容、凭证或其他敏感信息。生产环境建议先制定脱敏和保留策略，再接入外部观测平台。
+</Warning>
+
+## 指标
+
+配置 APMPlus API Key 或设置 `OBSERVABILITY_OPENTELEMETRY_ENABLE_METRICS=true` 后，VeADK Go 会自动记录以下 GenAI 指标：
+
+| 指标 | 类型 | 说明 |
+| --- | --- | --- |
+| `gen_ai.chat.count` | Counter | LLM 调用次数。 |
+| `gen_ai.client.token.usage` | Histogram | 输入/输出 token 使用量。 |
+| `gen_ai.client.operation.duration` | Histogram | LLM 操作延迟。 |
+| `gen_ai.chat_completions.exceptions` | Counter | 模型调用返回错误的次数。 |
+| `gen_ai.chat_completions.streaming_time_to_first_token` | Histogram | 流式请求首个 token 延迟。 |
+| `gen_ai.chat_completions.streaming_time_to_generate` | Histogram | 流式请求总生成时间。 |
+| `gen_ai.chat_completions.streaming_time_per_output_token` | Histogram | 流式请求每输出 token 平均耗时。 |
+
+### LLM 异常计数
+
+`gen_ai.chat_completions.exceptions` 统计返回错误给 ADK 的模型调用次数，包括流式输出部分内容后报错以及报错后被兜底插件恢复而 Run 最终成功的情况。它统计异常次数，不是 Agent Run 失败次数或失败率，也不单独统计 provider SDK 内部重试。`WithEnableMetrics(false)` 关闭计数；指标名与现有标签保持不变。
+
+异常计数通过 `OnModelErrorCallback` 实现，观测回调只记录原始错误并返回 `nil, nil`，原始错误传播和兜底行为由 ADK 保持。
+
+<Warning>
+  手动配置 Runner 或 launcher 插件列表时，必须把 <code>observability.NewPlugin()</code> 放在会从 <code>OnModelErrorCallback</code> 返回兜底响应或错误的插件之前，否则 ADK 会提前结束回调链，后面的观测插件会漏计异常。
 </Warning>
 
 ## 生命周期
