@@ -10,6 +10,7 @@ en_link: "/productions/veadk-java/preview/en/changelog"
 | 模块 | 变更细节 | 链接 |
 | --- | --- | --- |
 | 可观测 | Ark 模型流式生成自动采集流式每输出 Token 耗时指标 `gen_ai.chat_completions.streaming_time_per_output_token`，以直方图形式通过 OpenTelemetry meter provider 导出，并写入 `model_request` span 属性。 | [可观测](/productions/veadk-java/preview/zh/components/observability) |
+| 可观测 | 模型调用 span 记录 `gen_ai.response.id` 属性，标识模型服务端返回的响应 ID。Ark Chat Completions 优先从 HTTP 响应头 `x-request-id` 获取，Ark Responses API 和 OpenAI-compatible 模型从响应体获取；模型降级场景记录最后一次尝试的响应 ID。 | [可观测](/productions/veadk-java/preview/zh/components/observability) |
 
 ## 当前版本
 

@@ -128,6 +128,14 @@ APMPlus exporter 会额外注册 metric reader；TLS exporter 当前只导出 tr
 
 同一指标值也会作为 span 属性写入 `model_request` span，便于在 trace 链路中关联查看。
 
+## 模型响应 ID
+
+模型调用 span 会记录 `gen_ai.response.id` 属性，标识模型服务端为该次调用返回的响应 ID。该属性在 Ark 模型和 OpenAI-compatible 模型的流式与非流式调用中均会写入。
+
+Ark Chat Completions 调用优先从 HTTP 响应头 `x-request-id` 获取响应 ID，不可用时回退到响应体中的 `id` 字段。Ark Responses API 和 OpenAI-compatible 模型从响应体中获取响应 ID。使用模型降级时，该属性记录最后一次尝试的响应 ID。
+
+该属性出现在 `model_request` span 上，便于在 trace 链路中按响应 ID 检索和关联模型调用。
+
 ## 采集内容与隐私
 
 OpenTelemetry span 可能包含模型、工具、知识库和记忆链路的属性。生产环境接入前，应确认以下内容：
