@@ -5,6 +5,23 @@ zh_link: "/productions/veadk/preview/zh/changelog"
 
 This changelog cumulatively lists all public user-facing changes from VeADK 1.0.0 through the current version. Released versions are ordered newest first.
 
+## Unreleased
+
+The following changes are verified against Preview source and have not yet been tagged as a release. Install the corresponding revision from source to use these capabilities:
+
+```bash
+pip install "veadk-python @ git+https://github.com/volcengine/veadk-python.git@0f942eabc3b4d55b1f72fe2fc84a478bc1a8c04e"
+```
+
+| Module | Change details | Link |
+| --- | --- | --- |
+| A2A | The A2A protocol dependency is upgraded to a2a-sdk 1.4.0; the A2A server and client now support both JSON-RPC v0.3 and v1.0 in a dual-stack configuration. `VeA2AServer` and `init_app` accept an optional `config` parameter (`A2AServerConfig`); the default enables v0.3 compatibility mode and the legacy AgentCard path, so existing callers need no changes. The AgentCard now uses `supportedInterfaces` to advertise both protocol versions, and the standard card path `/.well-known/agent-card.json` serves a 1.x-shaped payload. | [Inbound authentication](/productions/veadk/preview/en/components/security/inbound) |
+| A2A | `A2AServerConfig` enables the following optional capabilities: HTTP+JSON REST transport (`rest_enabled`), OpenTelemetry plugin (`otel_enabled`), push notifications (`push_webhook_url`), AgentCard JWS signing (`signing`, with local key or Volcengine KMS), bearer JWT authentication middleware (`require_auth`, `oidc_issuer`, `oidc_jwks_uri`, `oidc_audience`), multi-replica database mode (`database_url`), tenant routing (`tenant_header`), extended card (`extended_card_skills`), input mode validation (`validate_input_modes`), and extension requirement validation (`validate_required_extensions`). | [Inbound authentication](/productions/veadk/preview/en/components/security/inbound) |
+| A2A | `RemoteVeAgent` adds a `tenant` parameter that attaches an A2A tenant identifier to every request. AgentCard parsing migrates to the a2a-sdk 1.x `parse_agent_card`; interface URLs are rewritten to the caller's effective address instead of relying on the top-level `url` field. | [Inbound authentication](/productions/veadk/preview/en/components/security/inbound) |
+| A2A | `CloudApp.use_agent_card` is now tri-state (`bool \| None`): `None` (default) auto-resolves the AgentCard and falls back to the v0.3 legacy card, `True` requires a card, and `False` never fetches one. `CloudApp` adds a `tenant` parameter and returns a `CloudMessage` wrapper that supports both `parts[0].root.text` and `parts[0].text` access. `CloudApp` adds `aclose`/`close` methods and async context manager support. | [Inbound authentication](/productions/veadk/preview/en/components/security/inbound) |
+| A2A | Adds the `VEADK_A2A_PUBLIC_URL` environment variable to inject the public JSON-RPC URL for the AgentCard at deploy time. `VeA2AServer` and `CloudAgentEngine` automatically inject this URL into the function environment during deployment; passing a `0.0.0.0` bind address emits a warning. | [Inbound authentication](/productions/veadk/preview/en/components/security/inbound) |
+| Dependencies | The minimum `agentkit-sdk-python` version is raised from 0.8.5 to 0.9.5. | [Installation](/productions/veadk/preview/en/get-started/installation) |
+
 ## 1.1.35
 
 VeADK 1.1.35 was released on December 3, 2026. The following table lists its public user-facing changes. See the [GitHub Release](https://github.com/volcengine/veadk-python/releases/tag/1.1.35) for the complete commit history.
