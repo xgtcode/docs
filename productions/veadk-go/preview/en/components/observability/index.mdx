@@ -62,6 +62,10 @@ func main() {
 
 `observability.NewPlugin()` initializes exporters from the global config or environment variables. If no exporter is configured, it returns a no-op plugin and agent calls can still proceed.
 
+<Note>
+  The observability plugin must be placed before any business plugin that returns a fallback response or an error from <code>OnModelErrorCallback</code>. ADK stops the callback chain when a plugin returns a non-nil response or error, so observers registered later will miss model exceptions. When you start an App server through <code>apps.Run</code>, <code>RunConfig.AppendObservability</code> automatically moves the observability plugin to the first position while preserving the relative order of business plugins.
+</Note>
+
 ## Enable It in App Servers
 
 When you start Simple App, A2A App, or AgentKit Server App through `apps.Run`, `RunConfig` adds the observability plugin and ADK telemetry options by default. Set `DisableObservability: true` only when you manage the provider and plugin lifecycle yourself.
@@ -339,6 +343,30 @@ Environment variables override matching config values. A running provider is not
 
 <Warning>
   Before collecting prompts, tool input, tool output, or model responses, confirm whether they can contain user data, file contents, credentials, or other sensitive information. In production, define masking and retention policies before exporting data to an external observability platform.
+</Warning>
+
+## Metrics
+
+When an APMPlus API key is configured or `OBSERVABILITY_OPENTELEMETRY_ENABLE_METRICS=true` is set, VeADK Go automatically records the following GenAI metrics:
+
+| Metric | Type | Description |
+| --- | --- | --- |
+| `gen_ai.chat.count` | Counter | Number of LLM invocations. |
+| `gen_ai.client.token.usage` | Histogram | Input/output token usage. |
+| `gen_ai.client.operation.duration` | Histogram | LLM operation latency. |
+| `gen_ai.chat_completions.exceptions` | Counter | Number of model calls that return an error. |
+| `gen_ai.chat_completions.streaming_time_to_first_token` | Histogram | Time to first token for streaming requests. |
+| `gen_ai.chat_completions.streaming_time_to_generate` | Histogram | Total generation time for streaming requests. |
+| `gen_ai.chat_completions.streaming_time_per_output_token` | Histogram | Average time per output token for streaming requests. |
+
+### LLM Exception Counting
+
+`gen_ai.chat_completions.exceptions` counts model invocations that return an error to ADK, including a stream that emits partial content before failing and a failure subsequently recovered by a fallback plugin. It counts exceptions, not Agent Run failures or a failure rate. Provider SDK internal retries are not counted separately. `WithEnableMetrics(false)` disables counting; the metric name and existing labels are unchanged.
+
+Exception counting uses `OnModelErrorCallback`. The observability callback only records the original error and returns `nil, nil`, preserving ADK error propagation and fallback behavior.
+
+<Warning>
+  When you manually configure a Runner or launcher plugin list, <code>observability.NewPlugin()</code> must be placed before any plugin that returns a fallback response or an error from <code>OnModelErrorCallback</code>. Otherwise ADK stops the callback chain early and later observers will miss exceptions.
 </Warning>
 
 ## Lifecycle
