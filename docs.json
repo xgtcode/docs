@@ -5424,7 +5424,8 @@
                         "group": "智能体",
                         "pages": [
                           "productions/veadk-go/preview/zh/components/agent/model",
-                          "productions/veadk-go/preview/zh/components/agent/runtime"
+                          "productions/veadk-go/preview/zh/components/agent/runtime",
+                          "productions/veadk-go/preview/zh/components/agent/workflow"
                         ]
                       },
                       {
@@ -12816,7 +12817,8 @@
                         "group": "Agents",
                         "pages": [
                           "productions/veadk-go/preview/en/components/agent/model",
-                          "productions/veadk-go/preview/en/components/agent/runtime"
+                          "productions/veadk-go/preview/en/components/agent/runtime",
+                          "productions/veadk-go/preview/en/components/agent/workflow"
                         ]
                       },
                       {

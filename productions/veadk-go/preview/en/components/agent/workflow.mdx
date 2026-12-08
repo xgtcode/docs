@@ -1,0 +1,366 @@
+---
+title: "Workflow Orchestration"
+zh_link: "/productions/veadk-go/preview/zh/components/agent/workflow"
+---
+
+`github.com/volcengine/veadk-go/v2/workflow` provides a scenario-oriented wrapper over the ADK Go workflow engine. Users describe their flow in terms of business nodes, while the wrapper handles edge assembly, Agent node SubAgents collection, event routing, and human-in-the-loop suspend/resume. Calling `Agent()` produces a workflow agent that can be run by `Runner`.
+
+## When to Use
+
+- You need to orchestrate multiple steps into a sequential, conditional, parallel, or loop-based flow;
+- The flow contains heterogeneous nodes such as LLM agents, function logic, and human approvals;
+- You need to emit progress events, update shared state, or record business traces during a long-running process.
+
+If you only need a single agent to handle user input directly, use [Models and Agents](/productions/veadk-go/preview/en/components/agent/model) and [Runner and Execution](/productions/veadk-go/preview/en/components/agent/runtime) without introducing Workflow.
+
+## Basic Usage
+
+The following example shows a sequential flow: define two function nodes, use `StartWith` to set the entry point, `Then` to connect them, and finally call `Agent()` to produce the workflow agent.
+
+```go title="main.go"
+package main
+
+import (
+	"context"
+	"fmt"
+
+	verunner "github.com/volcengine/veadk-go/v2/runner"
+	veworkflow "github.com/volcengine/veadk-go/v2/workflow"
+	"google.golang.org/adk/v2/agent"
+)
+
+type PRContext struct {
+	URL  string
+	Kind string
+}
+
+func main() {
+	ctx := context.Background()
+
+	collect := veworkflow.FuncNode[string, PRContext](
+		"collect_pr",
+		func(ctx veworkflow.Context, url string) (PRContext, error) {
+			return PRContext{URL: url, Kind: "code"}, nil
+		},
+	)
+
+	summarize := veworkflow.FuncNode[PRContext, string](
+		"summarize",
+		func(ctx veworkflow.Context, pr PRContext) (string, error) {
+			return "summary:" + pr.URL, nil
+		},
+	)
+
+	wf := veworkflow.New("pr_summary")
+	wf.StartWith(collect)
+	wf.Then(collect, summarize)
+
+	rootAgent, err := wf.Agent()
+	if err != nil {
+		panic(err)
+	}
+
+	r, err := verunner.New(verunner.Config{
+		AppName:           "workflow_demo",
+		Agent:             rootAgent,
+		AutoCreateSession: true,
+	})
+	if err != nil {
+		panic(err)
+	}
+
+	answer, err := r.RunText(ctx, "user", "session", "https://example.test/pr/1", agent.RunConfig{})
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(answer)
+}
+```
+
+## Node Types
+
+| Function | Signature | Description |
+| --- | --- | --- |
+| `FuncNode` | `FuncNode[IN, OUT](name string, fn func(Context, IN) (OUT, error), opts ...NodeOption) Node` | Executes a Go function and returns the output. The most common node type. |
+| `DynamicNode` | `DynamicNode[IN, OUT](name string, fn func(Context, IN) (OUT, error), opts ...NodeOption) Node` | Decides at runtime which child nodes to call and how many times. Use `RunNode` inside the function body to invoke child nodes. |
+| `RouteNode` | `RouteNode[IN](name string, fn func(Context, IN) (string, error), opts ...NodeOption) Node` | Returns a route label based on the input. Use with `Case` to dispatch to different downstream nodes. |
+| `AskNode` | `AskNode[IN, OUT](name string, build func(Context, IN) (session.RequestInput, error), handle func(Context, IN, any) (OUT, error), opts ...NodeOption) Node` | Sends a human input request and suspends the workflow. After the user replies, execution resumes and the reply is processed by `handle`. |
+| `AgentNode` | `AgentNode(a agent.Agent, opts ...NodeOption) (Node, error)` | Wraps an existing agent as a workflow node with `any` input/output types. |
+| `AgentNodeTyped` | `AgentNodeTyped[IN, OUT](a agent.Agent, opts ...NodeOption) (Node, error)` | Wraps an existing agent as a workflow node with typed input/output constraints. |
+| `JoinNode` | `JoinNode(name string) Node` | Merge node for manual fan-in scenarios. Usually replaced by the `Merge` method. |
+
+<Note>
+  Nodes created by `AgentNode` and `AgentNodeTyped` are automatically collected into the workflow agent's SubAgents list by the Builder—no manual maintenance required.
+</Note>
+
+## Building a Workflow
+
+`workflow.New` creates a Builder. Use its chainable methods to declare node connections, then call `Agent()` to produce the workflow agent.
+
+### Builder Methods
+
+| Method | Description |
+| --- | --- |
+| `New(name string, opts ...BuilderOption) *Builder` | Creates a workflow Builder. |
+| `WithDescription(desc string) BuilderOption` | Sets the workflow description. |
+| `StartWith(node Node) *Builder` | Connects `workflow.Start` to the specified node, declaring the entry point. |
+| `Then(from, to Node) *Builder` | Connects two nodes for sequential execution. |
+| `Route(from Node, cases ...RouteCase) *Builder` | Dispatches from `from` to different downstream nodes based on route labels. |
+| `Parallel(from Node, nodes ...Node) *ParallelGroup` | Fans out from `from` to multiple parallel nodes. |
+| `Merge(name string, from ...Node) Node` | Fans in multiple nodes to a single merge node and returns it. |
+| `AddEdge(from, to Node) *Builder` | Adds an unconditional edge. |
+| `Agent() (agent.Agent, error)` | Produces the workflow agent, ready for `Runner`. |
+| `Build() (*workflow.Workflow, error)` | Produces the native ADK Workflow object. |
+
+### Conditional Branching
+
+`RouteNode` returns a route label, and `Case` maps labels to downstream nodes. A `nil` label represents the default branch.
+
+```go
+classify := veworkflow.RouteNode[PRContext](
+	"classify_change",
+	func(ctx veworkflow.Context, pr PRContext) (string, error) {
+		if pr.Kind == "docs" {
+			return "docs_only", nil
+		}
+		return "code_change", nil
+	},
+)
+
+docsSummary := veworkflow.FuncNode[PRContext, string](
+	"docs_summary",
+	func(ctx veworkflow.Context, pr PRContext) (string, error) {
+		return "docs:" + pr.URL, nil
+	},
+)
+
+codeReview := veworkflow.FuncNode[PRContext, string](
+	"code_review",
+	func(ctx veworkflow.Context, pr PRContext) (string, error) {
+		return "code:" + pr.URL, nil
+	},
+)
+
+wf.StartWith(classify)
+wf.Route(classify,
+	veworkflow.Case("docs_only", docsSummary),
+	veworkflow.Case("code_change", codeReview),
+)
+```
+
+The first argument of `Case` accepts `string`, `int`, `bool`, or `nil` (default branch).
+
+### Parallel and Merge
+
+`Parallel` fans out from a node to multiple parallel nodes, and `Merge` combines parallel results into a single node.
+
+```go
+security := veworkflow.FuncNode[PRContext, string](
+	"security_review",
+	func(ctx veworkflow.Context, pr PRContext) (string, error) {
+		return "security:pass", nil
+	},
+)
+testImpact := veworkflow.FuncNode[PRContext, string](
+	"test_impact",
+	func(ctx veworkflow.Context, pr PRContext) (string, error) {
+		return "test:ok", nil
+	},
+)
+
+merged := wf.Parallel(codeReview, security, testImpact).Merge("merge_reviews")
+wf.Then(merged, scoreRisk)
+```
+
+You can also call `wf.Merge("merge_reviews", security, testImpact)` directly to merge specified nodes.
+
+## Context and Progress Events
+
+Node functions receive a `workflow.Context` parameter. In addition to standard `context.Context` capabilities, it provides progress events, state updates, and tracing.
+
+| Method | Description |
+| --- | --- |
+| `EmitProgress(message string, fields ...Field) error` | Sends a progress message that the frontend can display as a progress log. Does not become downstream node input. |
+| `EmitState(values map[string]any) error` | Updates workflow-level shared state and persists it as a process event. |
+| `EmitOutput(value any) error` | Explicitly outputs the current node's result. Useful for streaming or delegated output. Ordinary `FuncNode` can simply `return`. |
+| `Ask(req session.RequestInput) (any, error)` | Sends a human input request inside a node. The first call suspends the workflow; after resumption, the user's reply is returned. |
+| `Trace(name string, fields ...Field)` | Records a business event or attributes on the current node's OpenTelemetry span. |
+| `Span() trace.Span` | Returns the current OpenTelemetry span for advanced custom tracing. |
+
+`Field` provides structured key-value pairs for `EmitProgress` and `Trace`:
+
+| Function | Description |
+| --- | --- |
+| `String(key, value string) Field` | Creates a string field. |
+| `Int(key string, value int) Field` | Creates an integer field. |
+| `Bool(key string, value bool) Field` | Creates a boolean field. |
+| `Any(key string, value any) Field` | Creates a field of any type. |
+
+The following example shows emitting progress events and traces inside a loop:
+
+```go
+repairLoop := veworkflow.DynamicNode[TestResult, PatchResult](
+	"repair_until_pass",
+	func(ctx veworkflow.Context, result TestResult) (PatchResult, error) {
+		for attempt := 1; attempt <= 3; attempt++ {
+			if result.Passed {
+				return PatchResult{}, nil
+			}
+
+			if err := ctx.EmitProgress(
+				"starting auto-repair",
+				veworkflow.Int("attempt", attempt),
+			); err != nil {
+				return PatchResult{}, err
+			}
+
+			ctx.Trace("repair.attempt.started", veworkflow.Int("attempt", attempt))
+
+			patch, err := veworkflow.RunNode[PatchResult](
+				ctx, fixerNode, result, veworkflow.WithUseSubBranch(),
+			)
+			if err != nil {
+				return PatchResult{}, err
+			}
+
+			result, err = veworkflow.RunNode[TestResult](
+				ctx, testNode, patch, veworkflow.WithUseSubBranch(),
+			)
+			if err != nil {
+				return PatchResult{}, err
+			}
+		}
+		return PatchResult{}, fmt.Errorf("tests still failing after 3 repair attempts")
+	},
+)
+```
+
+<Note>
+  Progress events emitted by `EmitProgress` are not written to the node output, so they do not interfere with downstream data flow. The frontend can display progress text via the event's `content.parts[].text`.
+</Note>
+
+## Dynamic Scheduling
+
+`DynamicNode` is suitable for scenarios where the set of child nodes or the number of calls is determined at runtime. Use `RunNode` inside the function body to invoke child nodes.
+
+```go
+moduleReview := veworkflow.DynamicNode[PRContext, []ReviewResult](
+	"review_changed_modules",
+	func(ctx veworkflow.Context, pr PRContext) ([]ReviewResult, error) {
+		results := make([]ReviewResult, 0, len(pr.Modules))
+		for _, module := range pr.Modules {
+			result, err := veworkflow.RunNode[ReviewResult](
+				ctx, reviewerNode, module, veworkflow.WithUseSubBranch(),
+			)
+			if err != nil {
+				return nil, err
+			}
+			results = append(results, result)
+		}
+		return results, nil
+	},
+)
+```
+
+`RunNode` supports the following options:
+
+| Option | Description |
+| --- | --- |
+| `WithUseSubBranch()` | Uses a separate branch for each child call to prevent LLM history cross-contamination. |
+| `WithRunID(id string)` | Specifies the run identifier. |
+| `WithUseAsOutput()` | Treats the child node output as the current node output. |
+| `WithOverrideBranch(branch string)` | Overrides the child call branch. |
+| `WithIsolationScope(scope string)` | Sets the isolation scope. |
+| `WithIsolationScopeFromNodePath()` | Generates an isolation scope from the node path. |
+| `WithRaiseOnWait(enabled bool)` | Whether to raise an error when waiting. |
+
+## Agent Nodes
+
+`AgentNode` wraps an existing agent as a workflow node. The Builder automatically collects it into the SubAgents list—no manual maintenance required.
+
+```go
+writerAgent, err := veagent.New(&veagent.Config{
+	Config: llmagent.Config{
+		Name:        "review_writer",
+		Description: "Generate final PR review comments.",
+		Instruction: "Generate clear, concise, actionable PR review comments based on review results.",
+	},
+	DisableThought: true,
+})
+if err != nil {
+	panic(err)
+}
+
+writerNode, err := veworkflow.AgentNode(writerAgent)
+if err != nil {
+	panic(err)
+}
+
+wf := veworkflow.New("review_writer_workflow")
+wf.StartWith(writerNode)
+
+rootAgent, err := wf.Agent()
+```
+
+To specify typed input/output, use `AgentNodeTyped`:
+
+```go
+qualityNode, err := veworkflow.AgentNodeTyped[PRContext, string](qualityAgent)
+```
+
+## Human-in-the-Loop
+
+`AskNode` encapsulates the suspend and resume mechanism for human-in-the-loop. The first function builds the request, and the second function handles the reply.
+
+```go
+askOwner := veworkflow.AskNode[RiskDecision, string](
+	"request_owner_approval",
+	func(ctx veworkflow.Context, decision RiskDecision) (session.RequestInput, error) {
+		return session.RequestInput{
+			InterruptID: "approval-1",
+			Message:     "High-risk PR: approve release?",
+			Payload:     decision,
+		}, nil
+	},
+	func(ctx veworkflow.Context, decision RiskDecision, reply any) (string, error) {
+		approved, err := decodeApproval(reply)
+		if err != nil {
+			return "", err
+		}
+		if approved {
+			return "release_approved", nil
+		}
+		return "release_blocked", nil
+	},
+)
+
+wf.Route(scoreRisk, veworkflow.Case("high", askOwner))
+```
+
+<Warning>
+  The `Payload` of `AskNode` must be serializable, because workflow suspend and resume rely on session event persistence. When resuming, the user's reply must be passed in through `Runner.Run` using the ADK native human-in-the-loop wire format.
+</Warning>
+
+## Node Options
+
+All node constructors accept optional `NodeOption`:
+
+| Option | Description |
+| --- | --- |
+| `WithNodeConfig(cfg NodeConfig)` | Sets the full node configuration. |
+| `WithRetry(cfg *RetryConfig)` | Sets the retry strategy. |
+| `WithTimeout(timeout time.Duration)` | Sets the node execution timeout. |
+| `WithRerunOnResume(enabled bool)` | Whether to re-execute the node when the workflow resumes. `AskNode` enables this by default. |
+| `WithWaitForOutput(enabled bool)` | Whether to wait for the node output. |
+
+## Type Exports
+
+The `workflow` package exports the following native ADK types for advanced usage:
+
+| Type / Value | Description |
+| --- | --- |
+| `Node`, `Edge`, `Route`, `NodeConfig`, `RetryConfig` | ADK workflow base types. |
+| `Start`, `Default` | Entry point and default route constants. |
+| `StringRoute`, `IntRoute`, `BoolRoute` | Route types. |
+| `MultiRoute[T](values ...T) Route` | Multi-value route. |
+| `DefaultRetryConfig() *RetryConfig` | Default retry configuration. |
