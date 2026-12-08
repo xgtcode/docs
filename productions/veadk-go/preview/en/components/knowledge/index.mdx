@@ -138,6 +138,10 @@ for _, entry := range entries {
 
 After `KnowledgeBase` is passed into `veagent.Config`, VeADK Go lets the agent use the knowledge-base tool when external material is needed. Make the retrieval policy explicit in the instruction, for example: "search the knowledge base before answering product facts" and "say when no relevant material is found."
 
+<Note>
+VeADK Go exposes the knowledge base as a tool via `LoadKnowledgeBaseTool`. The tool parameter schema root type is `object` with a required `query` field. Some model servers require the tool parameter schema root type to be `object`; a non-`object` root type causes the model to reject the tool declaration. This has been fixed in the current version—no extra configuration is needed when using the knowledge-base tool.
+</Note>
+
 ## Use cases
 
 - Product documentation Q&A.
@@ -157,4 +161,5 @@ Knowledge bases usually hold shared team or product material. Long-term memory i
 | Production backend fails to initialize | Check credentials, region, project, index name, and network connectivity. |
 | Results are not relevant | Tune `TopK`, embedding model, chunking, or metadata filters. |
 | The model does not use the knowledge base | Make retrieval explicit in `Instruction` and confirm `KnowledgeBase` is set on the agent config. |
+| Model returns 400 with a tool parameter type error | Ensure you are using the current version of VeADK Go; earlier versions generated a `[null, object]` root type for the knowledge-base tool schema, which some model servers reject. |
 

@@ -17,6 +17,7 @@ This changelog records public user-facing changes covered by the VeADK Go Previe
 | Observability | Added `gen_ai.usage.cache_read_input_tokens` attribute for cached input token count. | [Observability](/productions/veadk-go/preview/en/components/observability) |
 | Session | Added `Runner.UpdateSession` and package-level `runner.UpdateSession` to append state, content, or artifact-version references to an existing session without executing the agent. Simple App now exposes a `POST /sessions/{session_id}:update` HTTP endpoint. | [Short-Term Sessions](/productions/veadk-go/preview/en/components/session) |
 | App | AgentKit Server App now provides a `DELETE .../artifacts/{artifact_name}/versions/{version}` endpoint to delete a single artifact version. | [Deploy to AgentKit](/productions/veadk-go/preview/en/deploy/agentkit) |
+| Knowledge Base | Fixed `LoadKnowledgeBaseTool` parameter schema root type to `object`: some model servers require tool parameter root type to be `object`; the previous `[null, object]` schema caused the first request to be rejected. The tool name, required `query` field, retrieval interface, and return type are unchanged. | [Knowledge Base](/productions/veadk-go/preview/en/components/knowledge) |
 
 ## Current
 
