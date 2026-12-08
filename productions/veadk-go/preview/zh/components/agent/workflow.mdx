@@ -1,0 +1,366 @@
+---
+title: "Workflow 编排"
+en_link: "/productions/veadk-go/preview/en/components/agent/workflow"
+---
+
+`github.com/volcengine/veadk-go/v2/workflow` 在 ADK Go 工作流引擎之上提供场景化封装。用户以业务节点为中心描述流程，由封装层处理边的组装、Agent 节点的 SubAgents 收集、事件路由和人工介入暂停恢复等底层细节，最终通过 `Agent()` 方法生成可交给 `Runner` 运行的工作流智能体。
+
+## 何时使用
+
+- 需要将多个步骤按顺序、条件分支、并行或循环方式编排为一个完整流程；
+- 流程中包含 LLM 智能体、函数逻辑、人工审批等异构节点；
+- 需要在长流程中发送进度事件、更新共享状态或记录业务追踪信息。
+
+如果只需要单个智能体直接处理用户输入，使用 [模型与智能体](/productions/veadk-go/preview/zh/components/agent/model) 和 [Runner 与执行](/productions/veadk-go/preview/zh/components/agent/runtime) 即可，无需引入 Workflow。
+
+## 基本用法
+
+以下示例展示顺序流程：定义两个函数节点，用 `StartWith` 指定入口，用 `Then` 连接，最后调用 `Agent()` 生成工作流智能体。
+
+```go title="main.go"
+package main
+
+import (
+	"context"
+	"fmt"
+
+	verunner "github.com/volcengine/veadk-go/v2/runner"
+	veworkflow "github.com/volcengine/veadk-go/v2/workflow"
+	"google.golang.org/adk/v2/agent"
+)
+
+type PRContext struct {
+	URL  string
+	Kind string
+}
+
+func main() {
+	ctx := context.Background()
+
+	collect := veworkflow.FuncNode[string, PRContext](
+		"collect_pr",
+		func(ctx veworkflow.Context, url string) (PRContext, error) {
+			return PRContext{URL: url, Kind: "code"}, nil
+		},
+	)
+
+	summarize := veworkflow.FuncNode[PRContext, string](
+		"summarize",
+		func(ctx veworkflow.Context, pr PRContext) (string, error) {
+			return "summary:" + pr.URL, nil
+		},
+	)
+
+	wf := veworkflow.New("pr_summary")
+	wf.StartWith(collect)
+	wf.Then(collect, summarize)
+
+	rootAgent, err := wf.Agent()
+	if err != nil {
+		panic(err)
+	}
+
+	r, err := verunner.New(verunner.Config{
+		AppName:           "workflow_demo",
+		Agent:             rootAgent,
+		AutoCreateSession: true,
+	})
+	if err != nil {
+		panic(err)
+	}
+
+	answer, err := r.RunText(ctx, "user", "session", "https://example.test/pr/1", agent.RunConfig{})
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(answer)
+}
+```
+
+## 节点类型
+
+| 函数 | 签名 | 说明 |
+| --- | --- | --- |
+| `FuncNode` | `FuncNode[IN, OUT](name string, fn func(Context, IN) (OUT, error), opts ...NodeOption) Node` | 执行一段 Go 函数并返回输出，是最常用的节点类型。 |
+| `DynamicNode` | `DynamicNode[IN, OUT](name string, fn func(Context, IN) (OUT, error), opts ...NodeOption) Node` | 在运行时决定调用哪些子节点、调用几次，适合循环和动态 fan-out。通过 `RunNode` 在函数体内调用子节点。 |
+| `RouteNode` | `RouteNode[IN](name string, fn func(Context, IN) (string, error), opts ...NodeOption) Node` | 根据输入返回路由标签，配合 `Case` 将流程分发到不同后续节点。 |
+| `AskNode` | `AskNode[IN, OUT](name string, build func(Context, IN) (session.RequestInput, error), handle func(Context, IN, any) (OUT, error), opts ...NodeOption) Node` | 发起人工输入请求并暂停工作流；用户回复后恢复执行，回复内容由 `handle` 处理。 |
+| `AgentNode` | `AgentNode(a agent.Agent, opts ...NodeOption) (Node, error)` | 将已有智能体包装为工作流节点，输入输出类型为 `any`。 |
+| `AgentNodeTyped` | `AgentNodeTyped[IN, OUT](a agent.Agent, opts ...NodeOption) (Node, error)` | 将已有智能体包装为带类型约束的工作流节点。 |
+| `JoinNode` | `JoinNode(name string) Node` | 合并节点，用于手动 fan-in 场景。通常使用 `Merge` 方法代替。 |
+
+<Note>
+  `AgentNode` 和 `AgentNodeTyped` 创建的节点会被 Builder 自动收集到工作流智能体的 SubAgents 列表中，无需手动维护。
+</Note>
+
+## 构建工作流
+
+`workflow.New` 创建一个 Builder，通过链式方法声明节点之间的连接关系，最后调用 `Agent()` 生成工作流智能体。
+
+### Builder 方法
+
+| 方法 | 说明 |
+| --- | --- |
+| `New(name string, opts ...BuilderOption) *Builder` | 创建工作流 Builder。 |
+| `WithDescription(desc string) BuilderOption` | 设置工作流描述。 |
+| `StartWith(node Node) *Builder` | 将 `workflow.Start` 连接到指定节点，声明入口。 |
+| `Then(from, to Node) *Builder` | 连接两个节点，表达顺序执行。 |
+| `Route(from Node, cases ...RouteCase) *Builder` | 从 `from` 节点出发，按路由标签分发到不同后续节点。 |
+| `Parallel(from Node, nodes ...Node) *ParallelGroup` | 从 `from` 节点 fan-out 到多个并行节点。 |
+| `Merge(name string, from ...Node) Node` | 将多个节点 fan-in 到一个合并节点，返回该节点。 |
+| `AddEdge(from, to Node) *Builder` | 添加一条无条件边。 |
+| `Agent() (agent.Agent, error)` | 生成工作流智能体，可交给 `Runner` 运行。 |
+| `Build() (*workflow.Workflow, error)` | 生成 ADK 原生 Workflow 对象。 |
+
+### 条件分支
+
+`RouteNode` 返回路由标签，`Case` 将标签映射到后续节点。标签为 `nil` 时表示默认分支。
+
+```go
+classify := veworkflow.RouteNode[PRContext](
+	"classify_change",
+	func(ctx veworkflow.Context, pr PRContext) (string, error) {
+		if pr.Kind == "docs" {
+			return "docs_only", nil
+		}
+		return "code_change", nil
+	},
+)
+
+docsSummary := veworkflow.FuncNode[PRContext, string](
+	"docs_summary",
+	func(ctx veworkflow.Context, pr PRContext) (string, error) {
+		return "docs:" + pr.URL, nil
+	},
+)
+
+codeReview := veworkflow.FuncNode[PRContext, string](
+	"code_review",
+	func(ctx veworkflow.Context, pr PRContext) (string, error) {
+		return "code:" + pr.URL, nil
+	},
+)
+
+wf.StartWith(classify)
+wf.Route(classify,
+	veworkflow.Case("docs_only", docsSummary),
+	veworkflow.Case("code_change", codeReview),
+)
+```
+
+`Case` 的第一个参数支持 `string`、`int`、`bool` 或 `nil`（默认分支）。
+
+### 并行与合并
+
+`Parallel` 从同一节点 fan-out 到多个并行节点，`Merge` 将并行结果合并到一个节点。
+
+```go
+security := veworkflow.FuncNode[PRContext, string](
+	"security_review",
+	func(ctx veworkflow.Context, pr PRContext) (string, error) {
+		return "security:pass", nil
+	},
+)
+testImpact := veworkflow.FuncNode[PRContext, string](
+	"test_impact",
+	func(ctx veworkflow.Context, pr PRContext) (string, error) {
+		return "test:ok", nil
+	},
+)
+
+merged := wf.Parallel(codeReview, security, testImpact).Merge("merge_reviews")
+wf.Then(merged, scoreRisk)
+```
+
+也可以直接调用 `wf.Merge("merge_reviews", security, testImpact)` 合并指定节点。
+
+## Context 与过程事件
+
+节点函数接收 `workflow.Context` 参数，除了标准 `context.Context` 能力外，还提供过程事件、状态更新和追踪能力。
+
+| 方法 | 说明 |
+| --- | --- |
+| `EmitProgress(message string, fields ...Field) error` | 发送过程消息，前端可展示为进度日志。不会成为下游节点的输入。 |
+| `EmitState(values map[string]any) error` | 更新工作流级共享状态，同时作为过程事件持久化。 |
+| `EmitOutput(value any) error` | 显式输出当前节点的结果，适用于流式输出或委托输出场景。普通 `FuncNode` 直接 `return` 即可。 |
+| `Ask(req session.RequestInput) (any, error)` | 在节点内发起人工输入请求，首次调用会暂停工作流，恢复后返回用户回复。 |
+| `Trace(name string, fields ...Field)` | 在当前节点的 OpenTelemetry span 上记录业务事件或属性。 |
+| `Span() trace.Span` | 返回当前 OpenTelemetry span，用于高级自定义追踪。 |
+
+`Field` 用于为 `EmitProgress` 和 `Trace` 提供结构化字段，可通过以下函数创建：
+
+| 函数 | 说明 |
+| --- | --- |
+| `String(key, value string) Field` | 创建字符串字段。 |
+| `Int(key string, value int) Field` | 创建整数字段。 |
+| `Bool(key string, value bool) Field` | 创建布尔字段。 |
+| `Any(key string, value any) Field` | 创建任意类型字段。 |
+
+以下示例展示在循环中发送进度事件和追踪信息：
+
+```go
+repairLoop := veworkflow.DynamicNode[TestResult, PatchResult](
+	"repair_until_pass",
+	func(ctx veworkflow.Context, result TestResult) (PatchResult, error) {
+		for attempt := 1; attempt <= 3; attempt++ {
+			if result.Passed {
+				return PatchResult{}, nil
+			}
+
+			if err := ctx.EmitProgress(
+				"开始自动修复",
+				veworkflow.Int("attempt", attempt),
+			); err != nil {
+				return PatchResult{}, err
+			}
+
+			ctx.Trace("repair.attempt.started", veworkflow.Int("attempt", attempt))
+
+			patch, err := veworkflow.RunNode[PatchResult](
+				ctx, fixerNode, result, veworkflow.WithUseSubBranch(),
+			)
+			if err != nil {
+				return PatchResult{}, err
+			}
+
+			result, err = veworkflow.RunNode[TestResult](
+				ctx, testNode, patch, veworkflow.WithUseSubBranch(),
+			)
+			if err != nil {
+				return PatchResult{}, err
+			}
+		}
+		return PatchResult{}, fmt.Errorf("修复 3 次后测试仍未通过")
+	},
+)
+```
+
+<Note>
+  `EmitProgress` 发送的过程事件不会写入节点输出，因此不会干扰下游节点的数据流。前端可通过事件的 `content.parts[].text` 展示进度文本。
+</Note>
+
+## 动态调度
+
+`DynamicNode` 适合运行时决定调用哪些子节点或调用几次的场景。在 `DynamicNode` 函数体内通过 `RunNode` 调用子节点。
+
+```go
+moduleReview := veworkflow.DynamicNode[PRContext, []ReviewResult](
+	"review_changed_modules",
+	func(ctx veworkflow.Context, pr PRContext) ([]ReviewResult, error) {
+		results := make([]ReviewResult, 0, len(pr.Modules))
+		for _, module := range pr.Modules {
+			result, err := veworkflow.RunNode[ReviewResult](
+				ctx, reviewerNode, module, veworkflow.WithUseSubBranch(),
+			)
+			if err != nil {
+				return nil, err
+			}
+			results = append(results, result)
+		}
+		return results, nil
+	},
+)
+```
+
+`RunNode` 支持以下选项：
+
+| 选项 | 说明 |
+| --- | --- |
+| `WithUseSubBranch()` | 每次子调用使用独立分支，避免 LLM 历史互相污染。 |
+| `WithRunID(id string)` | 指定运行标识。 |
+| `WithUseAsOutput()` | 将子节点输出作为当前节点输出。 |
+| `WithOverrideBranch(branch string)` | 覆盖子调用的分支。 |
+| `WithIsolationScope(scope string)` | 设置隔离作用域。 |
+| `WithIsolationScopeFromNodePath()` | 从节点路径生成隔离作用域。 |
+| `WithRaiseOnWait(enabled bool)` | 等待时是否抛出错误。 |
+
+## Agent 节点
+
+`AgentNode` 将已有智能体包装为工作流节点。Builder 会自动将其收集到 SubAgents 列表，无需手动维护。
+
+```go
+writerAgent, err := veagent.New(&veagent.Config{
+	Config: llmagent.Config{
+		Name:        "review_writer",
+		Description: "生成最终 PR review 评论。",
+		Instruction: "根据评审结果生成清晰、简洁的 PR review 评论。",
+	},
+	DisableThought: true,
+})
+if err != nil {
+	panic(err)
+}
+
+writerNode, err := veworkflow.AgentNode(writerAgent)
+if err != nil {
+	panic(err)
+}
+
+wf := veworkflow.New("review_writer_workflow")
+wf.StartWith(writerNode)
+
+rootAgent, err := wf.Agent()
+```
+
+如果需要指定输入输出类型，使用 `AgentNodeTyped`：
+
+```go
+qualityNode, err := veworkflow.AgentNodeTyped[PRContext, string](qualityAgent)
+```
+
+## 人工介入
+
+`AskNode` 封装了人工介入的暂停与恢复机制。第一个函数构造请求，第二个函数处理回复。
+
+```go
+askOwner := veworkflow.AskNode[RiskDecision, string](
+	"request_owner_approval",
+	func(ctx veworkflow.Context, decision RiskDecision) (session.RequestInput, error) {
+		return session.RequestInput{
+			InterruptID: "approval-1",
+			Message:     "高风险 PR 是否允许发布？",
+			Payload:     decision,
+		}, nil
+	},
+	func(ctx veworkflow.Context, decision RiskDecision, reply any) (string, error) {
+		approved, err := decodeApproval(reply)
+		if err != nil {
+			return "", err
+		}
+		if approved {
+			return "release_approved", nil
+		}
+		return "release_blocked", nil
+	},
+)
+
+wf.Route(scoreRisk, veworkflow.Case("high", askOwner))
+```
+
+<Warning>
+  `AskNode` 的 `Payload` 必须可序列化，因为工作流暂停和恢复依赖会话事件持久化。恢复时需要将用户回复通过 `Runner.Run` 传入，回复格式与 ADK 原生人工介入一致。
+</Warning>
+
+## 节点选项
+
+所有节点构造函数接受可选的 `NodeOption`：
+
+| 选项 | 说明 |
+| --- | --- |
+| `WithNodeConfig(cfg NodeConfig)` | 设置完整节点配置。 |
+| `WithRetry(cfg *RetryConfig)` | 设置重试策略。 |
+| `WithTimeout(timeout time.Duration)` | 设置节点执行超时。 |
+| `WithRerunOnResume(enabled bool)` | 工作流恢复时是否重新执行该节点。`AskNode` 默认启用。 |
+| `WithWaitForOutput(enabled bool)` | 是否等待节点输出。 |
+
+## 类型导出
+
+`workflow` 包导出以下 ADK 原生类型，供高级用法使用：
+
+| 类型 / 值 | 说明 |
+| --- | --- |
+| `Node`、`Edge`、`Route`、`NodeConfig`、`RetryConfig` | ADK 工作流基础类型。 |
+| `Start`、`Default` | 入口和默认路由常量。 |
+| `StringRoute`、`IntRoute`、`BoolRoute` | 路由类型。 |
+| `MultiRoute[T](values ...T) Route` | 多值路由。 |
+| `DefaultRetryConfig() *RetryConfig` | 默认重试配置。 |
