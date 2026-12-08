@@ -17,6 +17,7 @@ en_link: "/productions/veadk-go/preview/en/changelog"
 | 可观测 | 用量采集新增 `gen_ai.usage.cache_read_input_tokens` 属性，记录缓存命中 input token 数。 | [可观测](/productions/veadk-go/preview/zh/components/observability) |
 | 会话 | 新增 `Runner.UpdateSession` 和包级 `runner.UpdateSession`，支持在不执行智能体的情况下向已有会话追加状态、消息或 artifact 版本引用。Simple App 同步暴露 `POST /sessions/{session_id}:update` HTTP 接口。 | [短期会话](/productions/veadk-go/preview/zh/components/session) |
 | 应用 | AgentKit Server App 新增 `DELETE .../artifacts/{artifact_name}/versions/{version}` 接口，支持删除单个 artifact 版本。 | [部署到 AgentKit](/productions/veadk-go/preview/zh/deploy/agentkit) |
+| 知识库 | 修复 `LoadKnowledgeBaseTool` 参数 Schema 根类型为 `object`：部分模型服务端要求工具参数根类型为 `object`，修复前生成的 `[null, object]` 会导致首请求被拒绝；修复后工具名、`query` 必填字段、检索接口和返回结果不变。 | [知识库](/productions/veadk-go/preview/zh/components/knowledge) |
 
 ## 当前版本
 

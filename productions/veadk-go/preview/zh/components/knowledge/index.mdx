@@ -138,6 +138,10 @@ for _, entry := range entries {
 
 将 `KnowledgeBase` 放进 `veagent.Config` 后，VeADK Go 会让智能体在需要外部资料时使用知识库工具。提示词里最好明确检索策略，例如“回答产品事实前先检索知识库”“如果资料中没有答案，明确说明没有检索到”。
 
+<Note>
+VeADK Go 通过 `LoadKnowledgeBaseTool` 将知识库暴露为工具，工具参数根类型为 `object`，包含必填的 `query` 字段。部分模型服务端要求工具参数 Schema 根类型为 `object`，如果根类型不是 `object`，模型会在接收工具声明时拒绝请求。当前版本已修复此问题，使用知识库工具时无需额外配置。
+</Note>
+
 ## 适用场景
 
 - 产品文档问答。
@@ -157,4 +161,5 @@ for _, entry := range entries {
 | 生产后端初始化失败 | 检查凭证、地域、项目、索引名和网络连通性。 |
 | 检索内容不相关 | 调整 `TopK`、Embedding 模型、chunk 方式或元数据过滤。 |
 | 模型没有使用知识库 | 在 `Instruction` 中明确要求先检索，并确认智能体配置里传入了 `KnowledgeBase`。 |
+| 模型返回 400 且提示工具参数类型错误 | 确认使用当前版本的 VeADK Go；早期版本中知识库工具参数 Schema 根类型为 `[null, object]`，部分模型服务端会拒绝。 |
 
