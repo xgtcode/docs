@@ -451,7 +451,7 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-运行 `python transfer.py` 后可得到公告文本。转交需要由 `Runner` 驱动，目标仍在同一次调用上下文中运行；它的 `output_key` 也会生效。需要固定顺序执行时，使用下节的顺序工作流
+运行 `python transfer.py` 后可得到公告文本。转交需要由 `Runner` 驱动，目标仍在同一次调用上下文中运行；它的 `output_key` 也会生效。有关子智能体接手与返回中间结果的区别，参见[多智能体协作](/productions/veadk/preview/zh/components/agent/multi-agent)。有关固定步骤、并行分支与循环，参见[工作流编排](/productions/veadk/preview/zh/components/agent/workflow)。
 
 ## 输出持久化
 

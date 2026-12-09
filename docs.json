@@ -57,6 +57,8 @@
                         "pages": [
                           "productions/veadk/preview/zh/components/agent/model",
                           "productions/veadk/preview/zh/components/agent/runtime",
+                          "productions/veadk/preview/zh/components/agent/multi-agent",
+                          "productions/veadk/preview/zh/components/agent/workflow",
                           "productions/veadk/preview/zh/components/agent/system-prompt",
                           "productions/veadk/preview/zh/components/agent/prompt-management",
                           "productions/veadk/preview/zh/components/agent/structured-output",
@@ -7621,6 +7623,8 @@
                         "pages": [
                           "productions/veadk/preview/en/components/agent/model",
                           "productions/veadk/preview/en/components/agent/runtime",
+                          "productions/veadk/preview/en/components/agent/multi-agent",
+                          "productions/veadk/preview/en/components/agent/workflow",
                           "productions/veadk/preview/en/components/agent/system-prompt",
                           "productions/veadk/preview/en/components/agent/prompt-management",
                           "productions/veadk/preview/en/components/agent/structured-output",
