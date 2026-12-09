@@ -450,7 +450,7 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-Run `python transfer.py` to obtain an announcement. Transfers require `Runner`; the target executes in the same invocation context, including its `output_key` behavior. Use the sequential workflow below when execution order must be fixed
+Run `python transfer.py` to obtain an announcement. Transfers require `Runner`; the target executes in the same invocation context, including its `output_key` behavior. For handoffs and calls that return a result to the parent, see [Multi-agent collaboration](/productions/veadk/preview/en/components/agent/multi-agent). For fixed sequences, parallel branches, and loops, see [Workflow orchestration](/productions/veadk/preview/en/components/agent/workflow).
 
 ## Output persistence
 
