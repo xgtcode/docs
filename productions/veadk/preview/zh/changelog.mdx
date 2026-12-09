@@ -5,6 +5,12 @@ en_link: "/productions/veadk/preview/en/changelog"
 
 本更新日志累计记录 VeADK 1.0.0 至当前版本的全部公开用户能力变化，已发布版本按从新到旧排列。
 
+## 未发布
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 模型 | 模型 API Key 解析新增 Agent Identity 方式：设置 `MODEL_API_KEY_PROVIDER_NAME` 后，VeADK 通过 Agent Identity 运行时身份令牌从指定凭据提供方获取模型 API Key，无需在代码或环境变量中写入密钥值。解析优先级为显式 `model_api_key`、Agent Identity、`MODEL_AGENT_API_KEY`、`model_api_key_name`、账号默认 Key。解析失败时报错退出，不回退到环境变量或名称查询。 | [模型](/productions/veadk/preview/zh/components/agent/model#从-agent-identity-解析) |
+
 ## 1.2.0
 
 VeADK 1.2.0 发布于 2026 年 12 月 4 日。下表列出该版本的公开用户能力变化；完整提交记录见 [GitHub Release](https://github.com/volcengine/veadk-python/releases/tag/1.2.0)。

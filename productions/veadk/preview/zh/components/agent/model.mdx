@@ -76,15 +76,41 @@ if __name__ == "__main__":
 
 未覆盖全局默认值时，火山引擎使用 `doubao-seed-2-1-pro-260628` 和 `https://ark.cn-beijing.volces.com/api/v3/`；设置 `CLOUD_PROVIDER=byteplus` 后使用 `seed-2-0-lite-260228` 和 `https://ark.ap-southeast.bytepluses.com/api/v3`。切换平台前请同时检查原有 `MODEL_AGENT_*` 环境变量，避免继续使用另一平台的配置
 
-### 按名称解析 API Key
+### 解析 API Key
 
-API Key 的解析顺序为：非空 `model_api_key`、`MODEL_AGENT_API_KEY`、`model_api_key_name` 或 `MODEL_AGENT_API_KEY_NAME` 指定的名称，最后使用账号中默认查询到的 Key
+初始化时按以下优先级解析模型 API Key：
+
+1. 显式 `model_api_key` 构造参数
+2. 通过 Agent Identity 解析（设置 `MODEL_API_KEY_PROVIDER_NAME` 后启用）
+3. `MODEL_AGENT_API_KEY` 环境变量
+4. `model_api_key_name` 或 `MODEL_AGENT_API_KEY_NAME` 指定的名称
+5. 账号中默认查询到的方舟 Key
+
+已有 Key 值时不会再继续后续解析。
+
+#### 从 Agent Identity 解析
+
+设置 `MODEL_API_KEY_PROVIDER_NAME` 后，VeADK 通过 Agent Identity 获取模型 API Key，无需在代码或环境变量中写入密钥值。解析需要以下环境变量：
+
+| 环境变量 | 说明 |
+| :--- | :--- |
+| `MODEL_API_KEY_PROVIDER_NAME` | 已创建的 API Key 凭据提供方名称。也可使用 `PROVIDER_NAME` 或 `ProviderName`。 |
+| `AGENTKIT_RUNTIME_ID` | 运行时身份标识。也可使用 `RuntimeId`。 |
+| `PROJECT_NAME` | AgentKit 项目名称。也可使用 `ProjectName`；可选，省略时使用空值。 |
+
+设置后 VeADK 使用 Agent Identity 的运行时身份令牌从指定提供方获取 API Key。解析失败时报错退出，不会回退到环境变量或名称查询
+
+<Warning>
+使用此方式需已开通 Agent Identity 并创建对应的 API Key 凭据提供方。运行进程需具备读取该提供方的身份权限。
+</Warning>
+
+#### 按名称解析
 
 ```bash lines
 export MODEL_AGENT_API_KEY_NAME="production-key"
 ```
 
-按名称查询需要有权读取方舟 API Key 的账号凭证；该名称不是密钥值。已有 Key 值时不会再按名称查询。该能力从 VeADK 1.0.2 开始提供
+按名称查询需要有权读取方舟 API Key 的账号凭证；该名称不是密钥值。该能力从 VeADK 1.0.2 开始提供
 
 ### 限流重试
 

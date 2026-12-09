@@ -5,6 +5,12 @@ zh_link: "/productions/veadk/preview/zh/changelog"
 
 This changelog cumulatively lists all public user-facing changes from VeADK 1.0.0 through the current version. Released versions are ordered newest first.
 
+## Unreleased
+
+| Module | Change details | Link |
+| --- | --- | --- |
+| Model | Model API key resolution adds Agent Identity support: when `MODEL_API_KEY_PROVIDER_NAME` is set, VeADK obtains the model API key from the named credential provider using a runtime identity workload token, without storing the secret in code or environment variables. Precedence is explicit `model_api_key`, Agent Identity, `MODEL_AGENT_API_KEY`, `model_api_key_name`, and the account default key. Resolution fails closed without falling back to environment variables or name-based lookup. | [Model](/productions/veadk/preview/en/components/agent/model#resolve-from-agent-identity) |
+
 ## 1.2.0
 
 VeADK 1.2.0 was released on December 4, 2026. The following table lists its public user-facing changes. See the [GitHub Release](https://github.com/volcengine/veadk-python/releases/tag/1.2.0) for the complete commit history.
