@@ -76,15 +76,41 @@ Explicit constructor arguments override their corresponding global settings. Uns
 
 Without global overrides, Volcengine uses `doubao-seed-2-1-pro-260628` at `https://ark.cn-beijing.volces.com/api/v3/`. With `CLOUD_PROVIDER=byteplus`, the defaults are `seed-2-0-lite-260228` and `https://ark.ap-southeast.bytepluses.com/api/v3`. Check existing `MODEL_AGENT_*` variables when switching platforms so settings from the previous platform are not retained
 
-### Resolve an API key by name
+### Resolve the API key
 
-Key precedence is: nonempty `model_api_key`, `MODEL_AGENT_API_KEY`, a lookup using `model_api_key_name` or `MODEL_AGENT_API_KEY_NAME`, then the account's default key lookup
+At initialization the model API key is resolved in this order:
+
+1. Explicit `model_api_key` constructor argument
+2. Agent Identity resolution (enabled by setting `MODEL_API_KEY_PROVIDER_NAME`)
+3. `MODEL_AGENT_API_KEY` environment variable
+4. A lookup using `model_api_key_name` or `MODEL_AGENT_API_KEY_NAME`
+5. The account's default Ark key
+
+An existing key value stops further resolution.
+
+#### Resolve from Agent Identity
+
+When `MODEL_API_KEY_PROVIDER_NAME` is set, VeADK obtains the model API key through Agent Identity, so the secret never appears in code or environment variables. The following environment variables drive the resolution:
+
+| Environment variable | Description |
+| :--- | :--- |
+| `MODEL_API_KEY_PROVIDER_NAME` | Name of a created API key credential provider. `PROVIDER_NAME` and `ProviderName` are also accepted. |
+| `AGENTKIT_RUNTIME_ID` | Runtime identity name. `RuntimeId` is also accepted. |
+| `PROJECT_NAME` | AgentKit project name. `ProjectName` is also accepted; optional, defaults to empty. |
+
+VeADK uses the runtime identity workload token to retrieve the API key from the named provider. If resolution fails the agent raises an error and does not fall back to environment variables or name-based lookup.
+
+<Warning>
+This method requires Agent Identity to be enabled and a matching API key credential provider to be created. The running process must have identity permissions to read the provider.
+</Warning>
+
+#### Resolve by name
 
 ```bash lines
 export MODEL_AGENT_API_KEY_NAME="production-key"
 ```
 
-Name-based lookup requires account credentials permitted to read Ark API keys. The name is not the secret value. An existing key value takes precedence over lookup. This feature is available from VeADK 1.0.2
+Name-based lookup requires account credentials permitted to read Ark API keys. The name is not the secret value. This feature is available from VeADK 1.0.2
 
 ### Rate-limit retries
 
