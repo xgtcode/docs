@@ -11,6 +11,9 @@ en_link: "/productions/veadk/preview/en/changelog"
 
 | 模块 | 变更细节 | 链接 |
 | --- | --- | --- |
+| 运行时 | Codex 运行时改进 workspace 回收机制：回收改在后台线程执行，不再阻塞回合开始；正在被回合使用的目录不会被删除，空闲时间从该 Session 最后一个回合结束时算起。无法删除的目录保留并由后续回收重试。 | [运行时](/productions/veadk/preview/zh/components/agent/runtime#workspace-生命周期) |
+| 运行时 | 新增数据库 thread 记录自动清理：`VEADK_CODEX_THREAD_CLEANUP` 支持 `off`、`dry-run` 和 `delete` 三种模式，配合 `VEADK_CODEX_THREAD_IDLE_TTL_SECONDS` 控制保留时长，自动删除长期未写入的 thread 记录。只对使用数据库的短期记忆后端生效。 | [运行时](/productions/veadk/preview/zh/components/agent/runtime#thread-记录清理) |
+| 运行时 | 保存 rollout 时去掉 Codex 为界面显示写入的事件记录（`event_msg` / `item_completed`），减小存储占用，不影响模型上下文。 | [运行时](/productions/veadk/preview/zh/components/agent/runtime#thread-记录清理) |
 | 代码沙箱 | AgentKit 沙箱工具支持通过 `AGENTKIT_ENVIRONMENT_ID` 环境变量解析 Tool ID：未设置 `AGENTKIT_TOOL_ID`（及各工具专用 ID）时，VeADK 通过该环境 ID 调用控制面 `GetEnvironment` API 解析对应的 Tool ID，无需直接获取 Tool ID。同时新增 `AGENTKIT_ENVIRONMENT_REGION` 和 `AGENTKIT_ENVIRONMENT_HOST` 环境变量，分别指定解析环境 ID 时使用的控制面地域和地址。 | [代码沙箱](/productions/veadk/preview/zh/components/tools/code-sandbox) |
 | 代码沙箱 | 使用 AK/SK 方式提供火山引擎或 BytePlus 临时凭证时，新增 `VOLCENGINE_SESSION_TOKEN` / `BYTEPLUS_SESSION_TOKEN` 读取支持：SDK 将会话令牌作为 `X-Security-Token` 请求头发送给 AgentKit 控制面，此前仅在使用 IAM Role 或凭证服务时支持 STS 令牌。 | [代码沙箱](/productions/veadk/preview/zh/components/tools/code-sandbox) |
 | 桌面操作 | `create_computer_use_toolset` 支持 `AGENTKIT_ENVIRONMENT_ID` 解析 Tool ID，未设置 `AGENTKIT_TOOL_ID_CUA` 和 `AGENTKIT_TOOL_ID` 时从环境 ID 解析。 | [桌面操作](/productions/veadk/preview/zh/components/tools/computer-use) |
