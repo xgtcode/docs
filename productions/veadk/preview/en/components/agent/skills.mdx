@@ -115,7 +115,7 @@ Prepare a readable source ID and account credentials permitted to list skills an
 | Temporary credential Token | `VOLCENGINE_SESSION_TOKEN` | `BYTEPLUS_SESSION_TOKEN` |
 | Default AgentKit skill-space region | `cn-beijing` | `ap-southeast-1` |
 
-If the complete AK/SK pair is absent, the loader tries the environment's IAM Role credentials. Set `AGENTKIT_TOOL_REGION` to select an AgentKit skill-space region. Credentials, resources, region, and platform must match. SkillHub and AgentKit skill-space availability depend on the services enabled for the account
+If the complete AK/SK pair is absent, the loader tries the environment's IAM Role credentials. Set `AGENTKIT_TOOL_REGION` to select an AgentKit skill-space region; it falls back to `AGENTKIT_ENVIRONMENT_REGION`. Credentials, resources, region, and platform must match. SkillHub and AgentKit skill-space availability depend on the services enabled for the account
 
 ```bash lines
 export SKILL_SOURCE_ID="<skill-space-id>"

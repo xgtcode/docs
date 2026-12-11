@@ -38,7 +38,10 @@ CUA MCP 服务是独立维护的包，不包含在 VeADK 安装中。运行时�
 | `CUA_MCP_WHEEL_URL` | — | CUA MCP wheel 地址，使用默认 `uvx` 启动方式时必填。应使用显式版本号的 wheel URL。 |
 | `AGENTKIT_TOOL_ID_CUA` | — | CUA 专用 Tool ID。未设置时回退到 `AGENTKIT_TOOL_ID`。 |
 | `AGENTKIT_TOOL_ID` | — | 默认 AgentKit Tool ID，作为 CUA 的回退配置。 |
-| `AGENTKIT_TOOL_REGION` | `cn-beijing` | AgentKit 工具地域。 |
+| `AGENTKIT_ENVIRONMENT_ID` | — | AgentKit 环境 ID。未设置 `AGENTKIT_TOOL_ID_CUA` 和 `AGENTKIT_TOOL_ID` 时，通过该环境 ID 解析对应的 Tool ID。 |
+| `AGENTKIT_TOOL_REGION` | `cn-beijing` | AgentKit 工具地域。未设置时回退到 `AGENTKIT_ENVIRONMENT_REGION`，仍为空时默认 `cn-beijing`。 |
+| `AGENTKIT_ENVIRONMENT_REGION` | — | 解析环境 ID 时使用的控制面地域，未设置时回退到 `AGENTKIT_TOOL_REGION`。 |
+| `AGENTKIT_ENVIRONMENT_HOST` | — | 解析环境 ID 时调用的控制面地址，未设置时由地域和服务名派生。 |
 | `VOLCENGINE_ACCESS_KEY` | — | 火山引擎 AK，转发给 MCP 服务。 |
 | `VOLCENGINE_SECRET_KEY` | — | 火山引擎 SK，转发给 MCP 服务。 |
 | `VOLCENGINE_SESSION_TOKEN` | — | 火山引擎临时令牌，STS 场景使用。AK/SK 均未设置时，MCP 使用 Runtime IAM 文件。 |
@@ -143,8 +146,8 @@ def create_computer_use_toolset(
 | 参数 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
 | `connection_params` | `StdioServerParameters \| None` | `None` | MCP 连接参数。为 `None` 时使用 `uvx` 从 `CUA_MCP_WHEEL_URL` 启动。 |
-| `tool_id` | `str \| None` | `None` | AgentKit Tool ID，须匹配 `t-[A-Za-z0-9_-]+`。为 `None` 时依次读取 `AGENTKIT_TOOL_ID_CUA` 和 `AGENTKIT_TOOL_ID`。 |
-| `region` | `str \| None` | `None` | 地域。为 `None` 时读取 `AGENTKIT_TOOL_REGION`，仍为空时默认 `cn-beijing`。 |
+| `tool_id` | `str \| None` | `None` | AgentKit Tool ID，须匹配 `t-[A-Za-z0-9_-]+`。为 `None` 时依次读取 `AGENTKIT_TOOL_ID_CUA` 和 `AGENTKIT_TOOL_ID`，均未设置时从 `AGENTKIT_ENVIRONMENT_ID` 解析。 |
+| `region` | `str \| None` | `None` | 地域。为 `None` 时读取 `AGENTKIT_TOOL_REGION`，仍为空时回退到 `AGENTKIT_ENVIRONMENT_REGION`，最终默认 `cn-beijing`。 |
 | `tool_filter` | `list[str] \| None` | `None` | 工具名称过滤列表，仅保留指定名称的工具。`ensure_sandbox` 始终保留。 |
 
 `ComputerUseToolset` 的构造参数：

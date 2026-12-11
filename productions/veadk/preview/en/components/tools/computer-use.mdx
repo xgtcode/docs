@@ -38,7 +38,10 @@ Environment variables:
 | `CUA_MCP_WHEEL_URL` | — | CUA MCP wheel URL. Required when using the default `uvx` launcher. Use an explicitly versioned wheel URL. |
 | `AGENTKIT_TOOL_ID_CUA` | — | CUA-specific Tool ID. Falls back to `AGENTKIT_TOOL_ID` when unset. |
 | `AGENTKIT_TOOL_ID` | — | Default AgentKit Tool ID, used as the CUA fallback. |
-| `AGENTKIT_TOOL_REGION` | `cn-beijing` | AgentKit tool region. |
+| `AGENTKIT_ENVIRONMENT_ID` | — | AgentKit environment ID. When `AGENTKIT_TOOL_ID_CUA` and `AGENTKIT_TOOL_ID` are both unset, the Tool ID is resolved from this environment ID. |
+| `AGENTKIT_TOOL_REGION` | `cn-beijing` | AgentKit tool region. Falls back to `AGENTKIT_ENVIRONMENT_REGION`, then `cn-beijing`. |
+| `AGENTKIT_ENVIRONMENT_REGION` | — | Control-plane region used when resolving an environment ID; falls back to `AGENTKIT_TOOL_REGION`. |
+| `AGENTKIT_ENVIRONMENT_HOST` | — | Control-plane host used when resolving an environment ID; derived from region and service name when unset. |
 | `VOLCENGINE_ACCESS_KEY` | — | Volcengine AK, forwarded to the MCP service. |
 | `VOLCENGINE_SECRET_KEY` | — | Volcengine SK, forwarded to the MCP service. |
 | `VOLCENGINE_SESSION_TOKEN` | — | Volcengine temporary token for STS. When both AK and SK are absent, the MCP service uses the Runtime IAM file. |
@@ -144,8 +147,8 @@ def create_computer_use_toolset(
 | Parameter | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `connection_params` | `StdioServerParameters \| None` | `None` | MCP connection parameters. When `None`, the service is launched via `uvx` from `CUA_MCP_WHEEL_URL`. |
-| `tool_id` | `str \| None` | `None` | AgentKit Tool ID, must match `t-[A-Za-z0-9_-]+`. When `None`, reads `AGENTKIT_TOOL_ID_CUA` then `AGENTKIT_TOOL_ID`. |
-| `region` | `str \| None` | `None` | Region. When `None`, reads `AGENTKIT_TOOL_REGION`, then defaults to `cn-beijing`. |
+| `tool_id` | `str \| None` | `None` | AgentKit Tool ID, must match `t-[A-Za-z0-9_-]+`. When `None`, reads `AGENTKIT_TOOL_ID_CUA` then `AGENTKIT_TOOL_ID`; if both are unset, resolves from `AGENTKIT_ENVIRONMENT_ID`. |
+| `region` | `str \| None` | `None` | Region. When `None`, reads `AGENTKIT_TOOL_REGION`, then falls back to `AGENTKIT_ENVIRONMENT_REGION`, and finally `cn-beijing`. |
 | `tool_filter` | `list[str] \| None` | `None` | Tool-name filter list; only tools with matching names are kept. `ensure_sandbox` is always retained. |
 
 `ComputerUseToolset` constructor parameters:

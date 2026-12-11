@@ -115,7 +115,7 @@ agent = Agent(name="skills_assistant", tools=[toolset])
 | 临时凭证 Token | `VOLCENGINE_SESSION_TOKEN` | `BYTEPLUS_SESSION_TOKEN` |
 | AgentKit 技能空间默认地域 | `cn-beijing` | `ap-southeast-1` |
 
-未提供完整 AK/SK 时会尝试运行环境绑定的 IAM Role 凭证。AgentKit 技能空间可用 `AGENTKIT_TOOL_REGION` 指定地域；资源、凭证、区域与平台必须匹配。SkillHub 与 AgentKit 技能空间的服务可用性分别以账号实际开通情况为准
+未提供完整 AK/SK 时会尝试运行环境绑定的 IAM Role 凭证。AgentKit 技能空间可用 `AGENTKIT_TOOL_REGION` 指定地域，未设置时回退到 `AGENTKIT_ENVIRONMENT_REGION`；资源、凭证、区域与平台必须匹配。SkillHub 与 AgentKit 技能空间的服务可用性分别以账号实际开通情况为准
 
 ```bash lines
 export SKILL_SOURCE_ID="<skill-space-id>"
