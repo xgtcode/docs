@@ -5,6 +5,17 @@ en_link: "/productions/veadk/preview/en/changelog"
 
 本更新日志累计记录 VeADK 1.0.0 至当前版本的全部公开用户能力变化，已发布版本按从新到旧排列。
 
+## 未发布
+
+下表列出尚未对应已发布 tag 的 Preview 变更。
+
+| 模块 | 变更细节 | 链接 |
+| --- | --- | --- |
+| 代码沙箱 | AgentKit 沙箱工具支持通过 `AGENTKIT_ENVIRONMENT_ID` 环境变量解析 Tool ID：未设置 `AGENTKIT_TOOL_ID`（及各工具专用 ID）时，VeADK 通过该环境 ID 调用控制面 `GetEnvironment` API 解析对应的 Tool ID，无需直接获取 Tool ID。同时新增 `AGENTKIT_ENVIRONMENT_REGION` 和 `AGENTKIT_ENVIRONMENT_HOST` 环境变量，分别指定解析环境 ID 时使用的控制面地域和地址。 | [代码沙箱](/productions/veadk/preview/zh/components/tools/code-sandbox) |
+| 代码沙箱 | 使用 AK/SK 方式提供火山引擎或 BytePlus 临时凭证时，新增 `VOLCENGINE_SESSION_TOKEN` / `BYTEPLUS_SESSION_TOKEN` 读取支持：SDK 将会话令牌作为 `X-Security-Token` 请求头发送给 AgentKit 控制面，此前仅在使用 IAM Role 或凭证服务时支持 STS 令牌。 | [代码沙箱](/productions/veadk/preview/zh/components/tools/code-sandbox) |
+| 桌面操作 | `create_computer_use_toolset` 支持 `AGENTKIT_ENVIRONMENT_ID` 解析 Tool ID，未设置 `AGENTKIT_TOOL_ID_CUA` 和 `AGENTKIT_TOOL_ID` 时从环境 ID 解析。 | [桌面操作](/productions/veadk/preview/zh/components/tools/computer-use) |
+| 远端沙箱智能体 | `AgentkitRemoteSandboxAgent` 和 `SkillSandboxAgent` 支持 `AGENTKIT_ENVIRONMENT_ID` 解析 Tool ID。 | [远端沙箱智能体](/productions/veadk/preview/zh/components/agent/remote-sandbox-agent) |
+
 ## 1.2.1
 
 VeADK 1.2.1 发布于 2026 年 12 月 9 日。下表列出该版本的公开用户能力变化；完整提交记录见 [GitHub Release](https://github.com/volcengine/veadk-python/releases/tag/1.2.1)。

@@ -180,12 +180,16 @@ if __name__ == "__main__":
 | :--- | :--- | :--- |
 | `AGENTKIT_TOOL_ID` | 未设置 | 默认 Tool ID |
 | `AGENTKIT_TOOL_ID_SKILLS` | 未设置 | `SkillSandboxAgent` 默认读取的 Tool ID，未设置时回退到 `AGENTKIT_TOOL_ID` |
-| `AGENTKIT_TOOL_REGION` | 火山引擎 `cn-beijing`；BytePlus `ap-southeast-1` | 控制面地域；火山引擎还可继承 `REGION` |
+| `AGENTKIT_ENVIRONMENT_ID` | 未设置 | AgentKit 环境 ID。未设置 `AGENTKIT_TOOL_ID`（及 `tool_id_env` 指定的变量）时，通过该环境 ID 调用控制面 API 解析对应的 Tool ID |
+| `AGENTKIT_ENVIRONMENT_HOST` | 未设置 | 解析环境 ID 时调用的控制面地址，未设置时由地域和服务名派生 |
+| `AGENTKIT_TOOL_REGION` | 火山引擎 `cn-beijing`；BytePlus `ap-southeast-1` | 控制面地域；未设置时回退到 `AGENTKIT_ENVIRONMENT_REGION`，火山引擎还可继承 `REGION` |
+| `AGENTKIT_ENVIRONMENT_REGION` | 未设置 | 解析环境 ID 时使用的控制面地域，未设置时回退到 `AGENTKIT_TOOL_REGION` |
 | `AGENTKIT_TOOL_HOST` | SDK 对应环境的端点 | 显式覆盖控制面地址，应使用服务提供的地址 |
 | `AGENTKIT_TOOL_SERVICE_CODE` | `agentkit` | 控制面服务标识，覆盖时也影响派生端点 |
 | `AGENTKIT_TOOL_SCHEME` | `https` | 控制面协议，支持 `http` 或 `https` |
 | `VOLCENGINE_ACCESS_KEY` | 未设置 | 该入口使用的 AccessKey 变量 |
 | `VOLCENGINE_SECRET_KEY` | 未设置 | 该入口使用的 SecretKey 变量 |
+| `VOLCENGINE_SESSION_TOKEN` | 未设置 | 火山引擎 STS 临时凭证令牌，使用 AK/SK 方式提供临时凭证时填写 |
 | `CLOUD_PROVIDER` | 火山引擎 | 设置为 `byteplus` 时选择 BytePlus 默认地域 |
 
 凭证依次从会话状态、环境变量和运行环境 IAM Role 获取。临时凭证可通过绑定的 IAM Role 提供；不要将会话状态中的云凭证作为普通业务数据向用户展示

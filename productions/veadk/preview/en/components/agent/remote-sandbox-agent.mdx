@@ -180,12 +180,16 @@ Run `python skill_sandbox.py`. The coordinator can delegate tasks to the skill s
 | :--- | :--- | :--- |
 | `AGENTKIT_TOOL_ID` | Unset | Default Tool ID |
 | `AGENTKIT_TOOL_ID_SKILLS` | Unset | Tool ID read by `SkillSandboxAgent` by default, falling back to `AGENTKIT_TOOL_ID` |
-| `AGENTKIT_TOOL_REGION` | Volcengine: `cn-beijing`; BytePlus: `ap-southeast-1` | Control-plane region; Volcengine can also inherit `REGION` |
+| `AGENTKIT_ENVIRONMENT_ID` | Unset | AgentKit environment ID. When `AGENTKIT_TOOL_ID` (and the `tool_id_env` variable) is unset, the Tool ID is resolved from this environment ID via a control-plane API call |
+| `AGENTKIT_ENVIRONMENT_HOST` | Unset | Control-plane host used when resolving an environment ID; derived from region and service name when unset |
+| `AGENTKIT_TOOL_REGION` | Volcengine: `cn-beijing`; BytePlus: `ap-southeast-1` | Control-plane region; falls back to `AGENTKIT_ENVIRONMENT_REGION`, then Volcengine can also inherit `REGION` |
+| `AGENTKIT_ENVIRONMENT_REGION` | Unset | Control-plane region used when resolving an environment ID; falls back to `AGENTKIT_TOOL_REGION` |
 | `AGENTKIT_TOOL_HOST` | SDK endpoint for the environment | Explicit control-plane host override; use an address supplied by the service |
 | `AGENTKIT_TOOL_SERVICE_CODE` | `agentkit` | Control-plane service identifier; overriding it also affects the derived endpoint |
 | `AGENTKIT_TOOL_SCHEME` | `https` | Control-plane protocol, `http` or `https` |
 | `VOLCENGINE_ACCESS_KEY` | Unset | AccessKey variable read by this entry |
 | `VOLCENGINE_SECRET_KEY` | Unset | SecretKey variable read by this entry |
+| `VOLCENGINE_SESSION_TOKEN` | Unset | Volcengine STS temporary token, used when providing temporary credentials via AK/SK |
 | `CLOUD_PROVIDER` | Volcengine | `byteplus` selects the BytePlus default region |
 
 Credentials are resolved from session state, environment variables, then the environment's IAM Role. A bound IAM Role can supply temporary credentials. Do not expose cloud credentials in session state as ordinary user-visible business data

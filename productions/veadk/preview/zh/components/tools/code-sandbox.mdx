@@ -47,9 +47,12 @@ VeADK 提供一组在 [AgentKit 沙箱](https://console.volcengine.com/agentkit)
 - `AGENTKIT_TOOL_ID_SCRIPT`：`run_code` 专用沙箱 ID，未配置时回退到 `AGENTKIT_TOOL_ID`
 - `AGENTKIT_TOOL_ID_SKILLS`：`execute_skills` 专用沙箱 ID，未配置时回退到 `AGENTKIT_TOOL_ID`
 - `AGENTKIT_TOOL_ID_OPENCODE`：`coding` 专用沙箱 ID，未配置时回退到 `AGENTKIT_TOOL_ID`
+- `AGENTKIT_ENVIRONMENT_ID`：AgentKit 环境 ID。未设置 `AGENTKIT_TOOL_ID`（及各工具专用 ID）时，通过该环境 ID 调用控制面 API 解析对应的 Tool ID
 - `AGENTKIT_TOOL_HOST`：调用 AgentKit Tools 的 Endpoint
+- `AGENTKIT_ENVIRONMENT_HOST`：解析环境 ID 时调用的控制面地址，未设置时由地域和服务名派生
 - `AGENTKIT_TOOL_SERVICE_CODE`：调用 AgentKit Tools 的 ServiceCode
-- `AGENTKIT_TOOL_REGION`：调用 AgentKit Tools 的地域。未设置时，火山引擎模式回退到 `REGION` 环境变量，仍为空时默认 `cn-beijing`；`byteplus` 模式不读取 `REGION`，使用 BytePlus 默认地域
+- `AGENTKIT_TOOL_REGION`：调用 AgentKit Tools 的地域。未设置时回退到 `AGENTKIT_ENVIRONMENT_REGION`，仍为空时火山引擎模式回退到 `REGION` 环境变量，最终默认 `cn-beijing`；`byteplus` 模式不读取 `REGION`，使用 BytePlus 默认地域
+- `AGENTKIT_ENVIRONMENT_REGION`：解析环境 ID 时使用的控制面地域，未设置时回退到 `AGENTKIT_TOOL_REGION`，仍为空时按上述规则确定默认值
 - `VEADK_RUN_CODE_ISOLATE_PARALLEL_CALLS`：当同一轮中存在多个 `run_code` 并行调用时，是否为每个调用分配独立的沙箱会话标识。默认为 `true`（开启）；设为 `false` 时所有并行调用共享同一会话标识
 
 `config.yaml` 配置项：

@@ -54,7 +54,8 @@ en_link: "/productions/veadk/preview/en/components/tools/dynamic-agent"
 | `CLOUD_PROVIDER` | `volcengine` | 云服务商，设为 `byteplus` 时改用 BytePlus 凭证与端点。 |
 | `SKILL_SPACE_ID` | — | 将 AgentKit 技能中心检索范围限制到指定 Space，多个用逗号分隔。 |
 | `SKILL_HUB_SPACE_ID` | — | 兼容旧版 Skill Hub Space 的范围限制，多个用逗号分隔。 |
-| `AGENTKIT_TOOL_REGION` | 云服务商默认地域 | 指定 AgentKit 控制面地域。 |
+| `AGENTKIT_TOOL_REGION` | 云服务商默认地域 | 指定 AgentKit 控制面地域。未设置时回退到 `AGENTKIT_ENVIRONMENT_REGION`。 |
+| `AGENTKIT_ENVIRONMENT_REGION` | 未设置 | AgentKit 控制面地域，作为 `AGENTKIT_TOOL_REGION` 的回退。 |
 | `VEADK_STUDIO_PROJECT` | — | 指定知识库检索所属项目，在 Studio 环境中通常已设置。 |
 
 ## 使用方法

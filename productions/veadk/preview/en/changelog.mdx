@@ -5,6 +5,17 @@ zh_link: "/productions/veadk/preview/zh/changelog"
 
 This changelog cumulatively lists all public user-facing changes from VeADK 1.0.0 through the current version. Released versions are ordered newest first.
 
+## Unreleased
+
+The following table lists Preview changes that do not yet correspond to a released tag.
+
+| Module | Change details | Link |
+| --- | --- | --- |
+| Code sandboxes | AgentKit sandbox tools support resolving the Tool ID from the `AGENTKIT_ENVIRONMENT_ID` environment variable: when `AGENTKIT_TOOL_ID` (and tool-specific IDs) is unset, VeADK calls the control-plane `GetEnvironment` API to resolve the Tool ID from the environment ID, removing the need to obtain the Tool ID directly. The `AGENTKIT_ENVIRONMENT_REGION` and `AGENTKIT_ENVIRONMENT_HOST` environment variables are also added to specify the control-plane region and host used for environment ID resolution. | [Code sandboxes](/productions/veadk/preview/en/components/tools/code-sandbox) |
+| Code sandboxes | When providing Volcengine or BytePlus temporary credentials via AK/SK, `VOLCENGINE_SESSION_TOKEN` / `BYTEPLUS_SESSION_TOKEN` are now read and sent as the `X-Security-Token` header to the AgentKit control plane; previously STS tokens were only supported through IAM Role or the credential service. | [Code sandboxes](/productions/veadk/preview/en/components/tools/code-sandbox) |
+| Computer use | `create_computer_use_toolset` supports resolving the Tool ID from `AGENTKIT_ENVIRONMENT_ID` when `AGENTKIT_TOOL_ID_CUA` and `AGENTKIT_TOOL_ID` are both unset. | [Computer use](/productions/veadk/preview/en/components/tools/computer-use) |
+| Remote sandbox agent | `AgentkitRemoteSandboxAgent` and `SkillSandboxAgent` support resolving the Tool ID from `AGENTKIT_ENVIRONMENT_ID`. | [Remote sandbox agent](/productions/veadk/preview/en/components/agent/remote-sandbox-agent) |
+
 ## 1.2.1
 
 VeADK 1.2.1 was released on December 9, 2026. The following table lists its public user-facing changes. See the [GitHub Release](https://github.com/volcengine/veadk-python/releases/tag/1.2.1) for the complete commit history.
