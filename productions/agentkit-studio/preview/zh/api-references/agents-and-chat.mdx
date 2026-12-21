@@ -29,6 +29,8 @@ en_link: "/productions/agentkit-studio/preview/en/api-references/agents-and-chat
 | `POST` | `/studio/api/v1/harness_agent/{agent_id}/v1/chat/completions` | 通过 Chat Completions 协议调用智能体生成回复 |
 | `POST` | `/studio/api/v1/harness_agent/{agent_id}/a2a` | 通过 A2A 协议调用指定智能体 |
 | `GET` | `/studio/api/v1/harness_agent/{agent_id}/a2a/.well-known/agent-card.json` | 获取智能体的 A2A 能力描述卡片 |
+| `GET` | `/studio/api/v1/harness_agent/{agent_id}/a2a-sync` | 读取智能体的 A2A 共享同步状态 |
+| `POST` | `/studio/api/v1/harness_agent/{agent_id}/a2a-sync` | 重试智能体的 A2A 共享同步 |
 | `POST` | `/studio/api/v1/harness_agent/{agent_id}/invoke` | 通过对外调用入口执行指定智能体 |
 | `GET` | `/studio/api/v1/harness_agent/{agent_id}/mcp-service` | 查询智能体的 MCP 服务配置 |
 | `POST` | `/studio/api/v1/harness_agent/mcp-service` | 为智能体部署 MCP 服务入口 |
@@ -37,8 +39,7 @@ en_link: "/productions/agentkit-studio/preview/en/api-references/agents-and-chat
 | `GET` | `/studio/api/v1/harness_agent/{agent_id}/im-channel` | 读取智能体绑定的即时通讯渠道 |
 | `POST` | `/studio/api/v1/harness_agent/im-channel` | 为智能体绑定即时通讯渠道 |
 | `POST` | `/studio/api/v1/harness_agent/im-channel/unbind` | 解除智能体与消息渠道的绑定 |
-| `POST` | `/studio/api/v1/harness_agent/im-channel/rebind` | 重新绑定智能体的消息渠道 |
-| `POST` | `/studio/api/v1/harness_agent/im-channel/update` | 更新智能体的消息渠道配置 |
+| `POST` | `/studio/api/v1/harness_agent/im-channel/policy` | 保存消息渠道的私聊范围、群聊开关和上下文隔离范围 |
 | `POST` | `/studio/api/v1/harness_agent/debug/run_sse` | 调试智能体并以事件流返回运行结果 |
 | `POST` | `/studio/api/v1/harness_agent/debug/thinking-capabilities` | 查询调试配置支持的思考能力 |
 | `POST` | `/studio/api/v1/harness_agent/debug/answer_sse` | 继续智能体调试中的交互请求 |

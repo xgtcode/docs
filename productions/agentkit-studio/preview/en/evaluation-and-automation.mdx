@@ -7,13 +7,13 @@ A debug conversation shows how an agent handles one input. Use a fixed dataset t
 
 ## Test a change against a dataset
 
-1. Save the agent and prepare a dataset in **Evaluation**. If Studio generated a default dataset when you created the agent, review each sample against your requirements before using it. Configure an evaluation model in Studio settings if your metrics use a model to score answers.
-2. Choose an input/output evaluation. Select the agent, dataset, and metrics. For the meeting agent, include notes that omit a deadline and require the answer to say “unspecified” rather than invent a date.
+1. Save the agent and prepare a dataset in **Evaluation**. If Studio generated a default dataset when you created the agent, review each sample against your requirements before using it. If your metrics use a model to score answers, configure an evaluation model under **Studio configuration → Evaluation → Model**: choose the model marketplace to use the current cloud's API keys and model catalog, or choose a custom connection and enter the protocol (OpenAI, Anthropic, or Google Gemini), base URL, API key, and model name. If no model is configured, the evaluation page prompts you to open settings.
+2. Choose an input/output evaluation. Select the agent, dataset, and metrics. For the meeting agent, include notes that omit a deadline and require the answer to say “unspecified” rather than invent a date. In the agent selector, hover over an agent name to view its version and creator.
 3. Start the evaluation and wait for completion. Open the report and inspect the actual replies, scoring reasons, and evidence for failed samples, not just the overall pass rate. After modifying the agent, run the same dataset and metrics again.
 
 ## Evaluate the execution steps
 
-An input/output evaluation checks only the final reply. To assess how the agent arrived at its answer, choose trajectory evaluation and select a dataset with execution traces. In the preview, you can describe the expected steps in plain language as the trajectory ground truth. For example: “Look up the product manual, then answer using the policy you found.” The evaluation model compares the recorded steps with that description. If you leave the expected trajectory empty, it judges the recorded steps against the user's request.
+An input/output evaluation checks only the final reply. To assess how the agent arrived at its answer, choose trajectory evaluation and select a dataset with execution traces. You can describe the expected steps in plain language as the trajectory ground truth. For example: “Look up the product manual, then answer using the policy you found.” The evaluation model compares the recorded steps with that description. If you leave the expected trajectory empty, it judges the recorded steps against the user's request.
 
 ## Check concurrent performance
 

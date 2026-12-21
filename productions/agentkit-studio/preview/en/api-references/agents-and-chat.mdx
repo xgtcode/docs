@@ -29,6 +29,8 @@ Paths assume the default `/studio` mount. For parameters, responses, and permiss
 | `POST` | `/studio/api/v1/harness_agent/{agent_id}/v1/chat/completions` | Create chat completion |
 | `POST` | `/studio/api/v1/harness_agent/{agent_id}/a2a` | Invoke A2A |
 | `GET` | `/studio/api/v1/harness_agent/{agent_id}/a2a/.well-known/agent-card.json` | Get A2A agent card |
+| `GET` | `/studio/api/v1/harness_agent/{agent_id}/a2a-sync` | Get A2A sharing sync status |
+| `POST` | `/studio/api/v1/harness_agent/{agent_id}/a2a-sync` | Retry A2A sharing sync |
 | `POST` | `/studio/api/v1/harness_agent/{agent_id}/invoke` | Invoke agent |
 | `GET` | `/studio/api/v1/harness_agent/{agent_id}/mcp-service` | Get MCP service |
 | `POST` | `/studio/api/v1/harness_agent/mcp-service` | Deploy MCP service |
@@ -37,8 +39,7 @@ Paths assume the default `/studio` mount. For parameters, responses, and permiss
 | `GET` | `/studio/api/v1/harness_agent/{agent_id}/im-channel` | Get IM channel |
 | `POST` | `/studio/api/v1/harness_agent/im-channel` | Bind IM channel |
 | `POST` | `/studio/api/v1/harness_agent/im-channel/unbind` | Disconnect the messaging channel |
-| `POST` | `/studio/api/v1/harness_agent/im-channel/rebind` | Reconnect the messaging channel |
-| `POST` | `/studio/api/v1/harness_agent/im-channel/update` | Update the messaging channel configuration |
+| `POST` | `/studio/api/v1/harness_agent/im-channel/policy` | Update direct-message scope, group-chat access, and context isolation for the messaging channel |
 | `POST` | `/studio/api/v1/harness_agent/debug/run_sse` | Debug agent |
 | `POST` | `/studio/api/v1/harness_agent/debug/thinking-capabilities` | Debug thinking capabilities |
 | `POST` | `/studio/api/v1/harness_agent/debug/answer_sse` | Answer debug |

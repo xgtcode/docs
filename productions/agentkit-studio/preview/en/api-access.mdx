@@ -39,13 +39,19 @@ On success, `data.text` contains the reply and `data.session_id` identifies the 
 | --- | --- |
 | Messages | Use an Anthropic Messages client for messages or streaming replies. Include `anthropic-version: 2023-06-01`. Accurate `count_tokens` is not supported and returns HTTP 501. |
 | Responses and Chat Completions | Use the URL shown for the corresponding OpenAI-compatible protocol. The client supplies conversation history and client tool results; Studio's server-side tools are not automatically exposed. |
-| A2A | Discover the agent through its Agent Card, send or stream a message, and query a task by ID. |
+| A2A | Configure sharing from the agent's integrations tab, discover the agent through its Agent Card, send or stream a message, query a task by ID, and debug calls online. |
 | MCP | Deploy a service from the agent's MCP integration so an MCP client can call the `invoke_agent` tool. Deployment creates a cloud service; check gateway permissions and costs first. |
 | Website | Register a website, configure allowed origins, and place the generated embed code on that site. Visitors use separate guest sessions; do not embed a backend API key. |
 | Feishu | Configure a dedicated gateway for the managed agent and bind a bot under its messaging channel integration. Send a test message in Feishu. Text replies can stream into the conversation. |
 
+## A2A access and debugging
+
+New single agents are not shared to the A2A directory by default. In the agent details, open **Integrations → A2A**. **Configure sharing** opens the agent editor; after you save, the card is synchronized in the background. **Share to the A2A directory** controls only whether the Agent Card is published to the directory; when sharing is disabled, clients with a valid API key can still call the agent over A2A. **Sync status** shows the background result. If synchronization fails, you can retry it separately without affecting the saved configuration.
+
+The A2A tab also lists the service URL, Agent Card URL, invocation URL, and Bearer (API Key) authentication; the key is hidden by default. **Code examples** provides a Python example, and **Debug** supports `message/send`, `message/stream`, `tasks/get`, and reading the Agent Card. Make sure the selected JSON-RPC method matches the request content.
+
 ## Feishu direct messages
 
-In the preview, sign in to Studio with an account linked to your Feishu identity. Your direct conversations with a bound bot appear under **Conversations** alongside regular sessions, ordered by their last update. Open a conversation and refresh to see new messages. The Studio view is read-only and does not list other people's direct messages.
+Sign in to Studio with an account linked to your Feishu identity. Your direct conversations with a bound bot appear under **Conversations** alongside regular sessions, ordered by their last update. Open a conversation and refresh to see new messages. The Studio view is read-only and does not list other people's direct messages.
 
 In a Feishu direct chat, send `/new` to start a new conversation, or `/rename Weekly report` to rename the current one. Send `/studio` in Feishu to open that part of the conversation in Studio. To reply, return to Feishu.

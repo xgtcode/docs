@@ -41,7 +41,7 @@ aks deploy --preview --provider volcengine --region cn-beijing --project default
 
 部署到 BytePlus 时，将 `--provider volcengine --region cn-beijing` 替换为 `--provider byteplus --region ap-southeast-1`，使用目标 BytePlus 账号授权。CLI 会列出需要创建或复用的资源。要复用已有存储桶或用户池，可用 `aks deploy --help` 查看所需参数。
 
-`--preview` 选择目标地域当前发布的预览版，不固定到某次构建。如果需要正式版，去掉 `--preview`；要固定正式版本，将它替换为 `--version 0.6.6`。两种参数不能同用。`aks deploy` 创建新应用，不会升级已有实例。
+`--preview` 选择目标地域当前发布的预览版，不固定到某次构建。如果需要正式版，去掉 `--preview`；要固定正式版本，将它替换为 `--version 0.7.0`。两种参数不能同用。`aks deploy` 创建新应用，不会升级已有实例。
 
 ## 验证部署
 

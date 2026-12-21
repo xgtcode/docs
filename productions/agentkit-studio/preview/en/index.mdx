@@ -5,7 +5,7 @@ zh_link: "/productions/agentkit-studio/preview/zh"
 
 AgentKit Studio is a browser-based workbench for building, running, and evaluating agents. If you are starting without code, describe a task to create an agent, then refine its configuration in a debug conversation. If you already have a project, import it into a cloud workspace to edit and test it in a sandbox before deploying to an AgentKit runtime.
 
-Use `aks deploy --preview` to deploy the standalone Studio preview. These guides were verified against the Volcengine Beijing [preview release manifest](https://agentkit-studio.tos-cn-beijing.volces.com/agentkit-studio/channels/main.json) on November 19, 2026, at build `20261119152320`. Omitting `--preview` deploys the stable channel, which was [version 0.6.6](https://agentkit-studio.tos-cn-beijing.volces.com/agentkit-studio/versions/0.6.6.json) on that date. Preview builds can differ by region.
+Use `aks deploy --preview` to deploy the standalone Studio preview. These guides were verified against the Volcengine Beijing [preview release manifest](https://agentkit-studio.tos-cn-beijing.volces.com/agentkit-studio/channels/main.json) on December 21, 2026, at build `20261221171926`. Omitting `--preview` deploys the stable channel, which was [version 0.7.0](https://agentkit-studio.tos-cn-beijing.volces.com/agentkit-studio/versions/0.7.0.json) on that date. Preview builds can differ by region.
 
 ## Choose a guide
 
@@ -18,8 +18,8 @@ Use `aks deploy --preview` to deploy the standalone Studio preview. These guides
 | Call an agent from your backend or connect it to Feishu, a website, or MCP | [Invocation protocols and integrations](/productions/agentkit-studio/preview/en/api-access) |
 | Find the HTTP method, path, and purpose of a Studio operation | [BFF endpoints](/productions/agentkit-studio/preview/en/api-references/bff) |
 
-## What you can do in the preview
+## What is new in 0.7.0
 
-- **Deploy an existing service as an agent.** An administrator can upload a code package under Agents and set its startup script and port to create a dedicated runtime without creating a workspace. See [Deploy a Runtime agent from a code package](/productions/agentkit-studio/preview/en/first-agent#deploy-a-runtime-agent-from-a-code-package).
-- **Inspect the steps an agent took.** In addition to scoring the final answer, you can describe expected steps in plain language and have the evaluation model compare them with the execution trace. See [Evaluation and automation](/productions/agentkit-studio/preview/en/evaluation-and-automation).
-- **Review your Feishu direct messages.** Link your Feishu identity to read your direct bot conversations in Studio. Reply or start a new conversation from Feishu. See [Feishu direct messages](/productions/agentkit-studio/preview/en/api-access#feishu-direct-messages).
+- **Connect and debug A2A from the integrations tab.** Under **Integrations → A2A** in the agent details, configure whether to share the agent to the A2A directory and check the sync status. Under **API access**, select A2A to view code examples or debug calls online. See [A2A access and debugging](/productions/agentkit-studio/preview/en/api-access#a2a-access-and-debugging).
+- **Score evaluations with a custom model.** Under **Studio configuration → Evaluation → Model**, choose the model source. In addition to the model marketplace, you can configure a custom connection compatible with OpenAI, Anthropic, or Google Gemini. See [Evaluation and automation](/productions/agentkit-studio/preview/en/evaluation-and-automation#test-a-change-against-a-dataset).
+- **Choose skill versions and view agent details.** Select a specific version for a skill in the agent configuration; selected skills show the bound version. In the evaluation agent selector, hover over an agent name to view its version and creator. See [Workspaces and plugins](/productions/agentkit-studio/preview/en/workspaces-and-plugins#choose-plugins-for-an-agent).
