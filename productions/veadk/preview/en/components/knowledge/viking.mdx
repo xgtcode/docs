@@ -157,6 +157,8 @@ Besides `query` and `top_k`, the `search` method also supports:
 | `metadata` | `dict \| None` | `None` | Filter retrieval by document metadata; all key-value pairs must match. |
 | `rerank` | `bool` | `True` | Whether to enable server-side reranking. |
 
+Each `KnowledgebaseEntry` in the search results includes `metadata` with the backend-provided hit identifier (`id`, from the chunk's `point_id`) and relevance score (`score`). User-defined keys with the same name take precedence and are not overwritten.
+
 ## Environment variables
 
 ```bash lines

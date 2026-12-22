@@ -98,7 +98,7 @@ for entry in entries:
 
 ## Ingestion and access boundaries
 
-Ingestion methods return a Boolean; success from a managed backend can mean submission rather than completed parsing. `search()` returns a list of `KnowledgebaseEntry` objects with text in `entry.content`, or an empty list for no match. Repeated ingestion does not guarantee deduplication; track processed documents in production
+Ingestion methods return a Boolean; success from a managed backend can mean submission rather than completed parsing. `search()` returns a list of `KnowledgebaseEntry` objects with text in `entry.content` and optional hit metadata in `entry.metadata` (which may include a hit `id` and relevance `score` from the backend), or an empty list for no match. Repeated ingestion does not guarantee deduplication; track processed documents in production
 
 A knowledge base is generally shared at application scope and does not automatically filter access by session user_id. Establish which documents may be accessed before mounting it on an agent. Directory recursion, media extraction, and filtering options vary by backend. Call `kb.close()` when finished to release backend connections
 
