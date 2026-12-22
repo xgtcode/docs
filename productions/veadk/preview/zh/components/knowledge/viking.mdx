@@ -157,6 +157,8 @@ kb = KnowledgeBase(
 | `metadata` | `dict \| None` | `None` | 按文档元数据过滤检索，键值需全部命中 |
 | `rerank` | `bool` | `True` | 是否启用服务端重排 |
 
+检索结果中，每条 `KnowledgebaseEntry` 的 `metadata` 会包含后端返回的命中标识（`id`，取自切片 `point_id`）和相关性分数（`score`）。如果用户在导入时已设置同名键，后端不会覆盖。
+
 ## 环境变量配置
 
 ```bash lines
