@@ -5,6 +5,14 @@ zh_link: "/productions/veadk/preview/zh/changelog"
 
 This changelog cumulatively lists all public user-facing changes from VeADK 1.0.0 through the current version. Released versions are ordered newest first.
 
+## Unreleased
+
+The following changes have not yet been associated with a released version. Verified against Preview source.
+
+| Module | Change details | Link |
+| --- | --- | --- |
+| Observability | `gen_ai.choice` no longer records streaming fragments: responses marked `partial=true` or `interrupted=true` skip the choice event and `gen_ai.completion.*`, and do not overwrite the parent span's `gen_ai.output`; previously recorded input, usage, and errors are preserved. Multiple client-side tool calls in a single reply are numbered in order as `tool_calls.0`, `tool_calls.1`, etc.; Gemini server-side tool calls are recorded as `server_tool_call`. Valid replies containing only media, files, or code execution results also produce a choice, but raw bytes and file URIs are omitted. | [LLM response tracing events](/productions/veadk/preview/en/components/observability#llm-response-tracing-events) |
+
 ## 1.2.4
 
 VeADK 1.2.4 was released on December 22, 2026. The following table lists its public user-facing changes. See the [GitHub Release](https://github.com/volcengine/veadk-python/releases/tag/1.2.4) for the complete commit history.
