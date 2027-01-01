@@ -11,7 +11,7 @@ VeADK 1.2.5 发布于 2027 年 1 月 1 日。下表列出该版本的公开用�
 
 | 模块 | 变更细节 | 链接 |
 | --- | --- | --- |
-| 可观测 | `gen_ai.choice` 事件不再记录流式分片：标记为 `partial=true` 或 `interrupted=true` 的响应跳过候选事件和 `gen_ai.completion.*`，也不会覆盖父级 Span 的 `gen_ai.output`；已采集的输入、用量和错误信息保留。同一条回复中的多个客户端工具调用按顺序编号为 `tool_calls.0`、`tool_calls.1` 等；Gemini 服务端工具调用以 `server_tool_call` 类型记录。仅含媒体、文件或代码执行结果的有效回复也会生成候选事件，但不写入原始字节或文件 URI。 | [LLM 响应追踪事件](/productions/veadk/preview/zh/components/observability#llm-响应追踪事件) |
+| 可观测 | `gen_ai.choice` 事件不再记录流式分片：标记为 `partial=true` 或 `interrupted=true` 的响应跳过候选事件和 `gen_ai.completion.*`，也不会覆盖父级 Span 的 `gen_ai.output`；已采集的输入、用量和错误信息保留。仅包含用量、错误信息或空文本的响应同样不生成空候选事件。使用 Google ADK 2.7–2.9 的 LiteLLM 适配器进行 SSE 流式调用时，回复开头的连续纯文本思考片段在追踪记录中合并为一段，后续请求重放该回复时采用相同合并方式；合并只影响追踪记录，不影响实际模型请求和会话历史。同一条回复中的多个客户端工具调用按顺序编号为 `tool_calls.0`、`tool_calls.1` 等；Gemini 服务端工具调用以 `server_tool_call` 类型记录。仅含媒体、文件或代码执行结果的有效回复也会生成候选事件，但不写入原始字节或文件 URI。 | [LLM 响应追踪事件](/productions/veadk/preview/zh/components/observability#llm-响应追踪事件) |
 | 依赖 | 放宽多个核心依赖的版本约束：`mcp` 从 `==1.26.0` 放宽至 `>=1.26.0,<2`，允许兼容的 MCP 1.x 版本；`pydantic-settings`、`deprecated`、`wrapt`、`agent-pilot-sdk`、`cookiecutter`、`omegaconf`、`pymysql`、`aiomysql`、`filetype` 和 `python-frontmatter` 等依赖同步从精确版本改为兼容范围，减少与其他包的版本冲突。 | [安装](/productions/veadk/preview/zh/get-started/installation) |
 
 ## 1.2.4
