@@ -3,7 +3,7 @@ title: "部署到 AgentKit"
 en_link: "/productions/veadk/preview/en/deploy/agentkit"
 ---
 
-VeADK 可以把本地智能体部署为 AgentKit Runtime，并通过统一的 AgentKit 应用组件提供对话接口、健康检查、智能体拓扑、内置 Web UI、短期会话默认配置和可选的飞书生命周期。
+VeADK 可以把本地智能体部署为 AgentKit Runtime，并通过统一的 AgentKit 应用组件提供对话接口、健康检查、智能体拓扑、短期会话默认配置和可选的飞书生命周期。
 
 ## 前置条件
 
@@ -38,7 +38,6 @@ if __name__ == "__main__":
 | `/ping` | 健康检查。 |
 | `/web/agent-info/{app_name}` | 查询智能体的名称、描述、模型、系统提示词、子智能体、工具、技能与已挂载组件。 |
 | `/web/agent-graph` | 查询智能体拓扑；每个节点包含技能、组件、路径与是否可在对话中选择。 |
-| `/` | 访问内置 Web UI。 |
 
 保存为 `app.py`，运行 `python app.py`，另开终端执行 `curl --fail http://127.0.0.1:8000/ping`，应得到 `{"status":"ok"}`。这是应用健康检查，不证明模型、工具和持久化服务均已连通；部署前还需发送一次实际请求。后续示例为同一文件的替代配置，复用上面定义的 `root_agent`
 

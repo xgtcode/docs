@@ -3,7 +3,7 @@ title: "Deploy to AgentKit"
 zh_link: "/productions/veadk/preview/zh/deploy/agentkit"
 ---
 
-VeADK can deploy a local agent as an AgentKit Runtime. Shared AgentKit application infrastructure provides conversation endpoints, health checks, agent topology, the built-in Web UI, short-term session defaults, and an optional Feishu lifecycle.
+VeADK can deploy a local agent as an AgentKit Runtime. Shared AgentKit application infrastructure provides conversation endpoints, health checks, agent topology, short-term session defaults, and an optional Feishu lifecycle.
 
 ## Prerequisites
 
@@ -38,7 +38,6 @@ The application exposes AgentKit conversation APIs and these public endpoints:
 | `/ping` | Health check. |
 | `/web/agent-info/{app_name}` | Agent name, description, model, instruction, sub-agents, tools, skills, and mounted components. |
 | `/web/agent-graph` | Agent topology; each node includes skills, components, path, and whether it can be selected in a conversation. |
-| `/` | Built-in Web UI. |
 
 Save as `app.py`, run `python app.py`, and use another terminal to run `curl --fail http://127.0.0.1:8000/ping`. Expect `{"status":"ok"}`. This checks application health, not model, tool, or storage connectivity; send a real request before deployment. Later examples are alternative configurations using the `root_agent` defined above
 
